@@ -187,6 +187,72 @@ pwsh -File tools\verify_installer.ps1 -InstallerPath dist\SKYOFFICE-Setup-1.0.2.
 
 ## 6. 常见维护任务
 
+### 维护多主窗架构：高风险点与排查清单
+
+多主窗是 SKYOFFICE 对外壳改得最深、也最容易回归的一块。用户看到的说明见 [`README.md`](README.md#多主窗生命周期重点)；本节面向要改 C++ 壳的维护者。以下路径都相对于恢复后的上游源码树，对应补丁在 `patches/desktop-apps/win-linux/src/` 下。
+
+**先记住当前实现，而不是想象中的“完全重构”**
+
+- 一个进程里仍只有一个 `CAscApplicationManagerWrapper`。它用 `m_vecMainWindows` 登记所有真正的 `CMainWindow`，每个窗有自己的 `CAscTabWidget`/`CTabBar`；真正的文档视图住在 `CTabPanel`（内含 `QCefView`/`CCefView`）里。
+- 旧的 `m_pMainWindow` / `mainWindow()` 还大量存在于兼容路径中，主要指向首窗/默认窗；`activeMainWindow()` 也不代表系统当前真正激活的任意一扇窗。新增代码不要用它来定位“发来这个事件的窗”或“要关闭的窗”。
+- `CDocumentManager`（`patches/.../components/documentmanager.h`）是 header-only 的单例登记/查询工具，用来跟踪 `panel → host window`，默认开启、`OO_DOCMGR=0` 可 no-op。它**不是**文档所有者，不负责销毁、迁移或关闭；别把生命周期逻辑塞进它却不清理登记。
+- 旧式 `CEditorWindow`（`m_vecEditors`）和 `CMainWindow` 两套窗口仍共存。正常拖出标签/合并主窗走 `CMainWindow`，但历史路径、独立编辑器窗口和退出检查仍会碰到 `m_vecEditors`；`onMainWindowClose()` 只有在 `mainWindows().empty() && m_vecEditors.empty()` 时才退出。
+
+**1. 建窗：起始页底座不是可选项**
+
+- 新建真正的主窗必须走 `createMainWindow(rect, /*bWithStartPanel*/ true)`；拖出的新窗同样必须为 `true`。少了起始页会让 `m_pMainWidget` 为空，`attachEditor()` 的延迟布局或切回起始页时可能空指针崩溃/黑屏。
+- 窗口创建后由 `registerMainWindow()` 加入登记表；`aboutToClose` 应接到 `onMainWindowClose()`，`destroyed` 应接 `unregisterMainWindow()`。不要绕过外壳另建一个“看起来像主窗”的顶层控件，也不要手工把它塞进列表却不接信号。
+- 每扇主窗的主题属于窗口。拖出新窗时从**来源窗**继承 `uiTheme`，不要直接用全局 `themes().current()` 当每窗状态；新窗初始窗口矩形按来源窗可用矩形平移 `(50,50)`，不要擅自改成最大化的派生几何。
+
+**2. 找宿主：别再回到“首窗就是一切”**
+
+- 跨窗定位用 `mainWindowForHandle()`、`mainWindowForView(viewId)`、`mainWindowForPanel(panel)`；关闭排队用 `onQueueCloseWindow()` 的 `handle` 查实际窗口；`onMainWindowClose()` 用信号的 `sender()`，拿不到才回退。
+- 新增 CEF 回调、主题变更、窗口动作路由时先确认手里的 `viewId`/`panel`/`handle` 是哪扇窗的。旧代码里 `mainWindow()->...` 的单窗假设是串窗、误关其他窗、主题错乱的最常见来源。改到旧路径时，要在多窗场景回归，而不是只测首窗。
+- `mainWindowForPanel()` 不是简单 `parentWidget()` 一层：`CTabPanel` 外面还包着标签栈的 wrapper，需要沿父链找到所属的 `CAscTabWidget` 再反查登记表。标签外层的包装控件会被替换/销毁，不要把它的裸指针长期缓存。
+
+**3. 拖出：同步派发、重入与索引错位**
+
+- 拖出链路是：`CTabBar::tabUndock` → `CAscTabWidget` 的槽 → `CTabUndockEvent` → wrapper 的 `event()`。槽在派发**之前**要保存旧状态、预占被拖标签的索引/临时锁住 pin/drop 相关状态；`CTabBarPrivate::undockDispatching` 负责在同步派发期间挡住标签条鼠标事件。`createMainWindow → attachEditor → show → bringToTop → captureMouse` 会触发 `LayoutRequest`/处理事件循环，历史上正是在这里重入，导致同一个标签被两次 undock、用错旧索引、标签条和页面栈错位，最终出现整窗或整页黑窗。
+- 如果要改 `CTabBar` 的事件过滤或 `tabUndock` 的派发方式，请保留防重入语义，或改成更彻底的异步方案并重新设计所有状态：现有代码依赖同步返回后的成功/失败分支。`undockDispatching` 的所有退出路径都要复位；异常提前 return 漏复位会把后续拖拽全部吞掉。
+- 拖出前先校验单标签（`source->tabWidget()->count() <= 1` 时忽略）、源窗/目标面板归属（`mainWindowForPanel(panel)` 若已有宿主且不是源窗则丢弃）。一个 `CTabPanel`/CEF view 同时被两窗引用会产生双重删除和幽灵标签。
+- 在释放/置位路径不要“把标签挪回旧下标”。历史上 Release 构建与调试构建行为不同，旧槽被邻标签占用后移回去造成重叠；修法是按记录好的**最终槽**归位，并重新对齐 `CAscTabWidget` 的页面栈与 `CTabBar`。
+- 搬的是同一个 `CTabPanel`，不是新建 view。迁移期间要先把 CEF 宿主信息切到标签模式（`SetParentWidgetInfo {widgetType:"tab", captionHeight:0}`），挂载后及时发 `window:features {skiptoparea:0, singlewindow:false}`；漏发可能让页面还按独立窗口/旧标题区布局。新窗显示后要先 `QCoreApplication::sendPostedEvents(nullptr, QEvent::LayoutRequest)` 再算 `tabRect`/抓取偏移，否则布局尚未完成时 `tabRect` 无效，用户会看到标签瞬移或抓取点漂移。
+- 只对搬走的空壳 wrapper 做 `deleteLater()`，绝不要在 `tabUndock` 同步栈内直接 `delete` 正在处理的控件/面板。`captureMouse()` 和几何/置前顺序改变后，都要重新用真实鼠标验证。
+
+**4. 拖回合并：200ms 定时器、落点与失败分支**
+
+- 合并由主窗移动触发：`CMainWindow::event(QEvent::Move)` → `editorWindowMoving(handle, 全局坐标)` → `Drop::validate_drop`。`drop_handle` / `drop_timer` 是静态的，意味着同时只应有一次合并过程；新拖拽开始前要清理旧计时器/旧 handle，窗口销毁时 `QPointer` 或显式判空，别让定时器回调打到悬空指针。
+- 目标筛选条件（可见、非最小化、非源窗、光标在标签条的可放置区域、未被其他窗口遮挡）要成组理解。只改其中一处（例如为落点预览放宽命中区域）会造成“看起来能放、实际放不进去”或隔着别的窗口错误合并。
+- `drop_timeout = 200ms`，光标移动会重置比较/计时；左键提前松开也会直接触发。调大/调小不是纯手感变化：太短会在用户路过时误并，太长会卡住释放后的合并。改这个值要同步测快速拖动、悬停、取消、松手。
+- 落点计算用全局光标映射到目标 `CTabBar`，再由 `tabIndexAt` 与 `tabRect` 中线决定前/后。**标签间隙或标签条空白处 `tabIndexAt` 可能返回 -1，当前实现会追加到目标末尾**；这是已知边界，不是承诺可任意插在间隙。要做精确落点/插入指示线，需要同时改命中测试、插入索引和绘制，并覆盖中英文 README 的说明。
+- `pinMainWindowToTab(source, target)` 先 `source->hide()`，再从 `widget(0)` 循环取出 `CTabPanel`：`removeWidget(wrapper)` → CEF 宿主设为 tab → `target->attachEditor(panel, insert_pos)` → 递增插入位置。源窗多标签保持原顺序；成功的面板要发 `window:features` 并把目标窗 `uiTheme` 发过去。不要先删 wrapper 再找 panel，也不要把 `insert_pos` 写成 `-1` 而丢掉落点。
+- 失败分支：某次 `attachEditor` 返回失败时，只把**当前失败的面板**挂回源窗并显示；前面已经弄过去的不回滚，且这不是事务。若未来需要原子回滚，必须重新设计目标窗新增页的逆操作并避免 CEF view 双宿主，不能靠循环再 attach 一遍。
+- 搬完后的聚焦用 `QPointer<CMainWindow>` 守住再 `QTimer::singleShot(100, ...)`；空源窗必须用 `QTimer::singleShot(0, source->close())` 延后关闭，不能在搬运循环里同步 `delete source`。否则会打断 Qt 信号栈或误删仍在循环里的状态。源窗还剩文档时要在失败/部分成功后正确 `show()`，不能一律隐藏或一律关闭。
+- `Drop` 里还保留 `CEditorWindow` → `pinWindowToTab()` 的旧路径。重构合并函数时别只改 `CMainWindow` 分支而把旧窗口分支删掉或改坏；退出检查也仍看 `m_vecEditors`。
+
+**5. 关闭与退出：队列、异步 CEF 确认和顺序**
+
+- `CMainWindow::closeEvent()` 不能直接 delete 或 `accept()`：它把 `{CLOSE_QUEUE_WIN_TYPE_MAIN, size_t(this)}` 放进 `closeQueue` 后 `ignore()`。由 `onQueueCloseWindow()` 用 `mainWindowForHandle(t.handle)` 找**被点的实际窗口**，再调用它的 `close()`。直接绕过队列会破坏与旧式编辑器窗口关闭的互斥/重入保护，也会让 `launchAppClose()` 误以为还有窗。
+- `CMainWindow::close()` 首先置 `m_isCloseAll=true`：空标签直接隐藏并发 `aboutToClose`；多文档窗按用户设置可能先问“还有多个文档，仍要关窗吗”；然后**从后往前**遍历标签，已 closed/processed 的跳过，未处理的先 `trySaveDocument()`。选 `Cancel` 必须 `AscAppManager::cancelClose()` 并立即 return，后续标签不能再动；已关闭的标签无法因后来取消而恢复，这是当前异步流程的真实语义，别把它描述成所有标签原子关闭。
+- 单个标签真正可关后的收口是 `onEditorAllowedClose(uid)`：只在该 `CMainWindow` 里按 `uid` 找索引，移除 wrapper、`deleteLater()`、删标签条项、更新标题/统计，并仅在 `m_pTabs->count()==0 && m_isCloseAll` 时发 `aboutToClose()`。**普通关闭最后一个标签不应触发整窗关闭/进程退出**；漏判 `m_isCloseAll` 或漏删标签条会造成幽灵标签、索引漂移。
+- `onMainWindowClose()` 从 `sender()` 取实际主窗，注销并 `deleteLater()`；只有 `mainWindows().empty() && m_vecEditors.empty()` 才 `launchAppClose()`，否则只记 remaining 并继续。不要修改成“关任意一窗就退出”，也不要误用 `mainWindow()` 把别的窗口删掉。
+- 退出阶段仍有已知风险：历史记录出现过关最后主窗时访问冲突 `0xc0000005`、关窗/切页时 `0xe06d7363`，没有 dump/调用栈，后续正常退出未稳定复现，不能当作已修。`launchAppClose()` 在可关时可能 `aboutToQuit` 并异步 `QTimer::singleShot(0, DestroyCefView(-1))`；若调整窗口/CEF view 的销毁顺序，重点测：关首窗但保留第二窗、关非首窗、取消未保存文档、首窗/次窗都是多标签、最后窗退出。尽量在带符号/可抓 dump 的环境复现，不要只凭一次“没崩”判断修好。
+- 整个关闭路径大量使用 `deleteLater()`、`PROCESSEVENTS()`、异步 CEF 回调与 `closeQueue`。在 close/closed 回调里访问 `sender`、`MTab`、`panel` 前先确认对象仍存活；不要新增会同步 `delete` 主窗或 view 的代码。
+
+**6. 主题、窗口状态与宿主登记**
+
+- 每窗主题由 `CMainWindow::uiTheme` 维护；拖出继承来源窗，合并时每个并入面板收到目标窗的 `uitheme:changed`，`window:features` 也要更新为标签模式。不要把主题变更广播到所有窗来“统一”，那会破坏每窗主题。
+- 已知未修：全局 `CThemes` 仍是单例，记录最后切换的主题，因此窗内新建文档可能继承错主题。它与拖出/并入的宿主切换是两回事；若未来重构主题，保留每窗语义并单独复测新建文档流程。
+- `CDocumentManager::bindHost(window)` 在当前实现里于搬移、标签重排/交换、标签数变化后校正登记。新增移动路径若漏调，会造成 `[DM]` 记录漂移或调试工具误报宿主；登记项保存的是裸指针式面板/宿主信息，面板删除要确保 `unregisterDocument` 走到。它只是诊断设施，不能反过来作为唯一生命周期依据。
+- 每窗状态（窗口几何、主题、起始页、标签检查等）都跟着 `CMainWindow`。向全局单例迁移/读取前先问“这个状态应该属于文档还是窗口”；文档编辑状态属于 `CTabPanel`/CEF view，窗口装饰属于 `CMainWindow`。
+
+**7. 改完必须怎么测、看哪行日志**
+
+- 多主窗是纯 C++/Qt 外壳行为，改前端 JS、只替换 `app/` 下的编译产物无法修复此类问题；必须改上游 desktop-apps 源码、更新 `patches/` 镜像并重新编译发布（见本节末尾的通用维护流程）。没有自动 UI 拖拽测试，发布前的安装启动冒烟覆盖不到拖拽回归。
+- 至少手工覆盖：Windows 10/11 x64；单标签窗/2、3、4+ 标签窗；把首标签、中间标签、末标签拖出成新窗；从最大化/还原/普通尺寸的源窗拖出；新窗与目标窗浅色/深色主题不同；把整窗停在目标标签条约 200ms、提前松开、停在标签左右半区和间隙/末尾；不同 DPI 或多显示器；连续拖出+合并 4 次以上；多标签源窗整体并入后顺序正确；并入后拖回原窗；合并后马上操作被并入文档。关闭流程另测：取消未保存提示、多标签整窗取消、关首窗留次窗、关最后一个窗退出、旧式 `CEditorWindow` 仍可用。
+- 运行目录 `oo-log.txt` 的相关标记：`[TAB] undock`、`[MW] undock ignored/…`、`[DROP] validate/matched/covered/callback merge/merge result`、`[DM]`（宿主不一致/登记）、`[CLOSE] queue main window / main window aboutToClose / closed, remaining / last main window closed -> quit`、`[CRASH]`。出现黑窗时优先查 `[TAB]`/`[DROP]` 后标签条与页面栈是否同序，再看是否因为新代码触发同步事件/提前删除。
+- 历史事故复盘（2026-12-17 前后）：真实拖拽连续多次后出现标签串位/黑窗，根源包括 Release 把移动标签放回旧槽导致与邻标签重叠、同步 undock 中重入 `CTabBar` 用错索引。修复已进当前补丁，但人工复测未闭环、旧退出崩溃无栈；改动此区域后应在 `VALIDATION.md` 更新真实测试范围，不要只写“已验证”。
+
 ### 修改桌面壳或前端
 
 1. 在对应上游子仓库（desktop-apps、desktop-sdk、sdkjs、web-apps）按上游方式恢复开发环境并应用 `patches/`、`patches/nested/*.patch`。

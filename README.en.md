@@ -2,11 +2,101 @@
 
 > Language / 语言: **English** | [简体中文](README.md)
 
-SKYOFFICE is a Windows desktop office suite modified from **ONLYOFFICE Desktop Editors 10.0.0**. It retains the document, spreadsheet, presentation, and PDF editor cores, while enhancing the Chinese-language interface, tab interactions, eye-comfort reading, and local document assistance tools.
+SKYOFFICE is a desktop office suite for Windows 10/11 x64, modified from **ONLYOFFICE Desktop Editors 10.0.0**. It retains all four local editor cores — Document, Spreadsheet, Presentation, and PDF. It is neither a from-scratch office suite nor a simple logo swap: this fork focuses on a WPS-inspired shell that feels familiar to Chinese-speaking users, a genuinely usable multi-window tab workflow, eye-comfort reading, and bundled local document utilities.
 
 > **Unofficial statement**: SKYOFFICE is a third-party modification of ONLYOFFICE Desktop Editors, not an official product of Ascensio System SIA, and has no affiliation, sponsorship, authorization, or endorsement relationship with ONLYOFFICE official or Kingsoft Office (WPS). "ONLYOFFICE" and "WPS" are trademarks of their respective rights holders; this project mentions them only when explaining provenance and compatibility. This modified version is released under GNU AGPL v3; see [License and Compliance](#license-and-compliance).
 
 ![Version](https://img.shields.io/badge/version-1.0.2-blue) ![License](https://img.shields.io/badge/license-AGPL--3.0--only-green) ![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20x64-lightgrey)
+
+## Start Here: How SKYOFFICE Differs from Official ONLYOFFICE
+
+This comparison uses **official ONLYOFFICE Desktop Editors 10.0.0 for Windows x64**, the baseline this fork modifies. It lists the experiences this fork adds or deliberately changes; it is not a general review of other official releases.
+
+| Improvement you will notice | Official 10.0.0 baseline | SKYOFFICE |
+| --- | --- | --- |
+| **Multi-window workflow (the core shell change in this project)** | The desktop shell is built around a single main window; tearing off a tab produces a separate single-document `CEditorWindow` without the full main-window tab-bar experience | Every top-level window with a tab bar is a real `CMainWindow`: a document tab can be torn out into a full new main window, and a whole window can be dragged back onto another window's tab bar to merge. Unsaved editing state stays in the same document view — nothing is recreated or reopened. See [The multi-window lifecycle](#the-multi-window-lifecycle-key-feature) for the full walkthrough |
+| **Closer to WPS in look and top-bar layout** | Native ONLYOFFICE appearance and layout | A WPS-inspired dark/light shell, Chinese Ribbon, and Microsoft YaHei; a taller, brighter native tab bar with "WPS single row / default two rows" and "tabs left / centered"; `tabbar.conf` adjusts height, width, font size, and text color |
+| **Eye-comfort reading (Document Editor only)** | No equivalent green-paper mode | One-click eye-comfort green for document pages with a soft glow, vignette, and fine border; body text color is unchanged; printing or exporting to PDF temporarily switches to white paper and restores the green view afterward |
+| **Chinese-friendly start page** | Official start/portal interface | A built-in start page for creating DOCX/XLSX/PPTX/PDF files, opening local files, and recent documents; the interface and custom tools are available in Chinese and English |
+| **Local document tools, ready out of the box** | Depends on official built-in features | A new top-bar "Other tools / 其余功能" menu: export as images/PDF, convert to TXT, image-to-text OCR, text capture from screenshots, scan-style PDF, image-to-PDF, PDF merge/split, and more. Some tools need local WPS Office, Windows OCR, or `Windows.Data.Pdf` |
+| **Setup friction for AI tools** | Official AI add-ons follow upstream installation/distribution | Bundles official AI Tools 3.3.1, AI Agent, and bridge components, so the plug-ins do not have to be downloaded on first use. **No API key is included**; you still configure your own model service and key |
+
+Version 1.0.2 is also a **security rebuild**: it removes local machine paths/account remnants from earlier documentation, build records, and validation reports, replaces the public Git history, and bundles the app-local Visual C++ runtime so no separate VC++ installation is needed. The upstream auto-update service is disabled, so get fork updates from this repository's Releases and follow upstream security advisories yourself. For the full list, see [Complete list of improvements over official 10.0.0](#complete-list-of-improvements-over-official-1000) below.
+
+## The Multi-Window Lifecycle (Key Feature)
+
+This release turns the old "one main window owns every document" shell into real multi-window editing. **Tearing off a tab does not start another editor, and merging a window back does not copy or reopen a document.** The object being moved from window to window is the same already-loaded document tab panel, `CTabPanel`, containing the same CEF document view. The walkthrough below follows its complete lifecycle from creation through tear-off, merge, repeated moves, and closing.
+
+### 1. Who owns what
+
+| Object | What it is | Lifecycle |
+| --- | --- | --- |
+| `CMainWindow` | A real top-level main window with its own title bar, tab bar, tab stack, window state, and UI theme | The first one is created at startup; a new one is created on tear-off; it is unregistered and destroyed when closed |
+| `CAscTabWidget` / `CTabBar` | That window's tab stack and draggable tab strip | One per window; never shared across windows |
+| `CTabPanel` | The Qt container for one opened document; it wraps that document's CEF editor UI | **This is what actually moves.** Changing windows only changes which main window owns it; it is not rebuilt or reloaded |
+| CEF document view | The live editor for the document, including front-end state, unsaved content, and undo history | It travels with `CTabPanel`, so editing state remains in the same view after tear-off or merge |
+| Start page | Entry points for New, Open, and Recent documents | Created with every main window, including torn-out ones; it simply is not what you keep looking at once a document is open |
+
+In one sentence: **a document lives in its `CTabPanel`; a main window is just the container it is docked in. Dragging changes which window's tab stack holds it — not the document itself.**
+
+### 2. Startup: the first main window
+
+At launch, SKYOFFICE creates a first `CMainWindow` with a start page and an empty tab stack. Opening a document adds a tab backed by its own `CTabPanel`/CEF view to that window's tab stack. Dragging a tab within the same window only changes tab order; it does not create a window.
+
+### 3. Tear-off: a tab becomes a new main window
+
+1. In a window with **at least two tabs**, press a document tab and drag it outward.
+2. The shell creates a complete new `CMainWindow`, offset `(50, 50)` down and right from the source window. It has its own full tab bar and start-page base; its theme is first inherited from the **source window**, rather than randomly picking another window's theme.
+3. The dragged `CTabPanel`, with its document view inside, moves from the source window's tab stack to the new window's tab stack. The tab keeps following the pointer so you can finish dragging it where you want.
+4. The original window keeps its remaining tabs and keeps working. If the source window had only one tab, it **does not** split into an empty window or duplicate the document; it stays a single window.
+5. The document is not closed, saved as a new copy, or re-read from disk: typed-but-unsaved content, scroll position, and editing state stay in the same document view.
+
+```text
+Before tear-off: Window A [Doc 1][Doc 2][Doc 3]
+After tear-off:  Window A [Doc 1][Doc 3]        Window B [Doc 2]   <- full tab bar, can open/receive more tabs
+                                                start-page base remains, theme inherited from Window A
+```
+
+### 4. Drag back to merge: bring the whole window onto another tab bar
+
+Merging is not "drag one tab onto a tab in another window." It works by **moving the entire source main window** close to the target window:
+
+1. Drag the source window by its title bar or frame and move the pointer onto the target window's tab bar.
+2. The shell confirms the merge when the pointer rests over that tab bar for about `200 ms` without moving, or earlier if you release the left mouse button.
+3. **Insertion point:** over the left half of a target tab inserts before it; over the right half inserts after it. Over a gap or blank area of the tab bar, the current fallback is to append at the end. There is no dedicated drop-position indicator yet.
+4. All tabs of the source window are inserted as a group at that position, preserving their original order. For example, dropping `[Doc 2][Doc 4]` over the right half of "Doc 1" in `[Doc 1][Doc 3]` gives `[Doc 1][Doc 2][Doc 4][Doc 3]`.
+5. Merged documents keep the same CEF views — they are not reopened — and then follow the **target window's** theme. The target window is raised and focused.
+6. If every document left the source window, only an empty shell remains. It closes automatically on the next event-loop turn and is unregistered; this does not close the documents now living in the target window. If documents remain in the source, it is shown again and continues working.
+
+```text
+Before merge                                      After releasing the button, or hovering for about 200 ms
+Window B [Doc 2][Doc 4]  ──move whole window──▶   Window A [Doc 1][Doc 2][Doc 4][Doc 3]
+Window A [Doc 1][Doc 3]  ◀──target tab bar        Window B: empty shell closes automatically; app stays running
+(the pointer is over the right half of "Doc 1" in Window A)
+```
+
+### 5. Moving back and forth, and who owns which state
+
+- The same document can be torn out and merged back repeatedly across any number of main windows. It is always the original `CTabPanel` and original CEF view, so changing windows does not reload the document.
+- **Unsaved content and editing state belong to the document view** and follow the tab. **Window size, position, and UI theme belong to the window.** After a merge, theme follows the target window; the global theme singleton can still make a newly created document inside a window inherit the wrong theme, which is a separate known issue.
+- Moving between windows is purely the local C++/Qt shell moving Qt containers. It needs no network and writes no document content anywhere else.
+
+### 6. Closing a tab, closing a main window, and quitting are three different things
+
+| What you do | What happens | What does not happen |
+| --- | --- | --- |
+| Click a tab's close button | Only that document's own save/confirmation flow runs; when closing is allowed, only that tab and panel are removed from its window | Other tabs in the same window and other main windows are unaffected |
+| Close the **last ordinary tab** | The document closes through its normal flow. This is not a whole-window close, so the main window and app do not quit just for that reason | The process does not exit and other windows are not touched |
+| Click a main window's × / Alt+F4 | That window's tabs go through save/confirm one by one. If all are allowed, only **that window's** tabs/panels are removed and the window is unregistered. Choosing Cancel partway stops this close: documents not yet processed remain, and ones already closed are not restored | **Unclosed documents are not automatically handed off to another main window.** Other main windows keep running normally |
+| Close the last remaining main window | Only when the registry has no other main windows and no legacy editor windows does the application exit | Closing one of several windows does not exit the whole application |
+
+In short: **tear-off and merge only move documents between windows and preserve their editing state; closing a main window closes every document in that window through its confirmation flow.** They are different paths. A multi-tab window may first ask whether you really want to close it, or ask about each unsaved document. As with any editor, save important work regularly.
+
+### 7. Current verification status and limits
+
+- Tear-off, drag-back merge, and per-window closing are implemented and shipped. The historical out-of-order-tab/black-window bugs during dragging have been fixed and deployed, but **real-mouse tear-off/merge regression is still subject to retesting on your machine**; automated install smoke tests are not a substitute for manual drag acceptance.
+- Known limits: a single-tab window cannot be split into two; dropping on a gap in the tab bar falls back to the end, without a drop indicator; if a move is interrupted by an error, not all tabs are guaranteed to roll back as one unit.
+- Earlier logs recorded stackless crashes during exit; no single root cause has been established, so we cannot promise they will never recur in every environment. If you see misplaced tabs, a black window, or abnormal closing, keep `oo-log.txt` from the install directory (`[TAB]`, `[MW]`, `[DROP]`, `[DM]`, `[CLOSE]`, and `[CRASH]` are the relevant markers) and describe the steps. **Maintainers changing this area should first read "Maintaining the Multi-Window Architecture: High-Risk Areas and Troubleshooting Checklist" in [`DEVELOPMENT.en.md`](DEVELOPMENT.en.md).**
 
 ## For Regular Users: Download and Installation
 
@@ -81,13 +171,14 @@ SKYOFFICE has **not modified** this set of directory names, so it shares user da
 - Network access occurs only when you actively use upstream features that require it, for example: AI Tools sending requests to a model service you configured yourself; official plugins such as Translator, YouTube, and Photo Editor accessing their corresponding services; or you opening a remote document link. `updatesvc.exe` is disabled, so you will not automatically receive online updates from upstream or SKYOFFICE.
 - The local service of "Other tools" listens only on `127.0.0.1:47893` and does not proactively access the external network. However, it has no random token, so other local processes can still access it; do not map the port to an external network, and do not use it on untrusted multi-user shared machines.
 
-## What SKYOFFICE 1.0.2 Brings
+## Complete List of Improvements over Official 10.0.0
 
 The following is relative to upstream ONLYOFFICE Desktop Editors 10.0.0; for a more complete list of changes, source mapping, file paths, and build/maintenance methods, see [`DEVELOPMENT.md`](DEVELOPMENT.en.md).
 
 - **Branding and interface**: the product display name, window wordmark, and icons are changed to SKYOFFICE (the executable version resources and the upstream copyright attribution in "About" are retained).
 - **Release privacy cleanup (1.0.2)**: removed build-machine account/path information from documentation, source archives, and validation reports; rewrote absolute source paths in four self-built converter binaries in place with equal-length generic project build paths (official signed DLLs were not modified); replaced the repository with a clean history and republished every artifact.
-- **WPS-style theme and tab bar**: light/dark themes; the native tab bar supports single/two rows and left-aligned/centered, can be dragged out into a window or dragged back to merge; `tabbar.conf` can be used to adjust the tab bar's height, width, font size, and text color.
+- **Multi-window document workflow** (see [The Multi-Window Lifecycle](#the-multi-window-lifecycle-key-feature) above): every top-level window is a full `CMainWindow`; tearing out a tab creates a new main window with a complete tab bar, dragging that window back onto a target tab bar merges it, the empty shell closes automatically, and other windows keep working. Compared with the official baseline's detached single-document `CEditorWindow`, this makes multiple windows a first-class workflow.
+- **WPS-style theme and tab bar**: light/dark themes; the native tab bar supports single/two rows and left-aligned/centered; `tabbar.conf` can be used to adjust the tab bar's height, width, font size, and text color.
 - **Eye-comfort green (document editor only)**: the document page uses eye-comfort green with glow/vignette/fine lines; when printing or exporting to PDF it automatically switches back to a white background temporarily and restores afterward. Spreadsheets, presentations, and PDF do not offer page eye-comfort.
 - **Start page and Chinese adaptation**: a custom start page, blank templates, new/open document entry points, and a bilingual Chinese-English interface.
 - **Bundled official AI tools**: AI Tools 3.3.1, AI Agent, and bridge components (taken from the official addon), eliminating the need for a network download on first use; no API key is included; you must enter your model service and key yourself in "AI Tools → Settings".
