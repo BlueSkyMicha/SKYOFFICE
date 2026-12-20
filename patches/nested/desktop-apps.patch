@@ -1,0 +1,2924 @@
+diff --git a/win-linux/res/styles/tabbar.qss b/win-linux/res/styles/tabbar.qss
+index 17f882a..ece70d2 100644
+--- a/win-linux/res/styles/tabbar.qss
++++ b/win-linux/res/styles/tabbar.qss
+@@ -7,7 +7,7 @@
+ @brand-word: %6;
+ */
+ 
+-CTabBar {background: %1;}
++CTabBar {background: transparent;}
+ CTabBar #tabArea {background: transparent;}
+ 
+ CTabBar #tabScroll {border: none; background: transparent;}
+@@ -25,7 +25,7 @@ CTabBar #tabScroll>#rightButton:disabled {image: url(:/tabbar/icons/scrolltab_rd
+ CTabBar #tabScroll>#rightButton:hover {image: url(:/tabbar/icons/scrolltab_rh.svg);}
+ CTabBar #tabScroll>#rightButton:pressed {image: url(:/tabbar/icons/scrolltab_rp.svg);}
+ 
+-Tab {background: %1; border-radius: 6px; border: 1px solid %1; margin: 0px; padding: 0px;}
++Tab {background: %1; border-radius: 8px; border: 1px solid %1; margin: 0px; padding: 0px;}
+ Tab #tabIcon {background: transparent;}
+ Tab #tabText {background: transparent; font-family: "Arial", "Helvetica", "Helvetica Neue", sans-serif;}
+ Tab #tabButton {border: none; margin-top: 0px; image: none; background: transparent;}
+@@ -70,10 +70,10 @@ CTabBar[active=false] Tab[selected=true][hovered=true] {background: %3; border-c
+ /* 1x */
+ CTabBar #tabScroll {min-width: 44px; max-width: 44px;}
+ CTabBar #tabScroll>QToolButton {margin: 0px; min-height: 16px; max-height: 16px; padding: 3px; border-radius: 4px;}
+-Tab {min-width: 41px; max-width: 135px; width: 135px; height: 28px;}
+-Tab #tabIcon {padding: 0px; min-width: 15px; min-height: 15px; max-width: 15px; max-height: 15px;}
+-Tab #tabText {font-size: 11px;}
+-Tab #tabButton {width: 16px; height: 16px; max-width: 16px; max-height: 16px; border-radius: 4px;}
++Tab {min-width: 56px; max-width: 170px; width: 170px; height: 36px;}
++Tab #tabIcon {padding: 0px; min-width: 18px; min-height: 18px; max-width: 18px; max-height: 18px;}
++Tab #tabText {font-size: 13px;}
++Tab #tabButton {width: 18px; height: 18px; max-width: 18px; max-height: 18px; border-radius: 5px;}
+ #mainPanel[rtl-font=true][unix=true] Tab #tabText {font-size: 12px;}
+ 
+ /* 1.25x */
+diff --git a/win-linux/res/styles/theme-contrast-dark.json b/win-linux/res/styles/theme-contrast-dark.json
+index 8001e22..1589ef0 100644
+--- a/win-linux/res/styles/theme-contrast-dark.json
++++ b/win-linux/res/styles/theme-contrast-dark.json
+@@ -8,14 +8,14 @@
+         "brand-pdf": "#5E5E5E",
+         "brand-draw": "5E5E5E",
+ 
+-        "window-background": "#181818",
++        "window-background": "#121212",
+         "window-border": "#616161",
+ 
+         "border-control-focus": "#4a87e7",
+ 
+         "text-normal": "#e8e8e8",
+         "text-pretty": "#e8e8e8",
+-        "text-inverse": "#444",
++        "text-inverse": "#EEE",
+ 
+         "tool-button-background": "#2a2a2a",
+         "tool-button-hover-background": "#424242",
+diff --git a/win-linux/res/styles/theme-dark.json b/win-linux/res/styles/theme-dark.json
+index 9715598..3feac78 100644
+--- a/win-linux/res/styles/theme-dark.json
++++ b/win-linux/res/styles/theme-dark.json
+@@ -2,69 +2,54 @@
+     "id": "theme-dark",
+     "type": "dark",
+     "values": {
+-        "brand-word": "#636363",
+-        "brand-slide": "#636363",
+-        "brand-cell": "#636363",
+-        "brand-pdf": "#636363",
+-        "brand-draw": "#636363",
+-
+-        "window-background": "#282828",
+-        "window-border": "#616161",
+-
++        "brand-word": "#1E74FF",
++        "brand-slide": "#E67755",
++        "brand-cell": "#42B386",
++        "brand-pdf": "#E66765",
++        "brand-draw": "#1E74FF",
++        "window-background": "#121212",
++        "window-border": "#2C2C2C",
+         "border-control-focus": "#4a87e7",
+-
+-        "text-normal": "#d9d9d9",
+-        "text-pretty": "#d9d9d9",
+-        "text-inverse": "#444",
+-
+-        "tool-button-background": "#404040",
+-        "tool-button-hover-background": "#555",
+-        "tool-button-pressed-background": "#606060",
+-        "tool-button-active-background": "#404040",
+-
++        "text-normal": "#E8E8E8",
++        "text-pretty": "#E8E8E8",
++        "text-inverse": "#EEE",
++        "tool-button-background": "#2A2A2A",
++        "tool-button-hover-background": "#383838",
++        "tool-button-pressed-background": "#454545",
++        "tool-button-active-background": "#2A2A2A",
+         "download-widget-background": "#333",
+         "download-widget-border": "#666666",
+         "download-item-hover-background": "#555",
+-
+         "download-ghost-button-text": "#96c8fd",
+         "download-ghost-button-text-hover": "#d6d6d6",
+         "download-ghost-button-text-pressed": "#858585",
+         "download-ghost-button-text-pressed-item-hover": "#999999",
+-
+         "download-label-text": "#d6d6d6",
+         "download-label-text-info": "#858585",
+         "download-label-text-info-item-hover": "#999999",
+-
+         "download-progressbar-chunk": "#96c8fd",
+         "download-progressbar-background": "#858585",
+         "download-progressbar-background-item-hover": "#999999",
+-
+         "download-scrollbar-handle": "#999999",
+-
+-        "menu-background": "#333",
+-        "menu-border": "#666666",
+-        "menu-item-hover-background": "#555",
+-
++        "menu-background": "#242424",
++        "menu-border": "#333333",
++        "menu-item-hover-background": "#383838",
+         "menu-text": "#d6d6d6",
+         "menu-text-item-hover": "#ddd",
+         "menu-text-item-disabled": "#757575",
+-
+-        "menu-separator": "#505050",
+-
++        "menu-separator": "#2C2C2C",
+         "tooltip-text": "#d2d2d2",
+-        "tooltip-border": "#666666",
+-        "tooltip-background": "#333",
+-
+-        "tab-active-background": "#333",
+-        "tab-simple-active-background": "#636363",
++        "tooltip-border": "#333333",
++        "tooltip-background": "#242424",
++        "tab-active-background": "#242424",
++        "tab-simple-active-background": "#2B2B2B",
+         "tab-simple-active-text": "#fff",
+-        "tab-default-active-background": "#333",
++        "tab-default-active-background": "#242424",
+         "tab-default-active-text": "#fff",
+-        "tab-divider": "#505050",
++        "tab-divider": "#2C2C2C",
+         "tab-close-hover-dark-background": "rgba(0,0,0,51)",
+         "tab-close-hover-light-background": "rgba(255,255,255,51)",
+-
+-        "button-normal-opacity": "rgba(255,255,255,200)",
++        "button-normal-opacity": "rgba(255,255,255,255)",
+         "logo-type": "light"
+     }
+ }
+diff --git a/win-linux/res/styles/theme-night.json b/win-linux/res/styles/theme-night.json
+index 155d818..78940db 100644
+--- a/win-linux/res/styles/theme-night.json
++++ b/win-linux/res/styles/theme-night.json
+@@ -8,14 +8,14 @@
+         "brand-pdf": "#222222",
+         "brand-draw": "#222222",
+ 
+-        "window-background": "#383838",
++        "window-background": "#121212",
+         "window-border": "#616161",
+ 
+         "border-control-focus": "#4a87e7",
+ 
+         "text-normal": "#d9d9d9",
+         "text-pretty": "#d9d9d9",
+-        "text-inverse": "#444",
++        "text-inverse": "#EEE",
+ 
+         "tool-button-background": "#404040",
+         "tool-button-hover-background": "#555",
+diff --git a/win-linux/src/cascapplicationmanagerwrapper.cpp b/win-linux/src/cascapplicationmanagerwrapper.cpp
+index 9f27182..78fb62e 100644
+--- a/win-linux/src/cascapplicationmanagerwrapper.cpp
++++ b/win-linux/src/cascapplicationmanagerwrapper.cpp
+@@ -36,9 +36,12 @@
+ 
+ #include "cascapplicationmanagerwrapper.h"
+ #include "cascapplicationmanagerwrapperintf.h"
++#include "components/documentmanager.h"
+ 
+ #include <QMutexLocker>
+ #include <QTimer>
++#include <QPointer>
++#include <QSet>
+ #include <QDir>
+ #include <QDateTime>
+ #include <qtcomp/qdesktopwidget.h>
+@@ -63,6 +66,7 @@
+ #include "cfilechecker.h"
+ #include "OfficeFileFormats.h"
+ #include "cproviders.h"
++#include "clogger.h"
+ #ifndef __OS_WIN_XP
+ # include "components/cnotification.h"
+ #endif
+@@ -150,6 +154,7 @@ CAscApplicationManagerWrapper::~CAscApplicationManagerWrapper()
+     delete m_queueToClose, m_queueToClose = nullptr;
+ 
+     if ( m_pMainWindow ) {
++        unregisterMainWindow(m_pMainWindow);
+         m_pMainWindow->deleteLater();
+     }
+ #if defined (_UPDMODULE)
+@@ -275,8 +280,11 @@ void CAscApplicationManagerWrapper::onCoreEvent(void * e)
+     }
+ #endif
+ 
+-    if ( m_pMainWindow && m_pMainWindow->holdView(_event->get_SenderId()) ) {
+-        CCefEventsTransformer::OnEvent(m_pMainWindow, _event);
++    CMainWindow * _event_host = mainWindowForView(_event->get_SenderId());
++    if ( !_event_host && m_pMainWindow && m_pMainWindow->holdView(_event->get_SenderId()) )
++        _event_host = m_pMainWindow;
++    if ( _event_host ) {
++        CCefEventsTransformer::OnEvent(_event_host, _event);
+     } else {
+ /**/
+         map<int, CCefEventsGate *>::const_iterator it = m_receivers.find(_event->get_SenderId());
+@@ -326,7 +334,7 @@ bool CAscApplicationManagerWrapper::processCommonEvent(NSEditorApi::CAscCefMenuE
+ 
+                 auto * editor = editorWindowFromViewId(event->get_SenderId());
+                 if ( editor && editor->isCustomWindowStyle() ) {
+-                    QJsonObject json{{"skiptoparea", TOOLBTN_HEIGHT},{"singlewindow",true}};
++                    QJsonObject json{{"skiptoparea", TOOLBTN_HEIGHT},{"singlewindow",false}};
+                     sendCommandTo(ptr, L"window:features", Utils::stringifyJson(json).toStdWString());
+                 }
+ 
+@@ -555,15 +563,21 @@ bool CAscApplicationManagerWrapper::processCommonEvent(NSEditorApi::CAscCefMenuE
+                 if ( !m_pMainWindow || !m_pMainWindow->isVisible() )
+                     gotoMainWindow();
+ 
+-                mainWindow()->onFileLocation(-1, QString::fromStdWString(pData->get_Param()));
++                // 多主窗：目录定位跟随事件来源窗口
++                CMainWindow * _host = mainWindowForView(event->get_SenderId());
++                if ( !_host ) _host = mainWindow();
++                _host->onFileLocation(-1, QString::fromStdWString(pData->get_Param()));
+ #ifdef Q_OS_LINUX
+-                mainWindow()->bringToTop();
++                _host->bringToTop();
+ #endif
+                 return true;
+             }
+         } else
+         if ( !(cmd.find(L"uitheme:changed") == std::wstring::npos) ) {
+-            applyTheme( themes().parseThemeName(pData->get_Param()) );
++            // 每主窗主题：只改发出该命令的那个主窗口，其他主窗保持自己的主题
++            CMainWindow * _theme_host = mainWindowForView(event->get_SenderId());
++            if ( !_theme_host ) _theme_host = mainWindow();
++            applyThemeToWindow(_theme_host, themes().parseThemeName(pData->get_Param()));
+             return true;
+         } else
+         if ( !(cmd.find(L"uitheme:add") == std::wstring::npos) ) {
+@@ -668,17 +682,21 @@ bool CAscApplicationManagerWrapper::processCommonEvent(NSEditorApi::CAscCefMenuE
+                     _json_to_open = QJsonDocument(_json_obj).toJson(QJsonDocument::Compact);
+                 }
+ 
+-                mainWindow()->onPortalOpen(_json_to_open);
++                CMainWindow * _host = mainWindowForView(event->get_SenderId());
++                if ( !_host ) _host = mainWindow();
++                if ( _host ) _host->onPortalOpen(_json_to_open);
+             }
+ 
+             return true;
+         } else
+         if ( !(cmd.find(L"add:templates") == std::wstring::npos) ) {
+-            if ( pData->get_Param() == L"local" ) {
+-                mainWindow()->onAddUserTemplateFiles();
++            CMainWindow * _host = mainWindowForView(event->get_SenderId());
++            if ( !_host ) _host = mainWindow();
++            if ( _host && pData->get_Param() == L"local" ) {
++                _host->onAddUserTemplateFiles();
+             }
+-            else if ( pData->get_Param() == L"local:folder" ) {
+-                mainWindow()->onAddUserTemplateFolder();
++            else if ( _host && pData->get_Param() == L"local:folder" ) {
++                _host->onAddUserTemplateFolder();
+             }
+         } else
+         if ( !(cmd.find(L"quickaccess:changed") == std::wstring::npos) ) {
+@@ -1053,7 +1071,136 @@ CAscApplicationManager * CAscApplicationManagerWrapper::createInstance()
+     return new CAscApplicationManagerWrapper;
+ }
+ 
+-CMainWindow * CAscApplicationManagerWrapper::prepareMainWindow(const QRect& r)
++/* ===== 多主窗 M0：注册表实现（单主窗阶段行为完全不变） ===== */
++void CAscApplicationManagerWrapper::registerMainWindow(CMainWindow *w)
++{
++    if ( !w )
++        return;
++    if ( std::find(m_vecMainWindows.begin(), m_vecMainWindows.end(), w) == m_vecMainWindows.end() )
++        m_vecMainWindows.push_back(w);
++    if ( !m_pMainWindow )
++        m_pMainWindow = w;
++}
++
++void CAscApplicationManagerWrapper::unregisterMainWindow(CMainWindow *w)
++{
++    m_vecMainWindows.erase(std::remove(m_vecMainWindows.begin(), m_vecMainWindows.end(), w),
++                           m_vecMainWindows.end());
++    if ( m_pMainWindow == w )
++        m_pMainWindow = m_vecMainWindows.empty() ? nullptr : m_vecMainWindows.front();
++
++    qDebug() << "[OO_MULTIWIN] main window removed" << (void*)w << "remaining" << int(m_vecMainWindows.size());
++}
++
++CMainWindow * CAscApplicationManagerWrapper::activeMainWindow() const
++{
++    if ( m_pMainWindow )
++        return m_pMainWindow;
++    return m_vecMainWindows.empty() ? nullptr : m_vecMainWindows.front();
++}
++
++CMainWindow * CAscApplicationManagerWrapper::mainWindowForHandle(size_t handle) const
++{
++    for ( CMainWindow * w : m_vecMainWindows ) {
++        if ( w && size_t(w->handle()) == handle )
++            return w;
++    }
++    return nullptr;
++}
++
++CMainWindow * CAscApplicationManagerWrapper::mainWindowForView(int viewId) const
++{
++    for (CMainWindow *w : m_vecMainWindows) {
++        if ( w && w->holdView(viewId) )
++            return w;
++    }
++    return nullptr;
++}
++
++CMainWindow * CAscApplicationManagerWrapper::mainWindowForPanel(CTabPanel *panel) const
++{
++    if ( !panel )
++        return nullptr;
++    // 注意：CTabPanel 不是 QStackedWidget 的直接子件（真正入栈的是 createTabPanel() 造的 wrapper），
++    // 所以不能用 tabs->indexOf(panel)。沿父链找到它所属的 CAscTabWidget 再对注册表。
++    for (QWidget *p = panel->parentWidget(); p; p = p->parentWidget()) {
++        for (CMainWindow *w : m_vecMainWindows) {
++            if ( w && w->tabWidget() == p )
++                return w;
++        }
++    }
++    return nullptr;
++}
++
++/* B0：所有权快照。只读——遍历注册表与各主窗的标签栈，输出 document/window 的对应关系；
++ * 同时做两条不变量检查（不变量见 PLAN-MULTIWIN.md §1.2）：
++ *   INV1 一个 CEF view 只能出现在一个标签栈里（跨窗也算）；
++ *   INV2 有标签的窗口必须有可用的标签栈。
++ * 输出同时写 qDebug 与 oo-log.txt，--oo-dump 会让进程在 2.5s 后打印并退出。 */
++QString CAscApplicationManagerWrapper::dumpOwnership() const
++{
++    QStringList _lines;
++    QSet<int>   _views;
++    int         _errors = 0;
++
++    _lines << QString("========== [DUMP] %1 windows=%2 ==========")
++                  .arg(QDateTime::currentDateTime().toString("yyyy-MM-dd HH:mm:ss"))
++                  .arg(int(m_vecMainWindows.size()));
++
++    for (int _wi = 0; _wi < int(m_vecMainWindows.size()); ++_wi) {
++        CMainWindow * _w = m_vecMainWindows[_wi];
++        if ( !_w ) {
++            _lines << QString("  [W%1] <null> [INV:null-window]").arg(_wi);
++            ++_errors;
++            continue;
++        }
++
++        CAscTabWidget * _tabs = _w->tabWidget();
++        const int _count = _tabs ? _tabs->count() : 0;
++
++        _lines << QString("  [W%1] ptr=%2 hwnd=0x%3 tabs=%4 cur=%5 startPanel=%6 active=%7 mainWidget=%8")
++                      .arg(_wi)
++                      .arg((quintptr)_w, 0, 16)
++                      .arg((quintptr)_w->winId(), 0, 16)
++                      .arg(_count)
++                      .arg(_tabs ? _tabs->currentIndex() : -1)
++                      .arg(_w->startPanelId())
++                      .arg(_w->isActiveWindow() ? 1 : 0)
++                      .arg(_w->hasMainWidget() ? 1 : 0);
++
++        if ( !_tabs ) {
++            if ( _count > 0 ) {
++                _lines << QString("      [INV:no-tabwidget count=%1]").arg(_count);
++                ++_errors;
++            }
++            continue;
++        }
++
++        for (int _i = 0; _i < _count; ++_i) {
++            CTabPanel * _panel = _tabs->panel(_i);
++            const int _view = _tabs->viewByIndex(_i);
++            const bool _dup = _views.contains(_view);
++            if ( _dup )
++                ++_errors;
++            _views.insert(_view);
++
++            _lines << QString("      [%1] view=%2 panel=%3 title=\"%4\"%5")
++                          .arg(_i)
++                          .arg(_view)
++                          .arg((quintptr)_panel, 0, 16)
++                          .arg(_tabs->titleByIndex(_i))
++                          .arg(_dup ? QStringLiteral("  [INV:view-shared]") : QString());
++        }
++    }
++
++    // B1：文档管理器的登记与窗口标签栈对账（两套视图互相验证）。
++    _lines << CDocumentManager::instance().dump();
++    _errors += CDocumentManager::instance().mismatchCount();
++    _lines << QString("  [INV] views=%1 errors=%2").arg(_views.size()).arg(_errors);
++    return _lines.join("\n");
++}
++
++CMainWindow * CAscApplicationManagerWrapper::createMainWindow(const QRect& r, bool bWithStartPanel)
+ {
+     APP_CAST(_app);
+     GET_REGISTRY_USER(reg_user);
+@@ -1062,44 +1209,68 @@ CMainWindow * CAscApplicationManagerWrapper::prepareMainWindow(const QRect& r)
+     if ( r.isEmpty() )
+         _start_rect = reg_user.value("position").toRect();
+ 
+-    QPointer<QCefView> _startPanel = AscAppManager::createViewer(nullptr, CWindowBase::expectedContentSize(_start_rect));
+-    _startPanel->Create(&_app, cvwtSimple);
+-    _startPanel->setObjectName("startPanel");
+-	QColor c = m_themes->current().color(CTheme::ColorRole::ecrWindowBackground);
+-    _startPanel->SetBackgroundCefColor(uchar(c.red()), uchar(c.green()), uchar(c.blue()));
+-    //_startPanel->resize(_start_rect.width(), _start_rect.height());
++    QPointer<QCefView> _startPanel;
++    if ( bWithStartPanel ) {
++        _startPanel = AscAppManager::createViewer(nullptr, CWindowBase::expectedContentSize(_start_rect));
++        _startPanel->Create(&_app, cvwtSimple);
++        _startPanel->setObjectName("startPanel");
++        QColor c = m_themes->current().color(CTheme::ColorRole::ecrWindowBackground);
++        _startPanel->SetBackgroundCefColor(uchar(c.red()), uchar(c.green()), uchar(c.blue()));
++    }
+ 
+     CMainWindow * _window = static_cast<CMainWindow*>(new CMainWindowImpl(_start_rect));
+-    _window->attachStartPanel(_startPanel);
++    registerMainWindow(_window);
++    // 第二主窗销毁时要从注册表里摘掉，否则 mainWindowForView 会遍历到悬垂指针
++    connect(_window, &QObject::destroyed, this, [this, _window]() {
++        CLogger::log(QString("[MW] main window destroyed %1").arg((quintptr)_window));
++        unregisterMainWindow(_window);
++    });
++    CLogger::log(QString("[MW] main window created %1 rect=%2,%3,%4,%5 startpanel=%6 total=%7")
++                  .arg((quintptr)_window)
++                  .arg(_start_rect.x()).arg(_start_rect.y()).arg(_start_rect.width()).arg(_start_rect.height())
++                  .arg(bWithStartPanel ? 1 : 0).arg(int(m_vecMainWindows.size())));
++
++    if ( _startPanel )
++        _window->attachStartPanel(_startPanel);
+ 
+-    QString data_path;
++    if ( bWithStartPanel ) {
++        QString data_path;
+ #if defined(QT_DEBUG)
+-    data_path = reg_user.value("startpage").value<QString>();
++        data_path = reg_user.value("startpage").value<QString>();
+ #endif
+ 
+-    if ( data_path.isEmpty() )
+-        data_path = qApp->applicationDirPath() + "/index.html";
++        if ( data_path.isEmpty() )
++            data_path = qApp->applicationDirPath() + "/index.html";
+ 
+-    QString additional = "?waitingloader=yes&lang=" + CLangater::getCurrentLangCode();
+-    QString _portal = reg_user.value("portal").value<QString>();
+-    if (!_portal.isEmpty()) {
+-        QString arg_portal = (additional.isEmpty() ? "?portal=" : "&portal=") + _portal;
+-        additional.append(arg_portal);
+-    }
++        QString additional = "?waitingloader=yes&lang=" + CLangater::getCurrentLangCode();
++        QString _portal = reg_user.value("portal").value<QString>();
++        if (!_portal.isEmpty()) {
++            QString arg_portal = (additional.isEmpty() ? "?portal=" : "&portal=") + _portal;
++            additional.append(arg_portal);
++        }
+ 
+ #if defined(__OS_WIN_XP)
+-    additional.append("&osver=winxp");
++        additional.append("&osver=winxp");
+ #endif
+ 
+-    std::wstring start_path = (HTML_SCHEME + data_path + additional).toStdWString();
+-    _startPanel->GetCefView()->load(start_path);
+-
++        std::wstring start_path = (HTML_SCHEME + data_path + additional).toStdWString();
++        _startPanel->GetCefView()->load(start_path);
++    }
+ 
+     QObject::connect(_window, &CMainWindow::aboutToClose, this, &CAscApplicationManagerWrapper::onMainWindowClose);
+ 
++    // 多主窗：后创建的窗口不在 applyTheme 的广播里，构造时只挂了 stylesheet，
++    // 顶部条/起始页要显式刷一次当前主题，否则颜色与第一个窗口不一致。
++    _window->applyTheme(m_themes->current().id());
++
+     return _window;
+ }
+ 
++CMainWindow * CAscApplicationManagerWrapper::prepareMainWindow(const QRect& r)
++{
++    return createMainWindow(r, true);
++}
++
+ void CAscApplicationManagerWrapper::handleInputCmd(const std::vector<wstring>& vargs)
+ {
+     APP_CAST(_app);
+@@ -1159,6 +1330,7 @@ void CAscApplicationManagerWrapper::handleInputCmd(const std::vector<wstring>& v
+                                     arg.rfind(L"slide") != wstring::npos ? AVS_OFFICESTUDIO_FILE_PRESENTATION_PPTX :
+                                     // arg.rfind(L"draw") != wstring::npos ? AVS_OFFICESTUDIO_FILE_DRAW_VSDX :
+                                     arg.rfind(L"form") != wstring::npos ? AVS_OFFICESTUDIO_FILE_DOCUMENT_DOCXF :
++                                    arg.rfind(L"pdf") != wstring::npos ? AVS_OFFICESTUDIO_FILE_CROSSPLATFORM_PDF :
+                             /*if ( line.rfind(L"word") != wstring::npos )*/ AVS_OFFICESTUDIO_FILE_DOCUMENT_DOCX;
+ 
+                 open_opts.name = AscAppManager::newFileName(open_opts.format);
+@@ -1261,7 +1433,7 @@ void CAscApplicationManagerWrapper::handleInputCmd(const std::vector<wstring>& v
+                 _app.m_vecEditors.push_back(size_t(editor_win));
+                 if ( editor_win->isCustomWindowStyle() )
+                     sendCommandTo(editor_win->mainView()->cef(), L"window:features",
+-                                  Utils::stringifyJson(QJsonObject{{"skiptoparea", TOOLBTN_HEIGHT},{"singlewindow",true}}).toStdWString());
++                                  Utils::stringifyJson(QJsonObject{{"skiptoparea", TOOLBTN_HEIGHT},{"singlewindow",false}}).toStdWString());
+             }
+         } else {
+             if ( !_app.m_pMainWindow ) {
+@@ -1510,7 +1682,7 @@ void CAscApplicationManagerWrapper::startApp()
+     if ( _files ) {
+         _window->doOpenLocalFiles(*_files);
+         if ( getInstance().m_private->allowedCreateLocalFile() ) {
+-            QRegularExpression re("^--new:(word|cell|slide)");
++            QRegularExpression re("^--new:(word|cell|slide|pdf)");
+             QStringListIterator i(*_files);
+             while (i.hasNext()) {
+                 QString n = i.next();
+@@ -1520,7 +1692,8 @@ void CAscApplicationManagerWrapper::startApp()
+                         int _format = AVS_OFFICESTUDIO_FILE_UNKNOWN;
+                         if ( match.captured(1) == "word" ) _format = AVS_OFFICESTUDIO_FILE_DOCUMENT_DOCX; else
+                         if ( match.captured(1) == "cell" ) _format = AVS_OFFICESTUDIO_FILE_SPREADSHEET_XLSX; else
+-                        if ( match.captured(1) == "slide" ) _format = AVS_OFFICESTUDIO_FILE_PRESENTATION_PPTX;
++                        if ( match.captured(1) == "slide" ) _format = AVS_OFFICESTUDIO_FILE_PRESENTATION_PPTX; else
++                        if ( match.captured(1) == "pdf" ) _format = AVS_OFFICESTUDIO_FILE_CROSSPLATFORM_PDF;
+ 
+                         _window->createLocalFile(AscAppManager::newFileName(_format), _format);
+                     }
+@@ -1545,6 +1718,19 @@ void CAscApplicationManagerWrapper::startApp()
+     if ( _app.m_vecEditors.empty() && !_app.m_pMainWindow ) {
+         _app.m_pMainWindow = _app.prepareMainWindow();
+         _app.m_pMainWindow->show(_is_maximized);
++
++    // 第二个主窗试验入口（仅调试用）：事件循环起来之后再造一个主窗，
++    // 验证多主窗并存 / 独立关闭 / 退出判定。默认不触发，零行为差异。
++    if ( qgetenv("OO_MULTIWIN") == "1" ) {
++        QTimer::singleShot(1500, [&_app]() {
++            QRect r2 = _app.m_pMainWindow ? _app.m_pMainWindow->geometry() : QRect(240, 160, 1100, 760);
++            r2.translate(48, 48);
++            qDebug() << "[OO_MULTIWIN] creating second main window" << r2;
++            CMainWindow * _w2 = _app.createMainWindow(r2, true);
++            if ( _w2 ) { _w2->show(false); _w2->setGeometry(r2); }
++            qDebug() << "[OO_MULTIWIN] second main window ready" << (void*)_w2;
++        });
++    }
+     }
+ 
+     QObject::connect(CExistanceController::getInstance(), &CExistanceController::checked, [] (const QString& name, int uid, bool exists) {
+@@ -1869,30 +2055,132 @@ void CAscApplicationManagerWrapper::closeEditorWindow(const size_t p)
+     }
+ }
+ 
+-void CAscApplicationManagerWrapper::pinWindowToTab(CEditorWindow *editor, bool by_position)
++void CAscApplicationManagerWrapper::pinWindowToTab(CEditorWindow *editor, bool by_position, CMainWindow *target_window)
+ {
++    if ( !editor )
++        return;
++
++    CMainWindow * _target = target_window ? target_window : CAscApplicationManagerWrapper::mainWindow();
++    if ( !_target )
++        return;
++
+     CTabPanel * tabpanel = editor->releaseEditorView();
+ 
+     QJsonObject json_opts{{"widgetType","tab"}, {"captionHeight",0}};
+     tabpanel->cef()->SetParentWidgetInfo(Utils::stringifyJson(json_opts).toStdWString());
+ 
+     if (by_position) {
+-        CAscApplicationManagerWrapper::mainWindow()->attachEditor(tabpanel, QCursor::pos());
++        _target->attachEditor(tabpanel, QCursor::pos());
+     } else {
+-        CAscApplicationManagerWrapper::mainWindow()->attachEditor(tabpanel, -1);
++        _target->attachEditor(tabpanel, -1);
+     }
+     CAscApplicationManagerWrapper::closeEditorWindow(size_t(editor));
+ 
+     AscAppManager::sendCommandTo(tabpanel->cef(), L"window:features",
+               Utils::stringifyJson(QJsonObject{{"skiptoparea", 0},{"singlewindow",false}}).toStdWString());
+-    CAscApplicationManagerWrapper::mainWindow()->bringToTop();
++    _target->bringToTop();
+ 
+-    QTimer::singleShot(100, []{
+-        CAscApplicationManagerWrapper::mainWindow()->focus();});
++    QPointer<CMainWindow> guard(_target);
++    QTimer::singleShot(100, [guard]{
++        if ( guard )
++            guard->focus();
++    });
++}
++
++bool CAscApplicationManagerWrapper::pinMainWindowToTab(CMainWindow *source, CMainWindow *target, bool by_position)
++{
++    if ( !source || !target || source == target )
++        return false;
++
++    CAscTabWidget * source_tabs = source->tabWidget();
++    CAscTabWidget * target_tabs = target->tabWidget();
++    if ( !source_tabs || !target_tabs || source_tabs->count() == 0 )
++        return false;
++
++    int insert_pos = -1;
++    if ( by_position ) {
++        QPoint global_pos = QCursor::pos();
++        QPoint local = target_tabs->tabBar()->mapFromGlobal(global_pos);
++        insert_pos = target_tabs->tabBar()->tabIndexAt(local);
++        if ( insert_pos >= 0 ) {
++            QRect rc = target_tabs->tabBar()->tabRect(insert_pos);
++            if ( local.x() > rc.left() + rc.width() / 2 )
++                ++insert_pos;
++        } else if ( target_tabs->count() > 0 ) {
++            insert_pos = target_tabs->count();
++        }
++    }
++
++    source->hide();
++    int moved = 0;
++    while ( source_tabs->count() > 0 ) {
++        QWidget * wrapper = source_tabs->widget(0);
++        CTabPanel * panel = wrapper ? wrapper->findChild<CTabPanel *>() : nullptr;
++        if ( !panel )
++            break;
++
++        source_tabs->removeWidget(wrapper);
++        panel->cef()->SetParentWidgetInfo(Utils::stringifyJson(
++            QJsonObject{{"widgetType","tab"}, {"captionHeight",0}}).toStdWString());
++
++        int index = -1;
++        if ( insert_pos >= 0 )
++            index = target->attachEditor(panel, insert_pos);
++        else
++            index = target->attachEditor(panel, -1);
++        if ( index < 0 ) {
++            source->attachEditor(panel, -1);
++            source->show(false);
++            break;
++        }
++        if ( insert_pos >= 0 )
++            ++insert_pos;
++
++        sendCommandTo(panel->cef(), L"window:features",
++            Utils::stringifyJson(QJsonObject{{"skiptoparea", 0},{"singlewindow", false}}).toStdWString());
++        // 每主窗主题：并入目标窗的标签跟着目标窗的主题
++        if ( !target->uiTheme().empty() ) {
++            CAscTabData& _td = *panel->data();
++            if ( _td.isViewType(cvwtEditor) && !_td.closed() )
++                sendCommandTo(panel->cef(), L"uitheme:changed", target->uiTheme());
++        }
++
++        if ( wrapper )
++            wrapper->deleteLater();
++        ++moved;
++    }
++
++    if ( moved > 0 ) {
++        target->bringToTop();
++        QPointer<CMainWindow> target_guard(target);
++        QTimer::singleShot(100, [target_guard]{
++            if ( target_guard )
++                target_guard->focus();
++        });
++
++        if ( source_tabs->count() == 0 ) {
++            QPointer<CMainWindow> source_guard(source);
++            QTimer::singleShot(0, [source_guard]{
++                if ( source_guard )
++                    source_guard->close();
++            });
++        } else {
++            source->show(false);
++        }
++    } else {
++        source->show(false);
++    }
++
++    return moved > 0;
+ }
+ 
+ CMainWindow * CAscApplicationManagerWrapper::mainWindowFromViewId(int uid) const
+ {
++    // 多主窗：按 viewId 在所有主窗里找宿主，不能只看 m_pMainWindow
++    for (CMainWindow * w : m_vecMainWindows) {
++        if ( w && w->holdView(uid) )
++            return w;
++    }
+     return m_pMainWindow && m_pMainWindow->holdView(uid) ? m_pMainWindow : nullptr;
+ }
+ 
+@@ -1963,55 +2251,109 @@ namespace Drop {
+ #endif
+     }
+ 
+-    const int drop_timeout = 300;
+-    auto callback_to_attach(const CEditorWindow * editor) -> void {
+-        if ( editor ) {
+-            AscAppManager::pinWindowToTab(const_cast<CEditorWindow*>(editor));
++    const int drop_timeout = 200;
++
++    auto drop_source_widget(size_t handle) -> QWidget * {
++        CAscApplicationManagerWrapper & _app = AscAppManager::getInstance();
++        if ( CMainWindow * _main = _app.mainWindowForHandle(handle) )
++            return static_cast<QWidget *>(_main);
++        if ( const CEditorWindow * _editor = CAscApplicationManagerWrapper::editorWindowFromHandle(handle) )
++            return const_cast<CEditorWindow *>(_editor);
++        return nullptr;
++    }
++
++    auto pick_drop_target(const QPoint & pt, QWidget * source) -> CMainWindow * {
++        CAscApplicationManagerWrapper & _app = AscAppManager::getInstance();
++        for ( CMainWindow * _window : _app.mainWindows() ) {
++            if ( !_window || static_cast<QWidget *>(_window) == source )
++                continue;
++            if ( !_window->isVisible() || _window->isMinimized() )
++                continue;
++            if ( !_window->canPinTabAtPoint(pt) )
++                continue;
++            if ( isMainWindowCoveredByAnotherWindow(static_cast<QWidget *>(_window), source, pt) ) {
++                qDebug("[DROP] target %p covered at %d,%d (pinAllowed=%d)", (void *)_window, pt.x(), pt.y(), _window->tabWidget()->isTabPinAllowed());
++                continue;
++            }
++            qDebug("[DROP] target %p matched at %d,%d", (void *)_window, pt.x(), pt.y());
++            return _window;
+         }
++        return nullptr;
+     }
+ 
++    auto callback_to_attach(CMainWindow * target, size_t source_handle) -> void {
++        if ( !target )
++            return;
++        CAscApplicationManagerWrapper & _app = AscAppManager::getInstance();
++        if ( CMainWindow * _source_main = _app.mainWindowForHandle(source_handle) ) {
++            qDebug("[DROP] callback merge src=%p target=%p tabs=%d", (void *)_source_main, (void *)target, _source_main->tabWidget()->count());
++            bool ok = _app.pinMainWindowToTab(_source_main, target);
++            qDebug("[DROP] merge result=%d", int(ok));
++            return;
++        }
++        if ( const CEditorWindow * _editor = CAscApplicationManagerWrapper::editorWindowFromHandle(source_handle) ) {
++            AscAppManager::pinWindowToTab(const_cast<CEditorWindow *>(_editor), true, target);
++        }
++    }
+ 
+-    size_t drop_handle;
++    size_t drop_handle = 0;
+     auto validate_drop(size_t handle, const QPoint& pt) -> void {
+-        CMainWindow * main_window = CAscApplicationManagerWrapper::mainWindow();
+-        if ( main_window && main_window->isVisible() && !main_window->isMinimized() ) {
+-            drop_handle = handle;
+-
+-            static QPoint last_cursor_pos;
+-            static QTimer * drop_timer = nullptr;
+-            if ( !drop_timer ) {
+-                drop_timer = new QTimer;
+-                QObject::connect(qApp, &QCoreApplication::aboutToQuit, drop_timer, &QTimer::deleteLater);
+-                QObject::connect(drop_timer, &QTimer::timeout, []{
+-                    CMainWindow * main_window = CAscApplicationManagerWrapper::mainWindow();
+-                    QPoint current_cursor = QCursor::pos();
+-                    if ( drop_handle && main_window->canPinTabAtPoint(current_cursor)
+-                            && !isMainWindowCoveredByAnotherWindow(main_window, (QWidget*)drop_handle, current_cursor) ) {
+-                        if ( current_cursor == last_cursor_pos ) {
+-                            drop_timer->stop();
+-
+-                            if ( WindowHelper::isLeftButtonPressed() ) {
+-                                callback_to_attach(CAscApplicationManagerWrapper::editorWindowFromHandle(drop_handle) );
+-                                drop_handle = 0;
+-                            }
+-                        } else {
+-                            last_cursor_pos = current_cursor;
+-                        }
+-                    } else {
++        static QPoint last_cursor_pos;
++        static QTimer * drop_timer = nullptr;
++        if ( !drop_timer ) {
++            drop_timer = new QTimer;
++            QObject::connect(qApp, &QCoreApplication::aboutToQuit, drop_timer, &QTimer::deleteLater);
++            QObject::connect(drop_timer, &QTimer::timeout, []{
++                QWidget * source = drop_source_widget(drop_handle);
++                CMainWindow * target = source ? pick_drop_target(QCursor::pos(), source) : nullptr;
++                if ( !drop_handle || !target ) {
++                    if ( !drop_handle || !WindowHelper::isLeftButtonPressed() ) {
+                         drop_timer->stop();
++                        drop_handle = 0;
+                     }
+-                });
+-            }
+-
+-            if ( main_window->canPinTabAtPoint(pt)
+-                    && !isMainWindowCoveredByAnotherWindow(main_window, (QWidget*)drop_handle, pt) ) {
+-                if ( !drop_timer->isActive() )
+-                    drop_timer->start(drop_timeout);
++                    return;
++                }
++                QPoint current_cursor = QCursor::pos();
++                if ( !WindowHelper::isLeftButtonPressed() ) {
++                    // 松手即合并：用户把整个窗口拖到另一主窗标签栏上松开就并进去
++                    callback_to_attach(target, drop_handle);
++                    drop_timer->stop();
++                    drop_handle = 0;
++                    return;
++                }
++                if ( current_cursor == last_cursor_pos ) {
++                    drop_timer->stop();
++                    callback_to_attach(target, drop_handle);
++                    drop_handle = 0;
++                } else {
++                    last_cursor_pos = current_cursor;
++                }
++            });
++        }
+ 
+-                last_cursor_pos = QCursor::pos();
+-            } else
++        QWidget * source = drop_source_widget(handle);
++        if ( !source ) {
++            drop_handle = 0;
+             if ( drop_timer->isActive() )
+                 drop_timer->stop();
++            return;
++        }
++
++        drop_handle = handle;
++        CMainWindow * _tgt = pick_drop_target(pt, source);
++        static size_t _last_logged_handle = 0;
++        static CMainWindow * _last_logged_target = nullptr;
++        if ( _tgt != _last_logged_target || handle != _last_logged_handle ) {
++            qDebug("[DROP] validate src=%p pt=%d,%d target=%p", (void *)handle, pt.x(), pt.y(), (void *)_tgt);
++            _last_logged_target = _tgt;
++            _last_logged_handle = handle;
++        }
++        if ( _tgt ) {
++            if ( !drop_timer->isActive() )
++                drop_timer->start(drop_timeout);
++            last_cursor_pos = QCursor::pos();
++        } else if ( drop_timer->isActive() ) {
++            drop_timer->stop();
+         }
+     }
+ }
+@@ -2242,10 +2584,12 @@ QString CAscApplicationManagerWrapper::getWindowStylesheets(CScalingFactor facto
+ bool CAscApplicationManagerWrapper::event(QEvent *event)
+ {
+     if ( event->type() == CTabUndockEvent::type() ) {
+-        CMainWindow * _main_window = mainWindow();
++        CTabUndockEvent * e = static_cast<CTabUndockEvent *>(event);
++        // 多主窗：来源窗口必须来自事件本身；只有老式无参事件才退回第一个主窗。
++        CMainWindow * _main_window = e->sourceWindow();
++        if ( !_main_window )
++            _main_window = mainWindow();
+         if ( _main_window ) {
+-            CTabUndockEvent * e = static_cast<CTabUndockEvent *>(event);
+-
+             CTabPanel * _editor = nullptr;
+             if ( e->panel() ) {
+                 _editor = static_cast<CTabPanel *>(e->panel());
+@@ -2254,6 +2598,12 @@ bool CAscApplicationManagerWrapper::event(QEvent *event)
+                 _editor = static_cast<CTabPanel *>(_main_window->editor(e->index()));
+             }
+ 
++            // 防御：面板必须属于来源窗口，否则说明事件里的 index 与来源不匹配，
++            // 宁可不搬也不能把别的窗口的文档搬过来（那会造成 CEF view 双宿主 -> 黑屏/闪退）。
++            CMainWindow * _owner = mainWindowForPanel(_editor);
++            if ( _editor && _owner && _owner != _main_window )
++                _editor = nullptr;
++
+             if ( _editor ) {
+ //                _editor->setParent(nullptr);
+                 e->accept();
+@@ -2265,13 +2615,53 @@ bool CAscApplicationManagerWrapper::event(QEvent *event)
+                         QRect rect = _main_window->windowState().testFlag(Qt::WindowMaximized) ?
+                                      _main_window->normalGeometry() : _main_window->windowRect();
+ 
+-                        CEditorWindow * editor_win = new CEditorWindow(rect.translated(QPoint(50,50)), _editor);
+-                        editor_win->undock(_main_window->isMaximized());
++                        // 只有一个标签时按 WPS 的直觉处理：不分窗，整窗跟着拖动
++                        // （Qt 5.15 的 QWindow::startSystemMove 直接把窗口移动交给系统）。
++                        if ( _main_window->tabWidget() && _main_window->tabWidget()->count() <= 1 ) {
++                            // 只有一个标签：按 WPS 直觉本应"整窗移动"，但直接调
++                            // startSystemMove 在拖拽事件里会把窗口甩飞/隐藏（用户实测"窗口没了"），
++                            // 所以这里先只吞掉事件：不分窗、不动窗，用户拖顶栏即可移动窗口。
++                            CLogger::log("[MW] undock ignored: only one tab");
++                            e->accept();
++                            return true;
++                        }
+ 
+-                        m_vecEditors.push_back( size_t(editor_win) );
+-                        if ( editor_win->isCustomWindowStyle() )
+-                            sendCommandTo(_editor->cef(), L"window:features",
+-                                    Utils::stringifyJson(QJsonObject{{"skiptoparea", TOOLBTN_HEIGHT},{"singlewindow",true}}).toStdWString());
++                        // [OO_MULTIWIN][M2] 拖出标签 -> 第二个真主窗
++                        // 关键：必须 bWithStartPanel=true，否则新窗 m_pMainWidget 为空，
++                        // attachEditor 里延迟执行的 toggleButtonMain() 会空指针崩溃。
++                        CMainWindow * _new_main = createMainWindow(rect.translated(QPoint(50,50)), true);   // B2: 必须有起始页，否则 m_pMainWidget 为空、切主页会黑屏
++                        if ( _new_main ) {
++                            // 每主窗主题：新窗继承来源窗口的主题（而不是全局/最后改过的那一窗）
++                            if ( _main_window && !_main_window->uiTheme().empty() )
++                                applyThemeToWindow(_new_main, _main_window->uiTheme());
++                            // 面板将住在标签容器里：CEF 侧按 tab 宿主配置，skiptoparea=0
++                            _editor->cef()->SetParentWidgetInfo(Utils::stringifyJson(
++                                    QJsonObject{{"widgetType","tab"},{"captionHeight",0}}).toStdWString());
++                            int _tab_index = _new_main->attachEditor(_editor, -1);
++                            if ( !(_tab_index < 0) )
++                                sendCommandTo(_editor->cef(), L"window:features",
++                                        Utils::stringifyJson(QJsonObject{{"skiptoparea", 0},{"singlewindow",false}}).toStdWString());
++                            QPoint _grab(-1, -1);
++                            _new_main->setGeometry(rect.translated(QPoint(50,50)));
++                            _new_main->show(false);
++                            _new_main->bringToTop();
++                            // 先把 show() 触发的布局请求处理掉，否则新建标签页还没完成布局，
++                            // tabRect(0) 的高度可能为 0（isValid()==false），会掉进旧公式，
++                            // 导致拖出的标签落在旧窗第一个标签的位置（用户实测“第二个标签瞬移到第一个”）。
++                            QCoreApplication::sendPostedEvents(nullptr, QEvent::LayoutRequest);
++                            if ( !e->pressGlobalPos().isNull() ) {
++                                _grab = e->pressGlobalPos() - _main_window->mapToGlobal(QPoint(0,0));
++                                // 让被拖的标签（现在的新窗第 0 个标签）保持在鼠标下同一相对位置
++                                if ( _tab_index >= 0 && _new_main->tabWidget() && _new_main->tabWidget()->tabBar() ) {
++                                    QRect _tab_rect = _new_main->tabWidget()->tabBar()->tabRect(_tab_index);
++                                    if ( _tab_rect.isValid() ) {
++                                        _grab = _new_main->tabWidget()->tabBar()->mapToGlobal(_tab_rect.topLeft())
++                                                - _new_main->mapToGlobal(QPoint(0,0)) + e->inTabOffset();
++                                    }
++                                }
++                            }
++                            _new_main->captureMouse(_grab);
++                        }
+                     }
+ //                });
+             }
+@@ -2477,6 +2867,30 @@ void CAscApplicationManagerWrapper::checkSettings(const wstring& opts)
+     }
+ }
+ 
++void CAscApplicationManagerWrapper::applyThemeToWindow(CMainWindow * window, const wstring& theme)
++{
++    APP_CAST(_app);
++    if ( !window )
++        return;
++    std::wstring _theme = theme;
++    if ( _theme.empty() )
++        _theme = _app.m_themes->current().id();
++    if ( !_app.m_themes->isThemeCurrent(_theme) ) {
++        const std::wstring old_theme = _app.m_themes->current().id();
++        _app.m_themes->setCurrentTheme(_theme);
++
++        std::wstring params{InputArgs::change_webapps_param(L"&uitheme=" + old_theme, L"&uitheme=" + _theme)};
++        AscAppManager::getInstance().InitAdditionalEditorParams(params);
++        EditorJSVariables::applyVariable("theme", {
++                                            {"type", _app.m_themes->current().stype()},
++                                            {"id", QString::fromStdWString(_app.m_themes->current().id())}
++                                            ,{"system", _app.m_themes->isSystemSchemeDark() ? "dark" : "light"}
++                                         });
++    }
++    window->setUiTheme(_theme);
++    window->applyTheme(_theme);
++}
++
+ void CAscApplicationManagerWrapper::applyTheme(const wstring& theme, bool force)
+ {
+     APP_CAST(_app);
+@@ -2498,8 +2912,10 @@ void CAscApplicationManagerWrapper::applyTheme(const wstring& theme, bool force)
+ // #endif
+                                          });
+ 
+-        // TODO: remove
+-        if ( mainWindow() ) mainWindow()->applyTheme(theme);
++        // 多主窗：主题要应用到每一个主窗（原来只刷第一个，后开的窗顶部条不变色）
++        for ( CMainWindow * _w : m_vecMainWindows ) {
++            if ( _w ) _w->applyTheme(theme);
++        }
+ 
+         const std::wstring actual_id{_app.m_themes->themeActualId(theme)};
+         for ( auto const& r : m_winsReporter ) {
+@@ -2729,10 +3145,17 @@ CEventDriver& CAscApplicationManagerWrapper::commonEvents()
+ void CAscApplicationManagerWrapper::onQueueCloseWindow(const sWinTag& t)
+ {
+     if ( t.type == CLOSE_QUEUE_WIN_TYPE_MAIN ) {
+-        AscAppManager::getInstance().closeQueue().leave(sWinTag{CLOSE_QUEUE_WIN_TYPE_MAIN, size_t(mainWindow())});
++        CMainWindow * _target = mainWindowForHandle(t.handle);   // B3：统一走注册表查找
++        if ( !_target ) {
++            AscAppManager::getInstance().closeQueue().cancel();
++            return;
++        }
++        CLogger::log(QString("[CLOSE] queue main window %1 (tabs=%2)")
++                     .arg((quintptr)_target).arg(_target->tabWidget() ? _target->tabWidget()->count() : -1));
++        AscAppManager::getInstance().closeQueue().leave(sWinTag{CLOSE_QUEUE_WIN_TYPE_MAIN, size_t(_target)});
+ 
+-        if ( !AscAppManager::getInstance().mainWindow()->isAboutToClose() )
+-            AscAppManager::getInstance().mainWindow()->close();
++        if ( !_target->isAboutToClose() )
++            _target->close();
+     } else {
+         CEditorWindow * _e = reinterpret_cast<CEditorWindow *>(t.handle);
+         int res = _e->closeWindow();
+@@ -2755,6 +3178,7 @@ QString CAscApplicationManagerWrapper::newFileName(int format)
+     case AVS_OFFICESTUDIO_FILE_DOCUMENT_DOTX:
+     case AVS_OFFICESTUDIO_FILE_DOCUMENT_DOCX:        return tr("Document%1.docx").arg(++docx_count);
+     case AVS_OFFICESTUDIO_FILE_DOCUMENT_OFORM_PDF:
++    case AVS_OFFICESTUDIO_FILE_CROSSPLATFORM_PDF:
+     case AVS_OFFICESTUDIO_FILE_DOCUMENT_DOCXF: {
+         QString docname = tr("Document%1.docx").arg(++pdf_count);
+         return docname.replace("docx", "pdf");
+@@ -2772,6 +3196,7 @@ QString CAscApplicationManagerWrapper::newFileName(const std::wstring& format)
+     int _f = format == L"word" ? AVS_OFFICESTUDIO_FILE_DOCUMENT_DOCX :
+                  format == L"cell" ? AVS_OFFICESTUDIO_FILE_SPREADSHEET_XLSX :
+                  format == L"form" ? AVS_OFFICESTUDIO_FILE_DOCUMENT_DOCXF :
++                 format == L"pdf" ? AVS_OFFICESTUDIO_FILE_CROSSPLATFORM_PDF :
+                  // format == L"draw" ? AVS_OFFICESTUDIO_FILE_DRAW_VSDX :
+                  format == L"slide" ? AVS_OFFICESTUDIO_FILE_PRESENTATION_PPTX : AVS_OFFICESTUDIO_FILE_UNKNOWN;
+ 
+@@ -2812,12 +3237,29 @@ void CAscApplicationManagerWrapper::onEditorWidgetClosed()
+ 
+ void CAscApplicationManagerWrapper::onMainWindowClose()
+ {
+-    if ( !m_vecEditors.empty() ) {
+-        mainWindow()->hide();
+-    } else {
+-        launchAppClose();
++    CMainWindow * _sender = qobject_cast<CMainWindow *>(sender());
++    if ( !_sender )
++        _sender = mainWindow();
++    CLogger::log(QString("[CLOSE] main window aboutToClose %1 editors=%2")
++                 .arg((quintptr)_sender).arg(int(m_vecEditors.size())));
++
++    // B2：关窗语义 = 关掉"这扇窗"的标签（save 提示已在 CMainWindow::close 里走完），
++    // 而不是旧版"还有文档就 hide()"（那会把窗挪到屏幕外，用户以为窗口消失）。
++    if ( _sender ) {
++        unregisterMainWindow(_sender);
++        _sender->setAttribute(Qt::WA_DeleteOnClose, true);
++        _sender->deleteLater();
+     }
+ 
++    // 只有"最后一个主窗"关闭且没有任何编辑器窗口时才退出进程；
++    // 其余情况保留进程（其他主窗/子窗继续工作）。
++    if ( mainWindows().empty() && m_vecEditors.empty() ) {
++        CLogger::log("[CLOSE] last main window closed -> quit");
++        launchAppClose();
++    } else {
++        CLogger::log(QString("[CLOSE] main window closed, remaining=%1 editors=%2")
++                     .arg(int(mainWindows().size())).arg(int(m_vecEditors.size())));
++    }
+ }
+ 
+ void CAscApplicationManagerWrapper::addStylesheets(CScalingFactor f, const std::string& path)
+diff --git a/win-linux/src/cascapplicationmanagerwrapper.h b/win-linux/src/cascapplicationmanagerwrapper.h
+index da09d4c..8e6424b 100644
+--- a/win-linux/src/cascapplicationmanagerwrapper.h
++++ b/win-linux/src/cascapplicationmanagerwrapper.h
+@@ -125,6 +125,11 @@ private:
+     CWindowsQueue<sWinTag> * m_queueToClose;
+     CEventDriver m_eventDriver;
+     CMainWindow * m_pMainWindow = nullptr;
++    // —— 多主窗 M0 地基：注册表 + 兼容访问器（当前只有 1 个主窗，行为不变）——
++    std::vector<CMainWindow *> m_vecMainWindows;
++    void            registerMainWindow(CMainWindow *w);
++    void            unregisterMainWindow(CMainWindow *w);
++    CMainWindow *   activeMainWindow() const;
+ 
+     std::shared_ptr<CThemes> m_themes;
+     static bool m_rtlEnabled;
+@@ -147,6 +152,7 @@ private:
+     void sendSettings(const std::wstring& opts);
+     void checkSettings(const std::wstring& opts);
+     void applyTheme(const std::wstring&, bool force = false);
++    void applyThemeToWindow(CMainWindow * window, const std::wstring& theme);
+     void handleDeeplinkActions(const std::vector<std::wstring>& actions);
+     void setHasFrameFeature(CCefView*, const std::wstring&, int);
+ #ifdef USE_ADDON_MODE
+@@ -154,6 +160,7 @@ private:
+ #endif
+ 
+     CMainWindow * prepareMainWindow(const QRect& r = QRect());
++    CMainWindow * createMainWindow(const QRect& r = QRect{}, bool bWithStartPanel = true);
+     CMainWindow * mainWindowFromViewId(int uid) const;
+     CEditorWindow * editorWindowFromViewId(int uid) const;
+     CEditorWindow * editorWindowFromUrl(const QString&) const;
+@@ -188,10 +195,19 @@ public:
+     static void             gotoMainWindow(size_t pw = 0);
+     static void             handleInputCmd(const std::vector<std::wstring>&);
+     static void             closeEditorWindow(const size_t);
+-    static void             pinWindowToTab(CEditorWindow *editor, bool by_position = true);
++    static void             pinWindowToTab(CEditorWindow *editor, bool by_position = true, CMainWindow *target_window = nullptr);
++    bool                    pinMainWindowToTab(CMainWindow *source, CMainWindow *target, bool by_position = true);
+ 
+     static void             editorWindowMoving(const size_t, const QPoint&);
+     static CMainWindow *    mainWindow();
++    // 多主窗：按 viewId / panel 定位宿主主窗（只读查询）
++    CMainWindow *   mainWindowForHandle(size_t handle) const;   // B3: 按注册句柄查（关窗队列用）
++    CMainWindow *   mainWindowForView(int viewId) const;
++    CMainWindow *   mainWindowForPanel(CTabPanel *panel) const;
++    const std::vector<CMainWindow *> & mainWindows() const { return m_vecMainWindows; }
++
++    // B0：所有权快照（只读，不改任何状态）。--oo-dump 调用，也用于崩溃后的人工对账。
++    QString         dumpOwnership() const;
+     static const CEditorWindow *  editorWindowFromHandle(size_t);
+ #ifdef USE_ADDON_MODE
+     static CAddonManager*   addonManager();
+diff --git a/win-linux/src/cascapplicationmanagerwrapper_private.h b/win-linux/src/cascapplicationmanagerwrapper_private.h
+index 1d9bca8..f007a28 100644
+--- a/win-linux/src/cascapplicationmanagerwrapper_private.h
++++ b/win-linux/src/cascapplicationmanagerwrapper_private.h
+@@ -370,13 +370,16 @@ public:
+ 
+                         COpenOptions opts{m_appmanager.newFileName(_f), etTemplateFile, obj.value("path").toString()};
+                         opts.format = _f;
++                        opts.parent_id = event.m_nSenderId;
+ 
+                         openDocument(opts);
+                     }
+                 } else {
+                     int _f = format == L"word" ? AVS_OFFICESTUDIO_FILE_DOCUMENT_DOCX :
+                                  format == L"cell" ? AVS_OFFICESTUDIO_FILE_SPREADSHEET_XLSX :
+-                                 format == L"form" ? AVS_OFFICESTUDIO_FILE_DOCUMENT_DOCXF :
++                                 // 起始页官方卡片的 PDF 卡片 id 是历史遗留的 "form"（点击发 create:new "form"），
++                                 // 不能再把它当 DOCXF 表单建：那是 OFORM_PDF -> documenteditor 的文字 Ribbon。
++                                 (format == L"form" || format == L"pdf") ? AVS_OFFICESTUDIO_FILE_CROSSPLATFORM_PDF :
+                                  // format == L"draw" ? AVS_OFFICESTUDIO_FILE_DRAW_VSDX :
+                                  format == L"slide" ? AVS_OFFICESTUDIO_FILE_PRESENTATION_PPTX : AVS_OFFICESTUDIO_FILE_UNKNOWN;
+ 
+@@ -401,7 +404,11 @@ public:
+         if ( editor  ) {
+             if (!editor->isSlideshowMode())
+                 editor->bringToTop();
+-        } else m_appmanager.mainWindow()->selectView(viewid);
++        } else {
++            CMainWindow * _host = m_appmanager.mainWindowForView(viewid);
++            if ( _host )
++                _host->selectView(viewid);
++        }
+     }
+ 
+     auto bringEditorToFront(const QString& url) -> bool
+@@ -411,26 +418,29 @@ public:
+         if ( _view ) {
+             int _view_id = _view->GetId();
+ 
+-            if ( mainWindow() && (mainWindow()->slideshowHoldView(_view_id) || mainWindow()->holdUid(_view_id)) ) {
+-                if (!mainWindow()->isSlideshowMode()) {
+-                    mainWindow()->bringToTop();
+-                    mainWindow()->selectView(_view_id);
++            for (CMainWindow * w : m_appmanager.mainWindows()) {
++                if ( w && (w->slideshowHoldView(_view_id) || w->holdUid(_view_id)) ) {
++                    if (!w->isSlideshowMode()) {
++                        w->bringToTop();
++                        w->selectView(_view_id);
++                    }
++                    return true;
+                 }
+-                return true;
+-            } else
+-                _editor = m_appmanager.editorWindowFromViewId(_view_id);
++            }
++            _editor = m_appmanager.editorWindowFromViewId(_view_id);
+         } else {
+             QString _n_url = Utils::replaceBackslash(url);
+ 
+-            if ( mainWindow() && (mainWindow()->slideshowHoldUrl(_n_url, etLocalFile) || mainWindow()->holdUrl(_n_url, etLocalFile)) ) {
+-                if (!mainWindow()->isSlideshowMode()) {
+-                    mainWindow()->bringToTop();
+-                    mainWindow()->selectView(_n_url);
++            for (CMainWindow * w : m_appmanager.mainWindows()) {
++                if ( w && (w->slideshowHoldUrl(_n_url, etLocalFile) || w->holdUrl(_n_url, etLocalFile)) ) {
++                    if (!w->isSlideshowMode()) {
++                        w->bringToTop();
++                        w->selectView(_n_url);
++                    }
++                    return true;
+                 }
+-                return true;
+-            } else {
+-                _editor = m_appmanager.editorWindowFromUrl(_n_url);
+             }
++            _editor = m_appmanager.editorWindowFromUrl(_n_url);
+         }
+ 
+         if ( _editor ) {
+@@ -448,9 +458,11 @@ public:
+             CEditorWindow * editor = m_appmanager.editorWindowFromViewId(viewid);
+             if ( editor )
+                 return editor->normalGeometry();
+-            else
+-            if ( m_appmanager.mainWindow() && m_appmanager.mainWindow()->holdView(viewid) )
+-                return m_appmanager.mainWindow()->windowRect();
++            else {
++                CMainWindow * _host = m_appmanager.mainWindowForView(viewid);
++                if ( _host && _host->holdView(viewid) )
++                    return _host->windowRect();
++            }
+         }
+ 
+         return QRect();
+@@ -544,17 +556,29 @@ public:
+                 return true;
+             }
+         } else {
+-            m_appmanager.gotoMainWindow(size_t(m_appmanager.editorWindowFromViewId(opts.parent_id)));
+-            opts_ext.panel_size = mainWindow()->contentSize();
++            // 多主窗：文档要开在"事件来源窗口"（起始页所在主窗）里，
++            // 先按 parent_id(=senderId) 定位，找不到才退回第一个主窗。
++            CMainWindow * _host = m_appmanager.mainWindowForView(opts.parent_id);
++            if ( !_host )
++                _host = m_appmanager.mainWindow();
++            if ( !_host ) {
++                m_appmanager.gotoMainWindow(size_t(m_appmanager.editorWindowFromViewId(opts.parent_id)));
++                _host = m_appmanager.mainWindow();
++            }
++            if ( !_host )
++                return false;
++
++            opts_ext.panel_size = _host->contentSize();
+             opts_ext.parent_widget = COpenOptions::eWidgetType::tab;
+-            if (CTabPanel * panel = CEditorTools::createEditorPanel(opts_ext, mainWindow())) {
++            if (CTabPanel * panel = CEditorTools::createEditorPanel(opts_ext, _host)) {
+                 CAscTabData * panel_data = panel->data();
+                 QRegularExpression re("^ascdesktop:\\/\\/(?:compare|merge|template)");
+                 if ( re.match(QString::fromStdWString(panel_data->url())).hasMatch() ) {
+                     panel_data->setIsLocal(true);
+                     panel_data->setUrl("");
+                 }
+-                mainWindow()->attachEditor(panel);
++                _host->attachEditor(panel);
++                _host->bringToTop();
+                 return true;
+             }
+         }
+diff --git a/win-linux/src/ceditortools.cpp b/win-linux/src/ceditortools.cpp
+index 46dd1ea..57fa26d 100644
+--- a/win-linux/src/ceditortools.cpp
++++ b/win-linux/src/ceditortools.cpp
+@@ -45,11 +45,13 @@
+ #include "OfficeFileFormats.h"
+ #include "components/cmessage.h"
+ #include <QApplication>
++#include <QDebug>
+ #include <QDir>
+ #include <QJsonObject>
+ #include <QPrintEngine>
+ #ifdef _WIN32
+ # include <platform_win/printdialog.h>
++# include <windows.h>
+ #else
+ # include <platform_linux/gtkprintdialog.h>
+ #endif
+@@ -58,10 +60,109 @@ using namespace NSEditorApi;
+ 
+ namespace CEditorTools
+ {
+-    void print(const sPrintConf& c)
++    bool print(const sPrintConf& c)
+     {
+-        if (!c.page_ranges->isEmpty()) {
+-            if ( c.context->BeginPaint() ) {
++        if ( !c.page_ranges || c.page_ranges->isEmpty() ) {
++            qWarning().noquote() << QStringLiteral("[PRINT] print aborted: empty page_ranges");
++            CMessage::warning(c.parent, QObject::tr("There are no pages set to print."));
++            return false;
++        }
++
++        QPrinter * _printer = c.context->getPrinter();
++
++        // Stage 0: make BeginPaint failures observable.  GetLastError must be read
++        // immediately after BeginPaint returns; later Win32/Qt calls may overwrite it.
++#ifdef _WIN32
++        SetLastError(0);
++#endif
++        bool bStarted = c.context->BeginPaint();
++#ifdef _WIN32
++        unsigned long ooPrintLastError = (unsigned long)GetLastError();
++#endif
++        QAscPrinterContext * _active = c.context;
++        QAscPrinterContext * _retry = nullptr;
++
++        if ( !bStarted ) {
++            auto _describe = [](QPrinter * p) -> QString {
++                if ( !p )
++                    return QStringLiteral("printer=null");
++                return QStringLiteral("printer=\"%1\" valid=%2 layoutValid=%3 page=\"%4\" output=\"%5\" state=%6 outputFormat=%7 color=%8 duplex=%9 copies=%10 supportsMulti=%11 resolution=%12 fullPage=%13 docLen=%14")
++                        .arg(p->printerName())
++                        .arg(p->isValid() ? 1 : 0)
++                        .arg(p->pageLayout().isValid() ? 1 : 0)
++                        .arg(p->pageLayout().pageSize().name())
++                        .arg(p->outputFileName())
++                        .arg((int)p->printerState())
++                        .arg((int)p->outputFormat())
++                        .arg((int)p->colorMode())
++                        .arg((int)p->duplex())
++                        .arg(p->copyCount())
++                        .arg(p->supportsMultipleCopies() ? 1 : 0)
++                        .arg(p->resolution())
++                        .arg(p->fullPage() ? 1 : 0)
++                        .arg(p->docName().length());
++            };
++            QString _diag = QStringLiteral("[PRINT] BeginPaint failed");
++#ifdef _WIN32
++            _diag += QStringLiteral(" GetLastError=%1").arg((qulonglong)ooPrintLastError);
++#endif
++            _diag += QLatin1Char(' ') + _describe(_printer);
++            qWarning().noquote() << _diag;
++
++            // Stage 1 experiment: the QPrinter instance built in onDocumentPrint from
++            // the cached QPrinterInfo failed. Rebuild it in this same process from a
++            // fresh QPrinterInfo, copy the effective settings and try BeginPaint once
++            // more. Logs tell whether a fresh instance behaves like the standalone
++            // probes; if it starts, the real pages are printed through this context.
++            if ( _printer ) {
++                const QString _pname = _printer->printerName();
++                QPrinterInfo _pi = QPrinterInfo::printerInfo(_pname);
++                _retry = new QAscPrinterContext(_pi);
++                QPrinter * _p2 = _retry->getPrinter();
++                if ( _p2 ) {
++                    const QPageLayout _lay = _printer->pageLayout();
++                    _p2->setDocName(_printer->docName());
++                    _p2->setFromTo(_printer->fromPage(), _printer->toPage());
++                    _p2->setDuplex(_printer->duplex());
++                    _p2->setColorMode(_printer->colorMode());
++                    if ( _p2->supportsMultipleCopies() )
++                        _p2->setCopyCount(_printer->copyCount());
++                    _p2->setPageSize(_lay.pageSize());
++                    _p2->setPageLayout(_lay);
++                    _p2->setFullPage(_printer->fullPage());
++                    _p2->setOutputFileName(_printer->outputFileName());
++                }
++#ifdef _WIN32
++                SetLastError(0);
++#endif
++                bStarted = _retry->BeginPaint();
++#ifdef _WIN32
++                ooPrintLastError = (unsigned long)GetLastError();
++#endif
++                qWarning().noquote() << QStringLiteral("[PRINT] retry fresh QPrinterInfo: infoNull=%1 begin=%2 GetLastError=%3 %4")
++                        .arg(_pi.isNull() ? 1 : 0)
++                        .arg(bStarted ? 1 : 0)
++                        .arg((qulonglong)ooPrintLastError)
++                        .arg(_describe(_p2));
++                if ( bStarted ) {
++                    _active = _retry;
++                } else {
++                    _retry->Release();
++                    _retry = nullptr;
++                }
++            }
++        }
++
++        if ( !bStarted ) {
++#ifdef _WIN32
++            CMessage::warning(c.parent, QObject::tr("Failed to start printing (error %1).").arg((qulonglong)ooPrintLastError));
++#else
++            CMessage::warning(c.parent, QObject::tr("Failed to start printing."));
++#endif
++            return false;
++        }
++
++        {
+                 CPrintProgress _progress(c.parent);
+                 _progress.startProgress();
+ 
+@@ -76,15 +177,15 @@ namespace CEditorTools
+                     start < 1 && (start = 1);
+                     finish < 1 && (finish = 1);
+                     finish < start && (finish = start);
+-                    c.context->SetPageOrientation(c.view->GetPrintPageOrientation(start - 1));
++                    _active->SetPageOrientation(c.view->GetPrintPageOrientation(start - 1));
+                     while (start <= finish) {
+-                        c.context->AddRef();
++                        _active->AddRef();
+ 
+                         _progress.setProgress(curr, count);
+                         PROCESSEVENTS();
+ 
+                         pData = new CAscPrintPage();
+-                        pData->put_Context(c.context);
++                        pData->put_Context(_active);
+                         pData->put_Page(start - 1);
+ 
+                         CAscMenuEvent * pEvent = new CAscMenuEvent(ASC_MENU_EVENT_TYPE_CEF_PRINT_PAGE);
+@@ -97,17 +198,20 @@ namespace CEditorTools
+                         if ( _progress.isRejected() )
+                             break;
+                         if (curr < count) {
+-                            c.context->SetPageOrientation(c.view->GetPrintPageOrientation(start));
+-                            c.context->getPrinter()->newPage();
++                            _active->SetPageOrientation(c.view->GetPrintPageOrientation(start));
++                            _active->getPrinter()->newPage();
+                         }
+                         curr++;
+                         start++;
+                     }
+                 }
+-                c.context->EndPaint();
+-            }
+-        } else {
+-            // TODO: show error message
++                _active->EndPaint();
++                if ( _retry ) {
++                    _retry->Release();
++                    _retry = nullptr;
++                }
++                qWarning().noquote() << QStringLiteral("[PRINT] EndPaint ok");
++                return true;
+         }
+     }
+ 
+@@ -123,7 +227,20 @@ namespace CEditorTools
+ #ifdef Q_OS_LINUX
+         WindowHelper::CParentDisable disabler(parent);
+ #endif
++        qWarning().noquote() << QStringLiteral("[PRINT] onDocumentPrint view=%1 pagesCount=%2 currentPage=%3 doc=\"%4\"")
++                .arg(pView ? 1 : 0).arg(pagesCount).arg(currentPage).arg(documentName);
+         if (pView && !(pagesCount < 1)) {
++            auto &pd = AscAppManager::printData();
++            qWarning().noquote() << QStringLiteral("[PRINT] start printerInfo=\"%1\" quick=%2 useSystemDialog=%3 range=%4 from=%5 to=%6 copies=%7 color=%8 duplex=%9 paper=\"%10\" orient=%11")
++                    .arg(pd.printerInfo().printerName())
++                    .arg(pd.isQuickPrint() ? 1 : 0)
++                    .arg(pd.useSystemDialog() ? 1 : 0)
++                    .arg((int)pd.printRange())
++                    .arg(pd.pageFrom()).arg(pd.pageTo()).arg(pd.copiesCount())
++                    .arg(pd.colorMode() ? 1 : 0)
++                    .arg((int)pd.duplexMode())
++                    .arg(pd.pageSize().name())
++                    .arg((int)pd.pageOrientation());
+             NSEditorApi::CAscMenuEvent * pEvent;
+             QAscPrinterContext * pContext = new QAscPrinterContext(AscAppManager::printData().printerInfo());
+ 
+@@ -177,12 +294,23 @@ namespace CEditorTools
+                 dialog->setFromTo(AscAppManager::printData().pageFrom(), AscAppManager::printData().pageTo());
+ 
+             int modal_res = QDialog::Accepted;
++            qWarning().noquote() << QStringLiteral("[PRINT] dialog path=%1")
++                    .arg((pd.isQuickPrint() || !pd.useSystemDialog()) ? QStringLiteral("accept-no-ui") : QStringLiteral("exec"));
+             if ( AscAppManager::printData().isQuickPrint() || !AscAppManager::printData().useSystemDialog() ) {
+                 dialog->accept();
+             } else modal_res = dialog->exec();
+             PROCESSEVENTS();
++            qWarning().noquote() << QStringLiteral("[PRINT] dialog result=%1").arg(modal_res);
+ 
+             if ( modal_res == QDialog::Accepted ) {
++                qWarning().noquote() << QStringLiteral("[PRINT] accepted printer=\"%1\" printerValid=%2 layoutValid=%3 page=\"%4\" pageId=%5 from=%6 to=%7 copies=%8 output=\"%9\" range=%10")
++                        .arg(printer->printerName())
++                        .arg(printer->isValid() ? 1 : 0)
++                        .arg(printer->pageLayout().isValid() ? 1 : 0)
++                        .arg(printer->pageLayout().pageSize().name())
++                        .arg((int)printer->pageLayout().pageSize().id())
++                        .arg(printer->fromPage()).arg(printer->toPage()).arg(printer->copyCount())
++                        .arg(printer->outputFileName()).arg((int)dialog->printRange());
+                 if ( !AscAppManager::printData().isQuickPrint() )
+                     AscAppManager::printData().setPrinterInfo(*printer);
+ 
+@@ -219,13 +347,19 @@ namespace CEditorTools
+                     break;
+                 }
+ 
+-                CEditorTools::print({pView, pContext, &page_ranges, parent});
++                QString _ranges;
++                for ( const PageRanges &r : page_ranges )
++                    _ranges += QStringLiteral("%1-%2,").arg(r.fromPage).arg(r.toPage);
++                qWarning().noquote() << QStringLiteral("[PRINT] call print ranges=[%1]").arg(_ranges);
++                const bool _printed = CEditorTools::print({pView, pContext, &page_ranges, parent});
++                qWarning().noquote() << QStringLiteral("[PRINT] print finished ok=%1").arg(_printed ? 1 : 0);
+             }
+ 
+             pContext->Release();
+ 
+             pEvent = new CAscMenuEvent(ASC_MENU_EVENT_TYPE_CEF_PRINT_END);
+             pView->Apply(pEvent);
++            qWarning().noquote() << QStringLiteral("[PRINT] sent CEF_PRINT_END cleanup");
+     //        RELEASEOBJECT(pEvent)
+ 
+             delete dialog;
+diff --git a/win-linux/src/ceditortools.h b/win-linux/src/ceditortools.h
+index 4d50065..b2cb10e 100644
+--- a/win-linux/src/ceditortools.h
++++ b/win-linux/src/ceditortools.h
+@@ -57,7 +57,7 @@ namespace CEditorTools
+         ParentHandle parent;
+     };
+ 
+-    void print(const sPrintConf&);
++    bool print(const sPrintConf&);
+     void onDocumentPrint(QWidget *parent, CCefView *pView, const QString &documentName, int currentPage, int pagesCount);
+     void getlocalfile(void * data);
+     QString getlocalfile(const std::wstring& path, int parentid = -1);
+diff --git a/win-linux/src/clogger.cpp b/win-linux/src/clogger.cpp
+index 5472fae..0652854 100644
+--- a/win-linux/src/clogger.cpp
++++ b/win-linux/src/clogger.cpp
+@@ -36,6 +36,12 @@
+ #include "clogger.h"
+ #include "utils.h"
+ #include <memory>
++#include <QDir>
++#include <QCoreApplication>
++#include <QFileInfo>
++#ifdef _WIN32
++#include <windows.h>
++#endif
+ 
+ 
+ CLogger::CLogger(QObject *parent, QString fileName)
+@@ -79,13 +85,76 @@ void CLogger::write(const QString &value)
+ //    m_showDate = value;
+ //}
+ 
++#ifdef _WIN32
++static void ooAppendLogW(const QString & text)
++{
++    // 安装目录旁的 oo-log.txt：路径确定、权限确定，不依赖环境变量
++    static char s_path[MAX_PATH * 2] = { 0 };
++    if ( !s_path[0] ) {
++        char _exe[MAX_PATH] = { 0 };
++        GetModuleFileNameA(nullptr, _exe, MAX_PATH);
++        char * _slash = strrchr(_exe, '\\');
++        if ( _slash ) *( _slash + 1 ) = 0;
++        _snprintf_s(s_path, sizeof(s_path), _TRUNCATE, "%soo-log.txt", _exe);
++    }
++
++    FILE * _f = nullptr;
++    if ( fopen_s(&_f, s_path, "a") != 0 || !_f )
++        return;
++
++    SYSTEMTIME _st; GetLocalTime(&_st);
++    fprintf(_f, "%02d:%02d:%02d.%03d [%lu] %ls\n",
++            _st.wHour, _st.wMinute, _st.wSecond, _st.wMilliseconds,
++            GetCurrentThreadId(), text.toStdWString().c_str());
++    fclose(_f);
++}
++#endif
++
+ void CLogger::log(const QString& str)
+ {
+-    static const bool _enabled = InputArgs::contains(L"--log");
+-    if ( _enabled ) {
+-        QString _file_name = Utils::getAppCommonPath() + "/app.log";
+-        std::unique_ptr<CLogger> _logger(new CLogger(0, _file_name));
++    static const bool _enabled = qgetenv("OO_LOG") != "0";
++    if ( !_enabled )
++        return;
+ 
+-        _logger->write(str);
++#ifdef _WIN32
++    ooAppendLogW(str);
++#else
++    QString _file_name = Utils::getAppCommonPath() + "/app.log";
++    std::unique_ptr<CLogger> _logger(new CLogger(0, _file_name));
++    _logger->write(str);
++#endif
++}
++
++#ifdef _WIN32
++static LONG WINAPI ooUnhandledExceptionFilter(EXCEPTION_POINTERS * ep)
++{
++    QString _msg = QString("[CRASH] code=0x%1 address=0x%2 tid=%3")
++            .arg((quintptr)ep->ExceptionRecord->ExceptionCode, 0, 16)
++            .arg((quintptr)ep->ExceptionRecord->ExceptionAddress, 0, 16)
++            .arg((quintptr)GetCurrentThreadId());
++    CLogger::log(_msg);
++    return EXCEPTION_EXECUTE_HANDLER;
++}
++#endif
++
++static void ooMessageHandler(QtMsgType type, const QMessageLogContext &, const QString & msg)
++{
++    const char * tag = "INFO";
++    switch ( type ) {
++    case QtDebugMsg:    tag = "DEBUG"; break;
++    case QtInfoMsg:     tag = "INFO";  break;
++    case QtWarningMsg:  tag = "WARN";  break;
++    case QtCriticalMsg: tag = "ERROR"; break;
++    case QtFatalMsg:    tag = "FATAL"; break;
+     }
++    CLogger::log(QString("[QT-%1] %2").arg(tag, msg));
++}
++
++void CLogger::installHandlers()
++{
++#ifdef _WIN32
++    SetUnhandledExceptionFilter(ooUnhandledExceptionFilter);
++#endif
++    qInstallMessageHandler(ooMessageHandler);
++    CLogger::log(QString("[BOOT] ONLYOFFICE started, pid=%1").arg((quintptr)QCoreApplication::applicationPid()));
+ }
+diff --git a/win-linux/src/clogger.h b/win-linux/src/clogger.h
+index 5e445be..3fc2b09 100644
+--- a/win-linux/src/clogger.h
++++ b/win-linux/src/clogger.h
+@@ -53,6 +53,7 @@ public:
+ 
+ //    void setShowDateTime(bool value);
+     static void log(const QString&);
++    static void installHandlers();
+ 
+ private:
+     QFile * m_file = nullptr;
+diff --git a/win-linux/src/components/asctabwidget.cpp b/win-linux/src/components/asctabwidget.cpp
+index 4ac376c..bbe9e03 100644
+--- a/win-linux/src/components/asctabwidget.cpp
++++ b/win-linux/src/components/asctabwidget.cpp
+@@ -34,6 +34,7 @@
+  */
+ 
+ #include "components/asctabwidget.h"
++#include "documentmanager.h"
+ #include <QHBoxLayout>
+ #include <QApplication>
+ #include "casctabdata.h"
+@@ -48,6 +49,14 @@
+ 
+ using namespace std;
+ 
++static CMainWindow * ooTabOwnerWindow(CTabPanel * panel)
++{
++    CMainWindow * owner = panel ? AscAppManager::getInstance().mainWindowForPanel(panel) : nullptr;
++    if ( !owner )
++        owner = AscAppManager::getInstance().mainWindow();
++    return owner;
++}
++
+ /*
+  *
+  *  Tab data
+@@ -151,33 +160,51 @@ CAscTabWidget::CAscTabWidget(QWidget *parent, CTabBar *_pBar)
+ 
+     m_mruList.append(nullptr); // Adding nullptr as a Main Tab
+ 
+-    static int _dropedindex = -1;
+     QObject::connect(this, &CAscTabWidget::currentChanged, this, [=](int index) {
+         setFocusedView();
+-        _dropedindex = -1;
++        m_dropedIndex = -1;
+     });
+     QObject::connect(this, &CAscTabWidget::widgetRemoved, this, [=](int index) {
+         emit editorRemoved(index, count());
+     });
+     QObject::connect(m_pBar, &CTabBar::tabUndock, this, [=](int index, bool &accept) {
+-        if (index == _dropedindex) return;
++        if (index == m_dropedIndex) return;
+ 
+         const CTabPanel * _panel = panel(index);
++        qDebug("[TAB] undock idx=%d panel=%p viewType=%d droped=%d", index, (const void *)_panel,
++               (_panel && _panel->data()) ? int(_panel->data()->viewType()) : -1, m_dropedIndex);
+ 
+         if ( _panel && _panel->data()->viewType() == cvwtEditor ) {
+-            CTabUndockEvent event(index);
++            CTabPanel * _live_panel = const_cast<CTabPanel *>(_panel);
++            CMainWindow * _source = AscAppManager::getInstance().mainWindowForPanel(_live_panel);
++            CTabUndockEvent event(index, _live_panel, _source);
++            event.setPressGlobalPos(m_pBar->undockPressGlobalPos());
++            event.setInTabOffset(m_pBar->undockInTabOffset());
+             QObject * obj = qobject_cast<QObject*>(&AscAppManager::getInstance());
+-            if ( QApplication::sendEvent(obj, &event) && event.isAccepted() ) {
+-                _dropedindex = index;
++            // 在同步派发 CTabUndockEvent 之前先占住“正在搬运”的状态：
++            // wrapper 里 createMainWindow/attachEditor/captureMouse 会自己跑
++            // processEvents，旧的 movedTab / 未写入的 m_dropedIndex 会让同一
++            // tabUndock 再次进入，进而用旧下标重排或删除别的页。
++            const bool wasTabPinAllowed = m_isTabPinAllowed;
++            const int prevDropedIndex = m_dropedIndex;
++            m_dropedIndex = index;
++            m_isTabPinAllowed = false;
++            const bool dispatched = QApplication::sendEvent(obj, &event) && event.isAccepted();
++            if ( dispatched ) {
+                 accept = true;
+-                m_isTabPinAllowed = false;
+ 
+                 QTimer::singleShot(0, this, [=]() {
+-                    if (widget(index)) {
+-                        m_mruList.removeAll(widget(index));
+-                        widget(index)->deleteLater();
++                    QWidget * _w = widget(index);
++                    // 面板已被搬到新主窗时，这里拿到的可能是原包装容器；
++                    // 只有容器里已经没有面板才销毁，避免误删已迁移的文档页。
++                    if (_w && _w->findChild<CTabPanel *>() == nullptr) {
++                        m_mruList.removeAll(_w);
++                        _w->deleteLater();
+                     }
+                 });
++            } else {
++                m_dropedIndex = prevDropedIndex;
++                m_isTabPinAllowed = wasTabPinAllowed;
+             }
+         }
+     });
+@@ -220,6 +247,10 @@ CAscTabWidget::CAscTabWidget(QWidget *parent, CTabBar *_pBar)
+         }
+         blockSignals(false);
+         m_isMruRemoveLocked = false;
++        if (CTabPanel * _p = panel(to)) {
++            if (CMainWindow * _owner = AscAppManager::getInstance().mainWindowForPanel(_p))
++                CDocumentManager::instance().bindHost(_owner);
++        }
+     });
+     QObject::connect(m_pBar, &CTabBar::tabsSwapped, this, [=](int from, int to) {
+         if (from == to || !indexIsValid(from) || !indexIsValid(to))
+@@ -239,6 +270,10 @@ CAscTabWidget::CAscTabWidget(QWidget *parent, CTabBar *_pBar)
+             QStackedWidget::setCurrentIndex(from);
+         blockSignals(false);
+         m_isMruRemoveLocked = false;
++        if (CTabPanel * _p = panel(to)) {
++            if (CMainWindow * _owner = AscAppManager::getInstance().mainWindowForPanel(_p))
++                CDocumentManager::instance().bindHost(_owner);
++        }
+     });
+ }
+ 
+@@ -327,7 +362,8 @@ void CAscTabWidget::closeEditor(int i, bool m, bool r)
+                 int last = count() - 1;
+                 if (i == last) {
+                     if (last == 0) {
+-                        AscAppManager::getInstance().mainWindow()->toggleButtonMain(true);
++                        if ( CMainWindow * owner = ooTabOwnerWindow(view) )
++                            owner->toggleButtonMain(true);
+                     } else {
+                         QStackedWidget::setCurrentIndex(last - 1);
+                     }
+@@ -554,6 +590,10 @@ int CAscTabWidget::insertPanel(QWidget * panel, int index)
+         m_pBar->setTabIcon(tabindex, QIcon(icon_name));
+     }
+ 
++    // B1：文档登记（OO_DOCMGR=0 时 no-op）
++    if ( _panel )
++        CDocumentManager::instance().registerDocument(_panel, viewByIndex(tabindex));
++
+     return tabindex;
+ }
+ 
+@@ -566,6 +606,13 @@ int CAscTabWidget::insertWidget(int index, QWidget* widget)
+ 
+ void CAscTabWidget::removeWidget(QWidget *widget)
+ {
++    // B1：先注销登记，再让 Qt 销毁（不变量 2 的前半）。
++    if ( widget ) {
++        CTabPanel * _panel = widget->findChild<CTabPanel *>();
++        if ( _panel )
++            CDocumentManager::instance().unregisterDocument(_panel);
++    }
++
+     if (!m_isMruRemoveLocked)
+         m_mruList.removeAll(widget);
+     QStackedWidget::removeWidget(widget);
+@@ -1227,7 +1274,8 @@ void CAscTabWidget::setFullScreen(bool apply, int id)
+         if (m_dataFullScreen) {
+             disconnect(cefConnection);
+ 
+-            AscAppManager::mainWindow()->show(false);
++            if ( CMainWindow * owner = ooTabOwnerWindow(currentIndex() >= 0 ? panel(currentIndex()) : nullptr) )
++                owner->show(false);
+             int index = m_dataFullScreen->tabindex();
+             fsWidget = qobject_cast<CTabPanel *>(m_dataFullScreen->widget());
+             widget(index)->layout()->addWidget(fsWidget);
+@@ -1261,7 +1309,8 @@ void CAscTabWidget::setFullScreen(bool apply, int id)
+ 
+             m_dataFullScreen->parent = WindowHelper::constructFullscreenWidget(fsWidget);
+             fsWidget->view()->setFocusToCef();
+-            AscAppManager::mainWindow()->hide();
++            if ( CMainWindow * owner = ooTabOwnerWindow(fsWidget) )
++                owner->hide();
+ 
+             auto _break_demonstration = [=]() {
+                 NSEditorApi::CAscExecCommandJS * pCommand = new NSEditorApi::CAscExecCommandJS;
+@@ -1375,13 +1424,15 @@ void CAscTabWidget::switchToNextMruTab(bool reverse)
+     if (QWidget* w = m_mruList.at(pos)) {
+         int index = -1;
+         if ((index = indexOf(w)) != -1) {
+-            AscAppManager::getInstance().mainWindow()->toggleButtonMain(false);
++            if ( CMainWindow * owner = ooTabOwnerWindow(w->findChild<CTabPanel *>()) )
++                owner->toggleButtonMain(false);
+             QStackedWidget::setCurrentWidget(w);
+             m_pBar->setCurrentIndex(index);
+         }
+     } else {
+         m_isMruUpdateLocked = true;
+-        AscAppManager::getInstance().mainWindow()->toggleButtonMain(true);
++        if ( CMainWindow * owner = ooTabOwnerWindow(currentIndex() >= 0 ? panel(currentIndex()) : nullptr) )
++            owner->toggleButtonMain(true);
+     }
+ }
+ 
+diff --git a/win-linux/src/components/asctabwidget.h b/win-linux/src/components/asctabwidget.h
+index 28fe111..02ccef6 100644
+--- a/win-linux/src/components/asctabwidget.h
++++ b/win-linux/src/components/asctabwidget.h
+@@ -135,6 +135,7 @@ private:
+          m_isMruRemoveLocked,
+          m_isMruUpdateLocked,
+          m_isTabPinAllowed;
++    int  m_dropedIndex = -1;   // 每个标签栈独立，之前是跨窗口共享的 static
+     CTabIconSet m_mapTabIcons;
+ //    QSize m_tabIconSize;
+     QTimer  *m_mruTimer;
+diff --git a/win-linux/src/components/ctabbar.cpp b/win-linux/src/components/ctabbar.cpp
+index 23f46d7..a173e60 100644
+--- a/win-linux/src/components/ctabbar.cpp
++++ b/win-linux/src/components/ctabbar.cpp
+@@ -382,11 +382,17 @@ public:
+     Qt::TextElideMode elideMode;
+     Tab* movedTab = nullptr;
+     bool lock = false;
++    bool undockDispatching = false;   // tabUndock 同步派发期间禁止鼠标事件重入（captureMouse 内会 processEvents）
+     bool isActive = false;
+     double dpiRatio = 1.0;
+     int animationInProgress = 0;
+     int movedTabPosX = 0;
+     int movedTabPressPosX = 0;
++    QPoint undockPressGlobal;   // 按下时的全局坐标：拖出判定必须基于真实位移
++    QPoint undockInTabOffset;   // 按下点在标签内的相对偏移（让新窗的标签仍留在鼠标下）
++    bool movingWholeWindow = false;
++    QPoint movePressGlobal;
++    QPoint moveWindowOrigin;
+     int movedTabIndex = -1;
+     int tab_width = -1;
+     int currentIndex = -1;
+@@ -1197,10 +1203,22 @@ bool CTabBar::eventFilter(QObject *watched, QEvent *event)
+     if (!isEnabled())
+         return true;
+ 
++    if (d->undockDispatching
++            && (event->type() == QEvent::MouseMove
++                || event->type() == QEvent::MouseButtonPress
++                || event->type() == QEvent::MouseButtonRelease))
++        return true;
++
+     if (watched == d->tabArea) {
+         switch (event->type()) {
+         case QEvent::MouseMove: {
+             QMouseEvent* me = static_cast<QMouseEvent*>(event);
++            if (d->movingWholeWindow && me->buttons().testFlag(Qt::LeftButton)) {
++                window()->move(d->moveWindowOrigin + (me->globalPos() - d->movePressGlobal));
++                return true;
++            }
++            if (d->movingWholeWindow && !me->buttons().testFlag(Qt::LeftButton))
++                d->movingWholeWindow = false;
+             if (me->buttons().testFlag(Qt::LeftButton)) {
+                 if (d->movedTab && !d->lock) {
+                     int currPosX = d->movedTab->x();
+@@ -1224,22 +1242,29 @@ bool CTabBar::eventFilter(QObject *watched, QEvent *event)
+                                 std::swap(d->tabList[interIndex], d->tabList[destIndex]);
+                                 emit tabMoved(interIndex, destIndex);
+                                 d->currentIndex = interIndex;
++                                // 拖拽重排后，被拖标签已经换到 interIndex 这个槽位；
++                                // movedTabIndex 必须跟着走，否则后续 undock 会拿旧下标去删别的页。
++                                d->movedTabIndex = interIndex;
+                                 emit currentChanged(interIndex);
+                             }
+                         }
+                     }
+                     // bool undockDirectionIsValid = AscAppManager::isRtlEnabled() ? d->tabArea->rect().left() <= me->x() : d->tabArea->rect().right() >= me->x();
+-                    if (!d->tabArea->rect().contains(me->pos()) /*&& undockDirectionIsValid*/) {
++                    if (!d->tabArea->rect().contains(me->pos())
++                            && (me->globalPos() - d->undockPressGlobal).manhattanLength() > 12) {   // 原地点击不算拖出
+                         if (d->currentIndex != d->movedTabIndex)
+                             d->reorderIndexes();
++                        const int _undock_index = d->movedTabIndex;
+                         bool accepted = false;
+-                        emit tabUndock(d->currentIndex, accepted);
++                        d->undockDispatching = true;
++                        emit tabUndock(_undock_index, accepted);
++                        d->undockDispatching = false;
+                         if (accepted) {
+                             // d->movedTab->hide();
+                             d->movedTab = nullptr;
+                             d->movedTabIndex = -1;
+                             SKIP_EVENTS_QUEUE([=]() {
+-                                removeTab(d->currentIndex);
++                                removeTab(_undock_index);
+                                 while (d->animationInProgress)
+                                     PROCESSEVENTS();
+                                 d->changeScrollerState();
+@@ -1256,27 +1281,42 @@ bool CTabBar::eventFilter(QObject *watched, QEvent *event)
+                 if (!d->animationInProgress) {
+                     for (int i = 0; i < d->tabList.size(); i++) {
+                         if (d->_tabRect(i).contains(me->pos())) {
++                            if (d->tabList.size() == 1) {
++                                d->movingWholeWindow = true;
++                                d->movePressGlobal = me->globalPos();
++                                d->moveWindowOrigin = window()->pos();
++                                emit tabBarClicked(i);
++                                break;
++                            }
+                             d->lock = true;
++                            d->undockPressGlobal = me->globalPos();
+                             d->movedTab = d->tabList[i];
+                             d->movedTabIndex = i;
++                            // 点到非当前标签时会切页签，标签宽度/滚动位置可能变化，
++                            // 之后若把鼠标硬拉回旧坐标，就会落到相邻标签上（"鼠标瞬移"）。
++                            // 这里记录光标在按下标签内的相对位置，重排后按同一相对位置还原。
++                            const QPoint _inTabOffset = me->globalPos() - mapToGlobal(d->_tabRect(i).topLeft());
++                            d->undockInTabOffset = _inTabOffset;
++                            emit tabBarClicked(i);
++                            if (i != d->currentIndex)
++                                d->onCurrentChanged(i);
++                            else
++                                d->scrollTo(i);
++                            while (d->animationInProgress)
++                                PROCESSEVENTS();
++                            // 布局快照必须在切页/滚动动画之后取，否则坐标是切换前的旧值，
++                            // 第一次 MouseMove 会把 dragged tab 算飞或直接触发重排。
+                             const int offset = d->getIntersectedOffset(i);
+                             d->movedTabPosX = d->movedTab->x() - offset;
+                             d->movedTabPressPosX = me->x() - d->movedTabPosX;
+-                            QPoint oldCurPos = QCursor::pos();
+                             d->tabLayouts.clear();
+                             for (int j = 0; j < d->tabList.size(); j++) {
+                                 d->tabLayouts.append(d->_tabRect(j).translated(-1 * offset, 0).adjusted(0,0,d->tabSpacing(),0));
+                                 if (j != i)
+                                     d->tabList[j]->stackUnder(d->movedTab);
+                             }
+-                            emit tabBarClicked(i);
+-                            if (i != d->currentIndex)
+-                                d->onCurrentChanged(i);
+-                            else
+-                                d->scrollTo(i);
+-                            while (d->animationInProgress)
+-                                PROCESSEVENTS();
+-                            QCursor::setPos(oldCurPos);
++                            // 不再用 QCursor::setPos 还原光标：那会把鼠标"瞬移"到别的标签上，
++                            // 也会破坏拖拽起点（用户实测"鼠标跳到另一个标签"）。
+                             d->lock = false;
+                             return true;
+                         }
+@@ -1288,21 +1328,46 @@ bool CTabBar::eventFilter(QObject *watched, QEvent *event)
+         case QEvent::MouseButtonRelease: {
+             QMouseEvent* mouse_event = static_cast<QMouseEvent*>(event);
+             if (mouse_event->button() == Qt::LeftButton) {
++                d->undockDispatching = true;
+                 while (d->animationInProgress)
+                     PROCESSEVENTS();
+                 if (d->movedTab && !d->lock) {
+-                    if (d->currentIndex != d->movedTabIndex) {
+-                        d->reorderIndexes();
+-                        int posX = d->tabLayouts[d->currentIndex].x();
+-                        d->movedTab->move(posX, 0);
+-                    } else {
+-                        d->movedTab->move(d->movedTabPosX, 0);
++                    // 慢速拖拽：鼠标停在标签条外再松手，也要能出窗（原来只在 MouseMove 判定）。
++                    if (!d->tabArea->rect().contains(mouse_event->pos())
++                            && (mouse_event->globalPos() - d->undockPressGlobal).manhattanLength() > 8) {
++                        const int _undock_index = d->movedTabIndex;
++                        bool accepted = false;
++                        emit tabUndock(_undock_index, accepted);
++                        if (accepted) {
++                            d->movedTab = nullptr;
++                            d->movedTabIndex = -1;
++                            // 慢速拖出在 Release 才通过，同样要把源窗的标签删掉（以前漏了）
++                            SKIP_EVENTS_QUEUE([=]() {
++                                removeTab(_undock_index);
++                                while (d->animationInProgress)
++                                    PROCESSEVENTS();
++                                d->changeScrollerState();
++                            });
++                            d->undockDispatching = false;
++                            return true;
++                        }
+                     }
++                    if (d->currentIndex != d->movedTabIndex)
++                        d->reorderIndexes();
++                    // 拖拽重排时 currentIndex 已被改写为 interIndex==movedTabIndex，
++                    // 旧逻辑会落进 else 把标签送回 movedTabPosX，盖住相邻标签。
++                    // 统一以 tabLayouts[movedTabIndex] 为最终槽位（未重排时两者相等）。
++                    const int finalPosX = (d->movedTabIndex >= 0 && d->movedTabIndex < d->tabLayouts.size())
++                                              ? d->tabLayouts[d->movedTabIndex].x()
++                                              : d->movedTabPosX;
++                    d->movedTab->move(finalPosX, 0);
+                     d->movedTab = nullptr;
+                     d->movedTabIndex = -1;
+                     d->changeScrollerState();
++                    d->undockDispatching = false;
+                     return true;
+                 }
++                d->undockDispatching = false;
+             } else
+             if (mouse_event->button() == Qt::MiddleButton) {
+                 for (int i = 0; i < d->tabList.size(); i++) {
+@@ -1350,7 +1415,8 @@ bool CTabBar::eventFilter(QObject *watched, QEvent *event)
+             break;
+         case QEvent::Leave:
+             if (d->movedTab && d->tabList.size() > 0)
+-                QApplication::postEvent(d->tabArea, new QMouseEvent(QEvent::MouseButtonRelease, QCursor::pos(), Qt::LeftButton, Qt::LeftButton, Qt::NoModifier));
++                QApplication::postEvent(d->tabArea, new QMouseEvent(QEvent::MouseButtonRelease,
++                        d->tabArea->mapFromGlobal(QCursor::pos()), Qt::LeftButton, Qt::LeftButton, Qt::NoModifier));
+             break;
+         case QEvent::LayoutDirectionChange: {
+             SKIP_EVENTS_QUEUE([=]() {
+@@ -1375,4 +1441,14 @@ bool CTabBar::eventFilter(QObject *watched, QEvent *event)
+     return QFrame::eventFilter(watched, event);
+ }
+ 
++QPoint CTabBar::undockPressGlobalPos() const
++{
++    return d->undockPressGlobal;
++}
++
++QPoint CTabBar::undockInTabOffset() const
++{
++    return d->undockInTabOffset;
++}
++
+ #include "ctabbar.moc"
+diff --git a/win-linux/src/components/ctabbar.h b/win-linux/src/components/ctabbar.h
+index 72e1fe6..d9f5ee9 100644
+--- a/win-linux/src/components/ctabbar.h
++++ b/win-linux/src/components/ctabbar.h
+@@ -56,6 +56,8 @@ public:
+     int addTab(const QIcon &icon, const QString &text);
+     int count() const;
+     int currentIndex() const;
++    QPoint undockPressGlobalPos() const;
++    QPoint undockInTabOffset() const;
+     Qt::TextElideMode elideMode() const;
+     QSize iconSize() const;
+     int insertTab(int index, const QString &text);
+diff --git a/win-linux/src/ctabundockevent.h b/win-linux/src/ctabundockevent.h
+index bc96f2d..4a1d26a 100644
+--- a/win-linux/src/ctabundockevent.h
++++ b/win-linux/src/ctabundockevent.h
+@@ -38,9 +38,12 @@
+ 
+ #include <QEvent>
+ #include <QWidget>
++#include <QPoint>
+ 
+ //const QEvent::Type TAB_UNDOCK_EVENT = static_cast<QEvent::Type>(QEvent::User + 1);
+ 
++class CMainWindow;
++
+ class CTabUndockEvent : public QEvent
+ {
+ public:
+@@ -51,6 +54,16 @@ public:
+         ignore();
+     }
+ 
++    // 多主窗：必须带来源窗口，否则处理端只能猜 m_pMainWindow
++    CTabUndockEvent(int index, QWidget * panel, CMainWindow * source)
++        : QEvent(CTabUndockEvent::type())
++        , m_widget(panel)
++        , m_index(index)
++        , m_source(source)
++    {
++        ignore();
++    }
++
+     CTabUndockEvent(QWidget * panel)
+         : QEvent(CTabUndockEvent::type())
+         , m_widget(panel)
+@@ -73,9 +86,25 @@ public:
+         return m_index;
+     }
+ 
++    CMainWindow * sourceWindow() const
++    {
++        return m_source;
++    }
++
++    // 按下鼠标时在来源窗口客户区内的偏移（屏幕坐标差），拖出后新窗口保持同一抓取点
++    void setPressGlobalPos(const QPoint &p) { m_pressGlobal = p; }
++    QPoint pressGlobalPos() const { return m_pressGlobal; }
++
++    // 按下点在标签内部的相对偏移；新窗口据此把同一个标签放回鼠标下
++    void setInTabOffset(const QPoint &p) { m_inTabOffset = p; }
++    QPoint inTabOffset() const { return m_inTabOffset; }
++
+ private:
+     QWidget * m_widget = nullptr;
+     int m_index = -1;
++    CMainWindow * m_source = nullptr;
++    QPoint m_pressGlobal;
++    QPoint m_inTabOffset;
+ };
+ 
+ #endif // CTABUNDOCKEVENT_H
+diff --git a/win-linux/src/cthemes.cpp b/win-linux/src/cthemes.cpp
+index c53caec..7b682cd 100644
+--- a/win-linux/src/cthemes.cpp
++++ b/win-linux/src/cthemes.cpp
+@@ -373,7 +373,7 @@ public:
+         GET_REGISTRY_USER(_reg_user);
+ 
+ #if !defined(__OS_WIN_XP)
+-        QString user_theme = _reg_user.value(REGISTRY_THEME_KEY, THEME_ID_SYSTEM).toString();
++        QString user_theme = _reg_user.value(REGISTRY_THEME_KEY, QStringLiteral("theme-wps-dark")).toString();
+ #else
+         QString user_theme = _reg_user.value(REGISTRY_THEME_KEY, THEME_DEFAULT_LIGHT_ID).toString();
+ #endif
+@@ -451,14 +451,26 @@ public:
+             if ( file_path.isEmpty() || !current->fromFile(file_path) ) {
+                 user_theme = THEME_ID_SYSTEM;
+             }
+-        } else
+-        if ( rc_themes.find(user_theme) == rc_themes.end() || !current->fromFile(rc_themes.at(user_theme)) ) {
++        } else {
++        const bool _oo_custom_theme = user_theme.startsWith(QStringLiteral("theme-wps"));
++        if ( _oo_custom_theme ) {
++            // WPS 风格主题只存在于前端 themes.json；原生壳层用对应默认主题的色板，
++            // 但保留请求的 id，避免 current().id() 退回 theme-dark 后每次都被当成“未登记主题”重载。
++            QString _fallback = user_theme == QStringLiteral("theme-wps") ? THEME_DEFAULT_LIGHT_ID : QStringLiteral("theme-dark");
++            if ( current->fromFile(rc_themes.at(_fallback)) ) {
++                current->m_priv->id = user_theme.toStdWString();
++                current->m_priv->is_system = false;
++            } else {
++                user_theme = THEME_ID_SYSTEM;
++            }
++        } else if ( rc_themes.find(user_theme) == rc_themes.end() || !current->fromFile(rc_themes.at(user_theme)) ) {
+ #if !defined(__OS_WIN_XP)
+             user_theme = THEME_ID_SYSTEM;
+ #else
+             user_theme = THEME_DEFAULT_LIGHT_ID;
+ #endif
+         }
++        }
+ 
+         if ( user_theme == THEME_ID_SYSTEM ) {
+             current->fromFile(rc_themes.at(is_system_theme_dark ? THEME_DEFAULT_DARK_ID : THEME_DEFAULT_LIGHT_ID));
+@@ -504,6 +516,22 @@ public:
+                     }
+ //                    return current->fromJson(local_themes.at(id));
+                 }
++                else {
++                    // B2：未登记的原生主题 id（例如前端 themes.json 里的 theme-wps*）不能留空色板，
++                    // 否则 GetColorQValueByRole 返回空串，caption 的 %1 占位符变非法 CSS → 顶部黑带。
++                    QString _fallback = is_system_theme_dark ? THEME_DEFAULT_DARK_ID : THEME_DEFAULT_LIGHT_ID;
++                    if ( id == QStringLiteral("theme-wps") )
++                        _fallback = THEME_DEFAULT_LIGHT_ID;
++                    else if ( id.startsWith(QStringLiteral("theme-wps")) )
++                        _fallback = QStringLiteral("theme-dark");
++                    if ( current->fromFile(rc_themes.at(_fallback)) ) {
++                        current->m_priv->id = id.toStdWString();
++                        current->m_priv->is_system = false;
++                        qDebug("[THEME] unregistered id '%s' -> fallback %s", qPrintable(id), qPrintable(_fallback));
++                        return true;
++                    }
++                    return false;
++                }
+             } else {
+                 QString visual_theme_id = is_system_theme_dark ? THEME_DEFAULT_DARK_ID : THEME_DEFAULT_LIGHT_ID;
+                 if ( current->id() != visual_theme_id.toStdWString() ) {
+diff --git a/win-linux/src/cupdatemanager.cpp b/win-linux/src/cupdatemanager.cpp
+index 11fe6a5..18c35d6 100644
+--- a/win-linux/src/cupdatemanager.cpp
++++ b/win-linux/src/cupdatemanager.cpp
+@@ -897,6 +897,12 @@ void CUpdateManager::onCheckFinished(bool error, bool updateExist, const QString
+ }
+ 
+ void CUpdateManager::showUpdateMessage(QWidget *parent, bool forceModal, int result) {
++    // B2：自定义构建默认不弹"发现新版本"窗——它会抢焦点并挡住自动化点击；需要时设 OO_UPDATE_UI=1 打开。
++    if ( qgetenv("OO_UPDATE_UI") != QByteArrayLiteral("1") ) {
++        qDebug("[UPDATE] dialog suppressed (set OO_UPDATE_UI=1 to enable)");
++        return;
++    }
++
+     if (result == DLG_RESULT_NONE) {
+         QString name = (m_packageData->object == "app") ? QString(WINDOW_NAME) : QString(SERVICE_NAME);
+         QString curr_version = (m_packageData->object == "app") ? QString(VER_FILEVERSION_STR) :
+diff --git a/win-linux/src/main.cpp b/win-linux/src/main.cpp
+index 987d5bb..5aa8198 100644
+--- a/win-linux/src/main.cpp
++++ b/win-linux/src/main.cpp
+@@ -47,9 +47,27 @@
+ #include "clogger.h"
+ #include "version.h"
+ #include "utils.h"
++
++#include <cstdio>
++#include <windows.h>
++static const char * ooProbePath()
++{
++    static char s_path[MAX_PATH * 2] = { 0 };
++    if ( !s_path[0] ) {
++        char _exe[MAX_PATH] = { 0 };
++        GetModuleFileNameA(nullptr, _exe, MAX_PATH);
++        char * _slash = strrchr(_exe, '\\');
++        if ( _slash ) *( _slash + 1 ) = 0;
++        _snprintf_s(s_path, sizeof(s_path), _TRUNCATE, "%soo-boot-probe.txt", _exe);
++    }
++    return s_path;
++}
++namespace { struct OoBootProbe { OoBootProbe() { FILE * f = nullptr; if ( fopen_s(&f, ooProbePath(), "a") == 0 && f ) { fprintf(f, "OO_BOOT_PROBE\n"); fclose(f); } } } g_ooBootProbe; }
++
+ #include "chelp.h"
+ #include "common/File.h"
+ #include <QStyleFactory>
++#include <QTimer>
+ 
+ 
+ int main( int argc, char *argv[] )
+@@ -116,6 +134,7 @@ int main( int argc, char *argv[] )
+     }
+ 
+     SingleApplication app(argc, argv);
++    CLogger::installHandlers();
+ 
+     if ( !app.isPrimary() ) {
+         QString _out_args;
+@@ -178,6 +197,39 @@ int main( int argc, char *argv[] )
+     CLangater::init();
+     AscAppManager::initializeApp();
+     AscAppManager::startApp();
++
++    /* B0：所有权快照。--oo-dump 让进程在 2.5s 后打印一次 [DUMP]（窗口/标签/CEF view 的对应关系
++     * 与两条不变量检查），随后退出。只在显式传参时生效，正常启动行为不变。 */
++    if ( InputArgs::contains(L"--oo-dump") ) {
++        QTimer::singleShot(2500, &app, [&app, &manager]() {
++            CAscApplicationManagerWrapper * _w =
++                    dynamic_cast<CAscApplicationManagerWrapper *>(&manager);
++            const QString _dump = _w ? _w->dumpOwnership()
++                                     : QStringLiteral("[DUMP] wrapper cast failed");
++            qDebug().noquote() << _dump;
++            CLogger::log(_dump);
++
++            // 快照另存为独立文件：多线程日志会互相插入半行，机器解析时不靠 oo-log.txt。
++            char _exe[MAX_PATH] = { 0 };
++            GetModuleFileNameA(nullptr, _exe, MAX_PATH);
++            char * _slash = strrchr(_exe, '\\');
++            if ( _slash ) *( _slash + 1 ) = 0;
++            char _path[MAX_PATH * 2] = { 0 };
++            _snprintf_s(_path, sizeof(_path), _TRUNCATE, "%soo-dump.txt", _exe);
++            FILE * _f = nullptr;
++            if ( fopen_s(&_f, _path, "wb") == 0 && _f ) {
++                const QByteArray _utf8 = _dump.toUtf8();
++                fwrite(_utf8.constData(), 1, size_t(_utf8.size()), _f);
++                fflush(_f);
++                fclose(_f);
++            }
++
++            // 诊断模式：不走 CloseApplication（会被更新检查的模态框卡住），刷盘后直接退出。
++            std::fflush(nullptr);
++            std::exit(0);
++        });
++    }
++
+     manager.StartSpellChecker();
+     manager.StartKeyboardChecker();
+     manager.CheckFonts();
+diff --git a/win-linux/src/platform_win/taskdialogtheme.cpp b/win-linux/src/platform_win/taskdialogtheme.cpp
+index 3c917c6..dd5ea64 100644
+--- a/win-linux/src/platform_win/taskdialogtheme.cpp
++++ b/win-linux/src/platform_win/taskdialogtheme.cpp
+@@ -63,7 +63,8 @@
+ #include <vssym32.h>
+ #include <shellapi.h>
+ #include <uiautomation.h>
+-#include <atlbase.h>
++// OO_NO_ATL: ATL 组件未安装（UAC 无法确认），用本项目内的极简 CComPtr 替代
++#include "oo_ccomptr_shim.h"
+ #include <string>
+ #include <vector>
+ #include <unordered_map>
+@@ -365,16 +366,16 @@ static COLORREF GetTextColor(const DirectUIState& s, int uifilePart)
+ static bool QueryElements(HWND hwnd, std::vector<UIAElementInfo>& out)
+ {
+     out.clear();
+-    CComPtr<IUIAutomation> pAuto;
++    CComPtrShim<IUIAutomation> pAuto;
+     if (FAILED(pAuto.CoCreateInstance(__uuidof(CUIAutomation)))) return false;
+ 
+-    CComPtr<IUIAutomationElement> pRoot;
++    CComPtrShim<IUIAutomationElement> pRoot;
+     if (FAILED(pAuto->ElementFromHandle(hwnd, &pRoot))) return false;
+ 
+-    CComPtr<IUIAutomationTreeWalker> pWalker;
++    CComPtrShim<IUIAutomationTreeWalker> pWalker;
+     pAuto->get_ContentViewWalker(&pWalker);
+ 
+-    CComPtr<IUIAutomationElement> pChild;
++    CComPtrShim<IUIAutomationElement> pChild;
+     pWalker->GetFirstChildElement(pRoot, &pChild);
+ 
+     while (pChild)
+@@ -418,7 +419,7 @@ static bool QueryElements(HWND hwnd, std::vector<UIAElementInfo>& out)
+             }
+         }
+ 
+-        CComPtr<IUIAutomationElement> pNext;
++        CComPtrShim<IUIAutomationElement> pNext;
+         pWalker->GetNextSiblingElement(pChild, &pNext);
+         pChild = pNext;
+     }
+@@ -1212,11 +1213,11 @@ namespace TaskDialogTheme
+                 HRESULT hr = CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED | COINIT_DISABLE_OLE1DDE);
+                 bool    comInit = SUCCEEDED(hr);
+ 
+-                CComPtr<IUIAutomation> pAuto;
++                CComPtrShim<IUIAutomation> pAuto;
+                 hr = pAuto.CoCreateInstance(__uuidof(CUIAutomation));
+                 if (FAILED(hr)) { if (comInit) CoUninitialize(); return TRUE; }
+ 
+-                CComPtr<IUIAutomationElement> pEl;
++                CComPtrShim<IUIAutomationElement> pEl;
+                 if (FAILED(pAuto->ElementFromHandle(hwndChild, &pEl)))
+                 {
+                     if (comInit) CoUninitialize(); return TRUE;
+@@ -1286,9 +1287,9 @@ namespace TaskDialogTheme
+                 }
+ 
+                 // ── Walk TaskPage UIA children ────────────────────────────────
+-                CComPtr<IUIAutomationTreeWalker> pWalker;
++                CComPtrShim<IUIAutomationTreeWalker> pWalker;
+                 pAuto->get_ContentViewWalker(&pWalker);
+-                CComPtr<IUIAutomationElement> pChild;
++                CComPtrShim<IUIAutomationElement> pChild;
+                 pWalker->GetFirstChildElement(pEl, &pChild);
+ 
+                 while (pChild)
+@@ -1392,7 +1393,7 @@ namespace TaskDialogTheme
+                         }
+                     }
+ 
+-                    CComPtr<IUIAutomationElement> pNext;
++                    CComPtrShim<IUIAutomationElement> pNext;
+                     pWalker->GetNextSiblingElement(pChild, &pNext);
+                     pChild = pNext;
+                 }
+diff --git a/win-linux/src/windows/ceditorwindow.cpp b/win-linux/src/windows/ceditorwindow.cpp
+index 309dd78..fe57946 100644
+--- a/win-linux/src/windows/ceditorwindow.cpp
++++ b/win-linux/src/windows/ceditorwindow.cpp
+@@ -39,6 +39,10 @@
+ #include "defines.h"
+ #include "utils.h"
+ #include <QApplication>
++#include <QFile>
++#include <QCoreApplication>
++#include <QTimer>
++#include <memory>
+ #include <clangater.h>
+ 
+ #define CAPTURED_WINDOW_OFFSET_X  (6*TOOLBTN_WIDTH + 10) * m_dpiRatio
+@@ -258,7 +262,8 @@ QWidget * CEditorWindow::createMainPanel(QWidget * parent, const QString& title)
+     mainPanel->setProperty("rtl-font", CLangater::isRtlLanguage(CLangater::getCurrentLangCode()));
+     mainPanel->setProperty("zoom", QString::number(m_dpiRatio) + "x");
+     mainPanel->setProperty("uitheme", QString::fromStdWString(GetCurrentTheme().id()));
+-    QString css(AscAppManager::getWindowStylesheets(m_dpiRatio) + m_css);
++    QString css(AscAppManager::getWindowStylesheets(m_dpiRatio)
++                + (m_css.isEmpty() ? prepare_editor_css(d_ptr->panel()->data()->contentType(), GetCurrentTheme()) : m_css));
+ #ifdef __linux__
+     css.append(Utils::readStylesheets(":styles/styles_unix.qss"));
+     if ( m_shouldUseThinFrame )
+@@ -266,6 +271,32 @@ QWidget * CEditorWindow::createMainPanel(QWidget * parent, const QString& title)
+ #endif
+     mainPanel->setStyleSheet(css);
+ 
++    // 主题可能晚于窗口创建才就绪：那时 getWindowStylesheets/prepare_editor_css 的 %1 是空串，
++    // #box-title-tools(Caption) 的 background-color 会被 Qt 丢弃 → 小窗顶条退回默认纯黑。
++    // 有限次重试(200ms × 25)，主题就绪后重设一次样式表并重刷顶条。
++    if (GetColorQValueByRole(ecrWindowBackground).isEmpty()) {
++        auto *pCssTimer = new QTimer(mainPanel);
++        pCssTimer->setInterval(200);
++        auto pTries = std::make_shared<int>(0);
++        connect(pCssTimer, &QTimer::timeout, mainPanel, [this, mainPanel, pCssTimer, pTries]() {
++            if (++(*pTries) < 25 && GetColorQValueByRole(ecrWindowBackground).isEmpty())
++                return;
++            pCssTimer->stop();
++            if (GetColorQValueByRole(ecrWindowBackground).isEmpty())
++                return;
++            mainPanel->setStyleSheet(AscAppManager::getWindowStylesheets(m_dpiRatio)
++                                     + prepare_editor_css(d_ptr->panel()->data()->contentType(), GetCurrentTheme()));
++            if (m_boxTitleBtns) {
++                QPalette pal(m_boxTitleBtns->palette());
++                pal.setColor(QPalette::Window, GetColorByRole(ecrWindowBackground));
++                m_boxTitleBtns->setPalette(pal);
++                m_boxTitleBtns->repaint();
++            }
++            mainPanel->update();
++        });
++        pCssTimer->start();
++    }
++
+     if ( !d_ptr->panel() ) {
+ //        QCefView * pMainWidget = AscAppManager::createViewer(centralWidget);
+ //        pMainWidget->Create(&AscAppManager::getInstance(), cvwtSimple);
+@@ -363,6 +394,14 @@ void CEditorWindow::recalculatePlaces()
+ {
+     if ( !m_pMainView || !isCustomWindowStyle() ) return;
+ 
++#ifdef _WIN32
++    // IsSupportLayers() is always true on Windows, so the caption mask was
++    // never applied here and clicks on the top band of the CEF area never
++    // reached the native caption -> the small editor window could not be
++    // dragged by its top bar. Forward the band size to the CEF layer
++    // (it installs an HTCAPTION hit-test forwarder there).
++    d_ptr->panel()->view()->SetCaptionMaskSize(int(m_toolbtn_height * m_dpiRatio));
++#endif
+     if (!QCefView::IsSupportLayers()) {
+         d_ptr->panel()->view()->SetCaptionMaskSize(int(TITLE_HEIGHT * m_dpiRatio));
+     }
+diff --git a/win-linux/src/windows/ceditorwindow_p.h b/win-linux/src/windows/ceditorwindow_p.h
+index 1e207f0..3c1db12 100644
+--- a/win-linux/src/windows/ceditorwindow_p.h
++++ b/win-linux/src/windows/ceditorwindow_p.h
+@@ -51,6 +51,7 @@
+ #include <QJsonObject>
+ #include <QGridLayout>
+ #include <QAction>
++#include <QPalette>
+ 
+ #include <qtcomp/qnativeevent.h>
+ #define DEFAULT_BTNS_COUNT 6
+@@ -77,7 +78,11 @@ auto prepare_editor_css(AscEditorType type, const CTheme& theme) -> QString {
+ #ifdef __linux__
+     g_css.append(Utils::readStylesheets(":styles/editor_unix.qss"));
+ #endif
+-    return g_css.arg(QString::fromStdWString(c), GetColorQValueByRole(ecrTextNormal), GetColorQValueByRole(ecrTextPretty));
++    QString _out = g_css.arg(QString::fromStdWString(c), GetColorQValueByRole(ecrTextNormal), GetColorQValueByRole(ecrTextPretty));
++    // 小窗顶条(box-title-tools/Caption)与页面自绘顶带同色(oo_extras 用 window-background 刷),
++    // 不用品牌色;否则首绘时 m_css 为空落入默认调色板,露纯黑
++    _out.append(QString("\n#box-title-tools{background-color:%1;}").arg(GetColorQValueByRole(ecrWindowBackground)));
++    return _out;
+ }
+ 
+ // auto editor_color(AscEditorType type) -> QColor {
+@@ -542,6 +547,12 @@ public:
+ #endif
+             window->m_pMainPanel->setStyleSheet(css);
+         }
++        // 主题切换时同步顶条调色板(与 createTopPanel 的调色板直涂保持一致)
++        if ( window->m_boxTitleBtns ) {
++            QPalette _pal = window->m_boxTitleBtns->palette();
++            _pal.setColor(QPalette::Window, GetColorByRole(ecrWindowBackground));
++            window->m_boxTitleBtns->setPalette(_pal);
++        }
+         setWindowColors();
+         AscAppManager::sendCommandTo(panel()->cef(), L"uitheme:changed", theme);
+     }
+diff --git a/win-linux/src/windows/cmainwindow.cpp b/win-linux/src/windows/cmainwindow.cpp
+index 935e2e3..08d8164 100644
+--- a/win-linux/src/windows/cmainwindow.cpp
++++ b/win-linux/src/windows/cmainwindow.cpp
+@@ -34,6 +34,7 @@
+  */
+ 
+ #include "windows/cmainwindow.h"
++#include "components/documentmanager.h"
+ #include "ceditortools.h"
+ #include "iconfactory.h"
+ #include "clangater.h"
+@@ -72,14 +73,104 @@
+ using namespace std::placeholders;
+ using namespace NSEditorApi;
+ 
++// ---------------------------------------------------------------------------
++// oo_tabbar：读 <exe 目录>\tabbar.conf（key=value，一行一个，缺省用内置值）
++// 这样顶栏高度 / 标签宽高 / 字号 / 文字色都不用重编译，改文件 + 重启即可生效。
++// ---------------------------------------------------------------------------
++#include <QFile>
++#include <QStringList>
++#include "clogger.h"
++
++namespace {
++
++struct OOTabBarCfg
++{
++    int     height;
++    int     minWidth;
++    int     maxWidth;
++    int     fontSize;
++    QString textColor;
++    QString selectedBg;
++    QString hoveredBg;
++
++    OOTabBarCfg() : height(46), minWidth(170), maxWidth(320), fontSize(17),
++                    textColor(QStringLiteral("#E8E8E8"))
++    {
++        QFile f(QApplication::applicationDirPath() + QStringLiteral("/tabbar.conf"));
++        if ( !f.open(QIODevice::ReadOnly | QIODevice::Text) )
++            return;
++
++        const QStringList lines = QString::fromUtf8(f.readAll()).split(QLatin1Char('\n'));
++        for (const QString &raw : lines) {
++            const QString l = raw.trimmed();
++            if ( l.isEmpty() || l.startsWith(QLatin1Char('#')) )
++                continue;
++            const int eq = l.indexOf(QLatin1Char('='));
++            if ( eq < 0 )
++                continue;
++            const QString k = l.left(eq).trimmed().toLower();
++            const QString v = l.mid(eq + 1).trimmed();
++            bool ok = false;
++            if ( k == QLatin1String("height") ) {
++                const int n = v.toInt(&ok);
++                if ( ok && n >= 28 && n <= 96 ) height = n;
++            } else if ( k == QLatin1String("minwidth") ) {
++                const int n = v.toInt(&ok);
++                if ( ok && n >= 60 && n <= 600 ) minWidth = n;
++            } else if ( k == QLatin1String("maxwidth") ) {
++                const int n = v.toInt(&ok);
++                if ( ok && n >= 80 && n <= 1200 ) maxWidth = n;
++            } else if ( k == QLatin1String("fontsize") ) {
++                const int n = v.toInt(&ok);
++                if ( ok && n >= 9 && n <= 40 ) fontSize = n;
++            } else if ( k == QLatin1String("textcolor") ) {
++                if ( v.startsWith(QLatin1Char('#')) && (v.size() == 7 || v.size() == 9) ) textColor = v;
++            } else if ( k == QLatin1String("selectedbg") ) {
++                if ( v.startsWith(QLatin1Char('#')) && (v.size() == 7 || v.size() == 9) ) selectedBg = v;
++            } else if ( k == QLatin1String("hoveredbg") ) {
++                if ( v.startsWith(QLatin1Char('#')) && (v.size() == 7 || v.size() == 9) ) hoveredBg = v;
++            }
++        }
++    }
++};
++
++const OOTabBarCfg &ooTabCfg()
++{
++    static OOTabBarCfg cfg;
++    return cfg;
++}
++
++// 在原生 tabbar.qss 之后追加一段覆盖规则（标签宽高 / 字号 / 文字色）
++QString ooApplyTabBarExtra(const QString &base, double dpi)
++{
++    const OOTabBarCfg &c = ooTabCfg();
++    QString extra = QString(QStringLiteral("Tab{min-width:%1px;max-width:%2px;font-size:%3px;}"
++                                           "Tab #tabText{color:%4;background:transparent;}"))
++                    .arg(int(c.minWidth * dpi)).arg(int(c.maxWidth * dpi))
++                    .arg(int(c.fontSize * dpi)).arg(c.textColor);
++    // 选中/悬停底色：默认沿用主题的 brand 色会把整条标签染成亮色块，这里允许覆盖成中性灰
++    if ( !c.selectedBg.isEmpty() )
++        extra += QString(QStringLiteral("CTabBar Tab[selected=true]{background:%1;border-color:%1;}"
++                                        "Tab #tabText{color:%2;}")).arg(c.selectedBg).arg(c.textColor);
++    if ( !c.hoveredBg.isEmpty() )
++        extra += QString(QStringLiteral("CTabBar Tab[selected=false][hovered=true],"
++                                        "CTabBar Tab[selected=true][hovered=true]{background:%1;border-color:%1;}")
++                         ).arg(c.hoveredBg);
++    return base + extra;
++}
++
++} // namespace
++
++
+ CMainWindow::CMainWindow(const QRect &rect) :
+     CWindowPlatform(nullptr, rect),
+     CScalingWrapper(m_dpiRatio),
+     m_savePortal(QString())
+ {
+     setObjectName("MainWindow");
++    m_uiTheme = GetCurrentTheme().id();
+     if ( m_shouldUseThinFrame )
+-        m_toolbtn_height = TOOLBTN_HEIGHT_WIN10;
++        m_toolbtn_height = ooTabCfg().height;
+ 
+     m_pMainPanel = createMainPanel(this);
+     setCentralWidget(m_pMainPanel);
+@@ -98,12 +189,12 @@ CMainWindow::CMainWindow(const QRect &rect) :
+ #endif
+     m_pMainPanel->setStyleSheet(css);
+     QString tab_css = Utils::readStylesheets(":/styles/tabbar.qss");
+-    m_pTabs->tabBar()->setStyleSheet(tab_css.arg(GetColorQValueByRole(ecrWindowBackground),
++    m_pTabs->tabBar()->setStyleSheet(ooApplyTabBarExtra(tab_css.arg(GetColorQValueByRole(ecrWindowBackground),
+                                                  GetColorQValueByRole(ecrButtonBackground),
+                                                  GetColorQValueByRole(ecrButtonHoverBackground),
+                                                  GetColorQValueByRole(ecrButtonPressedBackground),
+                                                  GetColorQValueByRole(ecrTabDivider),
+-                                                 GetColorQValueByRole(ecrTabWordActive)));
++                                                 GetColorQValueByRole(ecrTabWordActive)), m_dpiRatio));
+     updateScalingFactor(m_dpiRatio);
+     goStart();
+ }
+@@ -258,13 +349,20 @@ void CMainWindow::applyTheme(const std::wstring& theme)
+ #endif
+     m_pMainPanel->setStyleSheet(css);
+     QString tab_css = Utils::readStylesheets(":/styles/tabbar.qss");
+-    m_pTabs->tabBar()->setStyleSheet(tab_css.arg(GetColorQValueByRole(ecrWindowBackground),
++    m_pTabs->tabBar()->setStyleSheet(ooApplyTabBarExtra(tab_css.arg(GetColorQValueByRole(ecrWindowBackground),
+                                                  GetColorQValueByRole(ecrButtonBackground),
+                                                  GetColorQValueByRole(ecrButtonHoverBackground),
+                                                  GetColorQValueByRole(ecrButtonPressedBackground),
+                                                  GetColorQValueByRole(ecrTabDivider),
+-                                                 GetColorQValueByRole(ecrTabWordActive)));
++                                                 GetColorQValueByRole(ecrTabWordActive)), m_dpiRatio));
+     m_pTabs->applyUITheme(GetActualTheme(theme));
++    // 每主窗主题：起始页只刷本窗口这一份（以前靠全局广播，子窗/母窗会互相带偏）
++    if (m_pMainWidget) {
++        if (QCefView * _sp = qobject_cast<QCefView *>(m_pMainWidget)) {
++            if (_sp->GetCefView())
++                AscAppManager::sendCommandTo(_sp->GetCefView(), L"uitheme:changed", theme);
++        }
++    }
+     // m_pButtonMain->setIcon(MAIN_ICON_PATH, GetCurrentTheme().isDark() ? "logo-light" : "logo-dark");
+     m_pButtonMain->setIconSize(MAIN_ICON_SIZE * m_dpiRatio);
+     if (m_pWidgetDownload && m_pWidgetDownload->toolButton()) {
+@@ -272,6 +370,53 @@ void CMainWindow::applyTheme(const std::wstring& theme)
+     }
+ }
+ 
++void CMainWindow::captureMouse(const QPoint &grab_offset)
++{
++#ifdef _WIN32
++    ReleaseCapture();
++    PROCESSEVENTS();
++
++    POINT cursor{0, 0};
++    if ( ::GetCursorPos(&cursor) ) {
++        int offset_x, offset_y;
++        if ( grab_offset.x() >= 0 && grab_offset.y() >= 0 ) {
++            // 抓取点：保持鼠标在按下处相对窗口客户区的位置
++            offset_x = qBound(0, grab_offset.x(), qMax(0, width() - 1));
++            offset_y = qBound(0, grab_offset.y(), qMax(0, height() - 1));
++        } else {
++            offset_x = (6 * TOOLBTN_WIDTH + 10) * m_dpiRatio;
++            offset_y = 15 * m_dpiRatio;
++        }
++        int x = cursor.x - offset_x;
++        if ( AscAppManager::isRtlEnabled() && grab_offset.x() < 0 )
++            x = cursor.x - (width() - offset_x);
++        SetWindowPos((HWND)winId(), NULL, x, cursor.y - offset_y, 0, 0,
++                     SWP_NOZORDER | SWP_NOSIZE | SWP_NOACTIVATE);
++        PostMessage((HWND)winId(), WM_NCLBUTTONDOWN, HTCAPTION,
++                    MAKELPARAM(cursor.x, cursor.y));
++    }
++#endif
++}
++
++bool CMainWindow::event(QEvent *event)
++{
++    if ( event->type() == UM_ENDMOVE ) {
++        // 拖曳结束：重新允许其他窗口并入本窗标签栏（asctabwidget 在拖出成功后会置 false）
++        if ( m_pTabs )
++            m_pTabs->setTabPinAllowed();
++    }
++    if ( event->type() == QEvent::Move ) {
++#ifdef _WIN32
++        POINT pt{0, 0};
++        if ( ::GetCursorPos(&pt) )
++            AscAppManager::editorWindowMoving((size_t)handle(), QPoint(pt.x, pt.y));
++#else
++        AscAppManager::editorWindowMoving((size_t)handle(), QCursor::pos());
++#endif
++    }
++    return CWindowPlatform::event(event);
++}
++
+ /** Private **/
+ 
+ void CMainWindow::focus()
+@@ -279,7 +424,7 @@ void CMainWindow::focus()
+     if ( m_pTabs->isActiveWidget() ) {
+         m_pTabs->setFocusedView();
+     } else {
+-        ((QCefView *)m_pMainWidget)->setFocusToCef();
++        if ( m_pMainWidget ) ((QCefView *)m_pMainWidget)->setFocusToCef();
+     }
+ }
+ 
+@@ -557,10 +702,13 @@ void CMainWindow::pushButtonMainClicked()
+ {
+     if ( m_pTabs->isActiveWidget() ) {
+         m_pTabs->activate(false);
+-        m_pMainWidget->setHidden(false);
++        if ( m_pMainWidget )
++            m_pMainWidget->setHidden(false);
++        else
++            CLogger::log("[MW] main-panel missing, skip show (secondary window)");
+         m_pTabs->setFocusedView();
+         m_pButtonMain->setProperty("class", "active");
+-        ((QCefView *)m_pMainWidget)->setFocusToCef();
++        if ( m_pMainWidget ) ((QCefView *)m_pMainWidget)->setFocusToCef();
+         onTabChanged(m_pTabs->currentIndex());
+     }
+ }
+@@ -571,7 +719,9 @@ void CMainWindow::toggleButtonMain(bool toggle, bool delay)
+         if (m_pTabs->isActiveWidget() == state) {
+             m_pButtonMain->setProperty("class", state ? "active" : "normal");
+             m_pTabs->activate(!state);
+-            m_pMainWidget->setHidden(!state);
++            // 无起始页主窗 m_pMainWidget 为空
++            if ( m_pMainWidget )
++                m_pMainWidget->setHidden(!state);
+             if (!state)
+                 m_pTabs->setFocusedView();
+             onTabChanged(m_pTabs->currentIndex());
+@@ -595,6 +745,9 @@ void CMainWindow::onTabClicked(int index)
+ 
+ void CMainWindow::onTabsCountChanged(int count, int i, int d)
+ {
++    // B1：窗口接管标签栈后回填文档的 host（只登记，不移动任何控件）。
++    CDocumentManager::instance().bindHost(this);
++
+     Q_UNUSED(i)
+     Q_UNUSED(d)
+     if ( count == 0 ) {
+@@ -604,7 +757,9 @@ void CMainWindow::onTabsCountChanged(int count, int i, int d)
+ 
+ void CMainWindow::onEditorAllowedClose(int uid)
+ {
+-    if ( ((QCefView *)m_pMainWidget)->GetCefView()->GetId() == uid ) {
++    if ( qobject_cast<QCefView*>(m_pMainWidget)
++         && ((QCefView *)m_pMainWidget)->GetCefView()
++         && ((QCefView *)m_pMainWidget)->GetCefView()->GetId() == uid ) {
+ //        if ( m_pTabs->count() ) {
+ //            m_pMainWidget->setProperty("removed", true);
+ //        }
+@@ -647,7 +802,7 @@ void CMainWindow::onTabChanged(int index)
+         if (_panel)
+             title = _panel->data()->title();
+     } else {
+-        ((QCefView *)m_pMainWidget)->setFocusToCef();
++        if ( m_pMainWidget ) ((QCefView *)m_pMainWidget)->setFocusToCef();
+     }
+ 
+     if (title != windowTitle()) {
+@@ -813,7 +968,7 @@ void CMainWindow::setTabMenu(int index, const QPoint &pos)
+         QAction *actUnpinTab = menu->addSection(CMenu::ActionUnpinTab);
+         // actUnpinTab->setIcon(IconFactory::icon(IconFactory::Unpin, SMALL_ICON * m_dpiRatio));
+         connect(actUnpinTab, &QAction::triggered, this, [=]() {
+-                    CTabUndockEvent event(index);
++                    CTabUndockEvent event(index, panel, this);
+                     QObject *obj = qobject_cast<QObject*>(&AscAppManager::getInstance());
+                     if (QApplication::sendEvent(obj, &event) && event.isAccepted()) {
+                         QTimer::singleShot(0, this, [=]() {
+@@ -838,7 +993,7 @@ void CMainWindow::setTabMenu(int index, const QPoint &pos)
+                                        etype == AscEditorType::etPresentation ? L"--new:slide" :
+                                        etype == AscEditorType::etSpreadsheet ? L"--new:cell" :
+                                        // etype == AscEditorType::etDraw ? L"--new:draw" :
+-                                       etype == AscEditorType::etPdf ? L"--new:form" : L"";
++                                       etype == AscEditorType::etPdf ? L"--new:pdf" : L"";
+                 if (!cmd.empty())
+                     AscAppManager::handleInputCmd({cmd});
+             }, Qt::QueuedConnection);
+@@ -1200,6 +1355,13 @@ void CMainWindow::onDocumentReady(int uid)
+                 menu->setSectionEnabled(CMenu::ActionCreateNew, true);
+             }
+         }
++        // 每主窗主题：新视图就绪后补一次本窗口的主题（全局默认可能来自别的窗口）
++        if (index >= 0 && !m_uiTheme.empty()) {
++            CAscTabData& _doc = *m_pTabs->panel(index)->data();
++            if (_doc.isViewType(cvwtEditor) && !_doc.closed()) {
++                AscAppManager::sendCommandTo(m_pTabs->panel(index)->cef(), L"uitheme:changed", m_uiTheme);
++            }
++        }
+         if (m_pTabs->isActiveWidget())
+             m_pTabs->setFocusedView();
+     }
+@@ -1616,8 +1778,8 @@ void CMainWindow::updateScalingFactor(double dpiratio)
+         foreach (auto btn, m_pTopButtons)
+             btn->setFixedSize(small_btn_size);
+     }*/
+-    m_boxTitleBtns->setFixedHeight(int(m_toolbtn_height * m_dpiRatio));
+-    m_pButtonMain->setFixedSize(int(BUTTON_MAIN_WIDTH * dpiratio), int(TOOLBTN_HEIGHT * dpiratio));
++    m_boxTitleBtns->setFixedHeight(int(ooTabCfg().height * m_dpiRatio));
++    m_pButtonMain->setFixedSize(int(BUTTON_MAIN_WIDTH * dpiratio), int(ooTabCfg().height * dpiratio));
+     if (QLayout *lut = m_boxTitleBtns->layout()) {
+         if (QLayoutItem *item = lut->itemAt(0)) {
+             if (QSpacerItem *spacer = item->spacerItem()) {
+@@ -1626,15 +1788,15 @@ void CMainWindow::updateScalingFactor(double dpiratio)
+             }
+         }
+     }
+-    m_pTabs->tabBar()->setFixedHeight(int(TOOLBTN_HEIGHT * m_dpiRatio));
++    m_pTabs->tabBar()->setFixedHeight(int(ooTabCfg().height * m_dpiRatio));
+     m_pMainPanel->setProperty("zoom", QString::number(dpiratio) + "x");
+     QString tab_css = Utils::readStylesheets(":/styles/tabbar.qss");
+-    m_pTabs->tabBar()->setStyleSheet(tab_css.arg(GetColorQValueByRole(ecrWindowBackground),
++    m_pTabs->tabBar()->setStyleSheet(ooApplyTabBarExtra(tab_css.arg(GetColorQValueByRole(ecrWindowBackground),
+                                                  GetColorQValueByRole(ecrButtonBackground),
+                                                  GetColorQValueByRole(ecrButtonHoverBackground),
+                                                  GetColorQValueByRole(ecrButtonPressedBackground),
+                                                  GetColorQValueByRole(ecrTabDivider),
+-                                                 GetColorQValueByRole(ecrTabWordActive)));
++                                                 GetColorQValueByRole(ecrTabWordActive)), m_dpiRatio));
+     // m_pTabs->setStyleSheet(_style);
+ //    m_pTabs->updateScalingFactor(dpiratio);
+     m_pTabs->reloadTabIcons();
+@@ -1674,8 +1836,9 @@ QString CMainWindow::getSaveMessage() const
+ 
+ bool CMainWindow::holdUid(int uid) const
+ {
+-    CCefView * _view = (qobject_cast<QCefView *>(m_pMainWidget))->GetCefView();
+-    bool _res_out = _view->GetId() == uid;
++    QCefView * _main_view = qobject_cast<QCefView *>(m_pMainWidget);
++    CCefView * _view = _main_view ? _main_view->GetCefView() : nullptr;
++    bool _res_out = _view && _view->GetId() == uid;
+     if (!_res_out) {
+         CTabPanel * _widget = qobject_cast<CTabPanel *>(m_pTabs->fullScreenWidget());
+         if (_widget) {
+@@ -1709,7 +1872,8 @@ bool CMainWindow::slideshowHoldUrl(const QString &url, AscEditorType type) const
+ 
+ int CMainWindow::startPanelId()
+ {
+-    return ((QCefView *)m_pMainWidget)->GetCefView()->GetId();
++    QCefView * _v = qobject_cast<QCefView *>(m_pMainWidget);
++    return _v && _v->GetCefView() ? _v->GetCefView()->GetId() : -1;
+ }
+ 
+ CAscTabWidget * CMainWindow::tabWidget()
+@@ -1749,7 +1913,7 @@ void CMainWindow::onLayoutDirectionChanged()
+ 
+ void CMainWindow::applyWindowState()
+ {
+-    m_toolbtn_height = m_shouldUseThinFrame ? TOOLBTN_HEIGHT_WIN10 : TOOLBTN_HEIGHT;
++    m_toolbtn_height = m_shouldUseThinFrame ? ooTabCfg().height : TOOLBTN_HEIGHT;
+     m_boxTitleBtns->setFixedHeight(int(m_toolbtn_height * m_dpiRatio));
+ 
+     if (m_pTopButtons[BtnType::Btn_Minimize]) {
+diff --git a/win-linux/src/windows/cmainwindow.h b/win-linux/src/windows/cmainwindow.h
+index 355dd02..f9f0510 100644
+--- a/win-linux/src/windows/cmainwindow.h
++++ b/win-linux/src/windows/cmainwindow.h
+@@ -72,6 +72,10 @@ public:
+     bool isSlideshowMode() const;
+     virtual void applyTheme(const std::wstring&) final;
+     virtual void focus() final;
++    void captureMouse(const QPoint &grab_offset = QPoint(-1, -1));
++    // 每主窗独立的界面主题（多主窗：子窗改主题不影响母窗）
++    const std::wstring & uiTheme() const { return m_uiTheme; }
++    void setUiTheme(const std::wstring & theme) { m_uiTheme = theme; }
+     void close();
+     bool isAboutToClose() const;
+     void cancelClose();
+@@ -92,6 +96,8 @@ private:
+ 
+ public:
+     CAscTabWidget * tabWidget();
++    // B0：只读观测用——建窗时是否真正建了起始页容器（m_pMainWidget）。
++    bool hasMainWidget() const { return m_pMainWidget != nullptr; }
+     void goStart();
+     void doOpenLocalFiles(const std::vector<std::wstring> *);
+     void doOpenLocalFiles(const QStringList&);
+@@ -123,6 +129,7 @@ protected:
+     virtual void applyWindowState() final;
+     void closeEvent(QCloseEvent *) override;
+     void showEvent(QShowEvent *) override;
++    bool event(QEvent *event) override;
+ 
+ public slots:
+     void pushButtonMainClicked();
+@@ -183,6 +190,7 @@ private:
+     bool m_isCloseAll = false;
+     bool m_isStartPageReady = false;
+     std::wstring m_keepedAction;
++    std::wstring m_uiTheme;
+ 
+ private slots:
+     virtual void onCloseEvent() final;
+diff --git a/win-linux/src/windows/cwindowbase.cpp b/win-linux/src/windows/cwindowbase.cpp
+index 2699799..fda6783 100644
+--- a/win-linux/src/windows/cwindowbase.cpp
++++ b/win-linux/src/windows/cwindowbase.cpp
+@@ -44,6 +44,7 @@
+ #endif
+ #include <QApplication>
+ #include <QHBoxLayout>
++#include <QPalette>
+ #include <QScreen>
+ #include <functional>
+ 
+@@ -194,6 +195,13 @@ QWidget* CWindowBase::createTopPanel(QWidget *parent)
+     layoutBtns->addStretch();
+     layoutBtns->setAlignment(Qt::AlignTop);
+     _boxTitleBtns->setLayout(layoutBtns);
++    // 小窗顶条直接用调色板涂 window-background:实测 qss 背景规则对原生子窗未生效,首绘露纯黑
++    _boxTitleBtns->setAutoFillBackground(true);
++    {
++        QPalette _pal = _boxTitleBtns->palette();
++        _pal.setColor(QPalette::Window, GetColorByRole(ecrWindowBackground));
++        _boxTitleBtns->setPalette(_pal);
++    }
+     if (isCustomWindowStyle()) {
+         const QString names[3] = {"toolButtonMinimize", "toolButtonMaximize", "toolButtonClose"};
+         std::function<void(void)> btn_methods[3] = {
+diff --git a/win-linux/src/windows/cwindowbase.h b/win-linux/src/windows/cwindowbase.h
+index 93bcba3..0ba8441 100644
+--- a/win-linux/src/windows/cwindowbase.h
++++ b/win-linux/src/windows/cwindowbase.h
+@@ -49,8 +49,8 @@
+ #define BUTTON_MAIN_LEFT_MARGIN 4
+ #define MAIN_WINDOW_BORDER_WIDTH 3
+ #define WINDOW_TITLE_MIN_WIDTH 200
+-#define TOOLBTN_HEIGHT_WIN10 35
+-#define TOOLBTN_HEIGHT      28
++#define TOOLBTN_HEIGHT_WIN10 52
++#define TOOLBTN_HEIGHT      46
+ #define CAPTION_EXTRA_HEIGHT 4
+ #define TOOLBTN_WIDTH       40
+ #ifdef _WIN32
+diff --git a/win-linux/src/windows/platform_win/caption.h b/win-linux/src/windows/platform_win/caption.h
+index b50f0ca..71d994d 100644
+--- a/win-linux/src/windows/platform_win/caption.h
++++ b/win-linux/src/windows/platform_win/caption.h
+@@ -37,6 +37,8 @@
+ #define CAPTION_H
+ 
+ #include <QWidget>
++#include <QPainter>
++#include <QPaintEvent>
+ #include <QWindow>
+ #include <Windows.h>
+ #include <Windowsx.h>
+@@ -60,9 +62,21 @@ public:
+         snapLayoutAllowed = isArrangingAllowed();
+     }
+ 
++    // 原生 Caption 默认不画背景，窗口底色会透出纯黑；拖出的小窗因此有一条"黑框"。
++    // 自己填一次底色：优先用 setBackgroundColor 传进来的主题窗口底色，否则退回 #121212。
++    void setBackgroundColor(const QColor &c) { m_bg = c; update(); }
++
++    void paintEvent(QPaintEvent *) override {
++        QColor c = m_bg.isValid() ? m_bg : palette().color(QPalette::Window);
++        if (!c.isValid()) c = QColor(18, 18, 18);
++        QPainter p(this);
++        p.fillRect(rect(), c);
++    }
++
+ private:
+     HWND hwnd_root;
+     bool snapLayoutAllowed = false;
++    QColor m_bg;
+ 
+     bool isArrangingAllowed() {
+         BOOL arranging = FALSE;

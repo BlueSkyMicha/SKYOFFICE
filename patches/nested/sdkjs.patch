@@ -1,0 +1,181 @@
+diff --git a/common/Drawings/CommonController.js b/common/Drawings/CommonController.js
+index 18899cc..77bab2a 100644
+--- a/common/Drawings/CommonController.js
++++ b/common/Drawings/CommonController.js
+@@ -10361,7 +10361,7 @@
+ 
+ 			Clear: function (ctx) {
+ 				if (this.max_x != -0xFFFF && this.max_y != -0xFFFF) {
+-					ctx.fillRect(this.min_x - 5, this.min_y - 5, this.max_x - this.min_x + 10, this.max_y - this.min_y + 10);
++					ctx.fillRect(this.min_x - 12, this.min_y - 12, this.max_x - this.min_x + 24, this.max_y - this.min_y + 24); // OO_EYECARE_GRADIENT: 外扩到覆盖页面暗角
+ 				}
+ 				this.min_x = 0xFFFF;
+ 				this.min_y = 0xFFFF;
+diff --git a/word/Drawing/DrawingDocument.js b/word/Drawing/DrawingDocument.js
+index 40f7f35..2706c18 100644
+--- a/word/Drawing/DrawingDocument.js
++++ b/word/Drawing/DrawingDocument.js
+@@ -1070,12 +1070,97 @@ function CPage()
+ 	this.drawingPage = new CDrawingPage();
+ }
+ 
++// OO_EYECARE_GRADIENT: WPS 护眼模式的页面周围效果，数值取自 shots/wps-writer.png（WPS 截图）：
++//   1) 页面两侧约 140 物理像素的横向柔光：远处比画布底色亮 (+9,0,+9)，贴近纸张处暗 (-2,-1,-2)；
++//   2) 紧贴纸张的 6 层暗环，每层 1 物理像素（第 5 层 2 像素），相对「贴近纸张色」的变暗量如下（由内向外）。
++var OO_PAGE_HALO_FAR  = [9, 0, 9];
++var OO_PAGE_HALO_NEAR = [-2, -1, -2];
++var OO_PAGE_HALO_CSS_WIDTH = 92; // CSS 像素，按 retinaPixelRatio 换算成物理像素
++var OO_PAGE_RINGS = [[11,12,11],[9,9,9],[6,5,6],[3,3,3],[2,1,2],[2,1,2],[1,0,1]];
++var OO_PAGE_PALETTE_CACHE = { bg : null, palette : null };
++function OO_ParseColor(c)
++{
++	var m = /^\s*#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})/i.exec(String(c));
++	if (m)
++		return [parseInt(m[1], 16), parseInt(m[2], 16), parseInt(m[3], 16)];
++	m = /rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/i.exec(String(c));
++	if (m)
++		return [+m[1], +m[2], +m[3]];
++	return null;
++}
++function OO_ShiftColor(rgb, d, sign)
++{
++	var o = [];
++	for (var k = 0; k < 3; k++)
++		o.push(Math.max(0, Math.min(255, rgb[k] + sign * d[k])));
++	return o;
++}
++function OO_Rgb(c) { return "rgb(" + c[0] + "," + c[1] + "," + c[2] + ")"; }
++// 按当前画布底色（主题联动）生成调色板并缓存；底色无法解析时返回 null（不画任何效果）
++function OO_GetEyecarePalette()
++{
++	var bg = GlobalSkin.BackgroundColor;
++	if (OO_PAGE_PALETTE_CACHE.bg === bg)
++		return OO_PAGE_PALETTE_CACHE.palette;
++	var palette = null, rgb = OO_ParseColor(bg);
++	if (rgb)
++	{
++		var near = OO_ShiftColor(rgb, OO_PAGE_HALO_NEAR, 1);
++		palette = { far : OO_Rgb(OO_ShiftColor(rgb, OO_PAGE_HALO_FAR, 1)), near : OO_Rgb(near), rings : [] };
++		for (var i = 0; i < OO_PAGE_RINGS.length; i++)
++			palette.rings.push(OO_Rgb(OO_ShiftColor(near, OO_PAGE_RINGS[i], -1)));
++	}
++	OO_PAGE_PALETTE_CACHE.bg = bg;
++	OO_PAGE_PALETTE_CACHE.palette = palette;
++	return palette;
++}
++// 画布底色：页面两侧的横向柔光。返回可直接赋给 fillStyle 的渐变（失败返回 null）。
++// 渐变用画布绝对坐标，所以 CBoundsController.Clear 的局部填充与整屏填充颜色一致。
++function OO_CreateCanvasHalo(context, left, right)
++{
++	var pal = OO_GetEyecarePalette();
++	if (!pal || !(right > left) || !context.createLinearGradient)
++		return null;
++	var hw = OO_PAGE_HALO_CSS_WIDTH * (AscCommon.AscBrowser.retinaPixelRatio || 1);
++	var x0 = left - hw, x1 = right + hw, span = x1 - x0;
++	var g = context.createLinearGradient(x0, 0, x1, 0);
++	g.addColorStop(0, pal.far);
++	g.addColorStop(hw / span, pal.near);
++	g.addColorStop(1 - hw / span, pal.near);
++	g.addColorStop(1, pal.far);
++	return g;
++}
++// 紧贴纸张的暗环：不透明同心环（外到内），反复重绘不会叠加变深。
++function OO_DrawPageShadow(context, x, y, w, h)
++{
++	var pal = OO_GetEyecarePalette();
++	if (!pal)
++		return;
++	var colors = pal.rings;
++	var L = Math.round(x), T = Math.round(y), R = Math.round(x + w), B = Math.round(y + h);
++	var oldFill = context.fillStyle;
++	for (var i = colors.length; i >= 1; i--)
++	{
++		context.fillStyle = colors[i - 1];
++		context.fillRect(L - i, T - i, R - L + 2 * i, 1);
++		context.fillRect(L - i, B + i - 1, R - L + 2 * i, 1);
++		context.fillRect(L - i, T - i + 1, 1, B - T + 2 * i - 2);
++		context.fillRect(R + i - 1, T - i + 1, 1, B - T + 2 * i - 2);
++	}
++	context.fillStyle = oldFill;
++}
++
+ CPage.prototype.Draw = function (context, xDst, yDst, wDst, hDst, api)
+ {
+ 	var strokeColor = undefined;
+ 	if (!g_page_outline_inner)
+ 		strokeColor = GlobalSkin.PageOutline;
+ 
++	// OO_EYECARE_GRADIENT: 护眼模式下在纸张外画 WPS 式渐变暗角。
++	// 放在 cachedImage 分支之外：页面有缓存时也要画；坐标为视口 canvas 的物理像素。
++	if (typeof window !== "undefined" && window["ooEyecare"])
++		OO_DrawPageShadow(context, xDst, yDst, wDst, hDst);
++
+ 	if (null != this.drawingPage.cachedImage)
+ 	{
+ 		// потом посмотреть на кусочную отрисовку
+@@ -1092,6 +1177,7 @@ CPage.prototype.Draw = function (context, xDst, yDst, wDst, hDst, api)
+ 		}
+ 
+ 		strokeColor = GlobalSkin.PageOutline;
++
+ 		context.fillRect(xDst, yDst, wDst, hDst);
+ 	}
+ 
+@@ -1102,12 +1188,18 @@ CPage.prototype.Draw = function (context, xDst, yDst, wDst, hDst, api)
+ 
+ 	if (strokeColor)
+ 	{
+-		let lineW = Math.round(AscCommon.AscBrowser.retinaPixelRatio);
+-		let offset = 0.5 * lineW;
++		let _dpr = AscCommon.AscBrowser.retinaPixelRatio || 1, lineW = 1.0 / _dpr; // OO_THIN_BORDER: 固定 1 物理像素
++		let offset = 0.5 / _dpr; // OO_THIN_BORDER: 对齐到物理像素栅格
+ 		context.lineWidth = lineW;
+ 		context.strokeStyle = strokeColor;
+ 		context.beginPath();
+-		context.strokeRect(xDst - offset, yDst - offset, wDst + lineW, hDst + lineW);
++		// OO_THIN_BORDER: 以物理像素为单位对齐页面矩形，保证轮廓恰好 1 物理像素
++
++		let _L = Math.round(xDst * _dpr), _T = Math.round(yDst * _dpr);
++
++		let _R = Math.round((xDst + wDst) * _dpr), _B = Math.round((yDst + hDst) * _dpr);
++
++		context.strokeRect((_L + 0.5) / _dpr, (_T + 0.5) / _dpr, (_R - _L) / _dpr, (_B - _T) / _dpr);
+ 		context.beginPath();
+ 	}
+ };
+@@ -7300,4 +7392,5 @@ function CDrawingDocument()
+ window['AscCommon'] = window['AscCommon'] || {};
+ window['AscCommonWord'] = window['AscCommonWord'] || {};
+ window['AscCommon'].CPage = CPage;
++window['AscCommon'].OO_CreateCanvasHalo = OO_CreateCanvasHalo; // OO_EYECARE_GRADIENT
+ window['AscCommon'].CDrawingDocument = CDrawingDocument;
+diff --git a/word/Drawing/HtmlPage.js b/word/Drawing/HtmlPage.js
+index 5571aaf..e98d7af 100644
+--- a/word/Drawing/HtmlPage.js
++++ b/word/Drawing/HtmlPage.js
+@@ -2962,6 +2962,25 @@ function CEditorPage(api)
+ 		var context       = AscCommon.AscBrowser.getContext2D(canvas);
+ 		context.fillStyle = GlobalSkin.BackgroundColor;
+ 
++		// OO_EYECARE_GRADIENT: 护眼模式下画布用页面两侧的横向柔光填充。柔光位置随页面变化，
++		// 所以每次都整屏填充（本函数随后会重画全部可见页面，不会丢内容）。
++		if (window["ooEyecare"] && !this.m_oApi.isDocumentRenderer() && this.m_oDrawingDocument.m_lDrawingFirst >= 0 && this.m_oDrawingDocument.m_lDrawingEnd >= 0)
++		{
++			var _ooL = Infinity, _ooR = -Infinity, _ooRPR = AscCommon.AscBrowser.retinaPixelRatio;
++			for (var _ooI = this.m_oDrawingDocument.m_lDrawingFirst; _ooI <= this.m_oDrawingDocument.m_lDrawingEnd; _ooI++)
++			{
++				var _ooDP = this.m_oDrawingDocument.m_arrPages[_ooI].drawingPage;
++				_ooL = Math.min(_ooL, _ooDP.left * _ooRPR);
++				_ooR = Math.max(_ooR, _ooDP.right * _ooRPR);
++			}
++			var _ooHalo = AscCommon.OO_CreateCanvasHalo && AscCommon.OO_CreateCanvasHalo(context, _ooL, _ooR);
++			if (_ooHalo)
++			{
++				context.fillStyle = _ooHalo;
++				canvas.fullRepaint = true;
++			}
++		}
++
+ 		if (AscCommon.AscBrowser.isSailfish)
+ 			context.fillRect(0, 0, canvas.width, canvas.height);
+ 		else if (true === canvas.fullRepaint)

@@ -1,0 +1,9 @@
+# 派生的运行时与发布产物（不纳入 git；由 tools\stage_runtime.ps1 与 tools\release.ps1 生成）
+/app/
+/dist/
+/.buildtools/
+
+# 本地诊断/临时产物（由 tools\collect_diag.ps1 生成）
+/diag-*/
+*.tmp
+*.log

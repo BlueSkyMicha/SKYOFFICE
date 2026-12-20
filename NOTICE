@@ -1,0 +1,49 @@
+SKYOFFICE 1.0.2
+================
+
+SKYOFFICE is an unofficial, modified edition of ONLYOFFICE Desktop Editors 10.0.0.
+It is not affiliated with, sponsored by, authorized by, or endorsed by
+Ascensio System SIA (the owner of ONLYOFFICE) or Kingsoft Office Software
+(the owner of WPS). "ONLYOFFICE" and "WPS" are trademarks of their respective
+owners and are used here only to describe origin and compatibility.
+
+Upstream components and copyright holders
+-----------------------------------------
+This distribution is built on and includes works from the ONLYOFFICE open-source
+projects. Copyright and license notices are retained in the corresponding
+source files and plugin directories. Upstream project home pages:
+
+  ONLYOFFICE Desktop Editors  https://github.com/ONLYOFFICE/desktop-apps
+  ONLYOFFICE desktop-sdk      https://github.com/ONLYOFFICE/desktop-sdk
+  ONLYOFFICE sdkjs            https://github.com/ONLYOFFICE/sdkjs
+  ONLYOFFICE web-apps         https://github.com/ONLYOFFICE/web-apps
+  ONLYOFFICE core             https://github.com/ONLYOFFICE/core
+  ONLYOFFICE build_tools      https://github.com/ONLYOFFICE/build_tools
+
+Copyright (C) Ascensio System SIA and the respective ONLYOFFICE contributors.
+The recorded upstream commits and the mirror of modified files are listed in
+patches/UPSTREAM.md and patches/.
+
+SKYOFFICE modifications
+-----------------------
+Copyright (C) 2026 SKYOFFICE project contributors.
+The modifications and added scripts/UI are licensed under GNU AGPL v3 only,
+the same license as the ONLYOFFICE Desktop Editors work they are based on.
+
+Included official add-ons
+-------------------------
+AI Tools 3.3.1, AI Agent and the aitools-bridge desktop SDK plugin were taken
+from the official ONLYOFFICE add-on distribution. Their AGPLv3 and third-party
+license files are kept unchanged inside the plugin directories under
+app/DesktopEditors/editors/sdkjs-plugins/ and app/DesktopEditors/desktop-sdk-plugins/aitools-bridge/.
+
+Bundled Python and third-party packages
+---------------------------------------
+The extra-tools runtime bundles Python 3.12.14 and several third-party Python
+packages under their own licenses (not AGPL). See THIRD-PARTY-NOTICES.md and
+licenses/python/.
+
+Full license
+------------
+GNU Affero General Public License v3.0 only: see the LICENSE file in this
+directory.

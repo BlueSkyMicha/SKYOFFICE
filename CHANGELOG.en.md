@@ -1,0 +1,79 @@
+# Changelog
+
+> Language / 语言: **English** | [简体中文](CHANGELOG.md)
+
+## 1.0.2 — 2026-12-20 (Security rebuild; the only current release)
+
+### Security and privacy
+
+- Removed leftover build-machine user-directory paths, Windows account names, and host names from public documentation, validation records, and bundled notes.
+- Added `tools\sanitize_binaries.py`. It processes only the four converter binaries compiled from this project's sources: `converter\DjVuFile.dll`, `converter\icuuc74.dll`, `converter\ooxmlsignature.dll`, and `converter\x2t.exe`. Absolute source paths under the build machine's user profile are redacted in place to the equal-length generic path `C:\build\skyoffice\src\…` (NUL-padded, with file size and offsets unchanged). Microsoft-signed VC++ runtime files and other signed third-party components are not rewritten.
+- `tools\stage_runtime.ps1` and `tools\release.ps1` now run the sanitizer on the staged copy before hashing or packaging. `tools\verify_release.ps1` rechecks release documents, custom scripts, runtime reports, source-archive text, and the four self-built binaries in both narrow and wide character encodings. Machine and account markers are read from the environment at run time and are never embedded in the public script.
+- Rebuilt the public Git history so it starts from a sanitized root commit and no longer carries private remnants in old commits. Old release artifacts and tags were withdrawn and removed. **Neither 1.0.0 nor 1.0.1 should be used or mirrored; the older entries below are retained only as a security-audit record.**
+
+### Changed
+
+- Version bumped to **1.0.2**. Artifacts are `SKYOFFICE-Setup-1.0.2.exe`, `SKYOFFICE-1.0.2-win64.zip`, `SKYOFFICE-1.0.2-source.zip`, matching `.sha256` files, and `SHA256SUMS.txt`. Checksums for older artifacts no longer apply.
+- Application features are the same as 1.0.1, including the app-local VC++ runtime: installation needs no administrator rights, system-wide runtime, or online download.
+- Clean Windows 10 x64 virtual-machine validation, the actual download/launch result, and remaining manual checks are documented in `VALIDATION.md` / `VALIDATION.en.md`.
+
+## 1.0.1 — 2026-12-20 (Installer runtime fix) — WITHDRAWN
+
+### Fixed
+
+- Fixed `DesktopEditors.exe` failing to start after installation on a clean Windows 10/11 x64 machine without a separate VC++ runtime, reporting missing `MSVCP140.dll`, `VCRUNTIME140.dll`, and related files. Both the installer and portable archive now place the 12 unmodified runtime DLLs of Microsoft's official **Visual C++ 2015–2022 Redistributable (x64) 14.44.35211.0** next to `DesktopEditors.exe` for app-local loading. End users need no administrator rights, internet access, or separate VC++ runtime installation; the bundled copies do not write to system directories or the registry and do not overwrite a newer system runtime.
+
+### Changed
+
+- `tools\stage_runtime.ps1` copies and validates the official x64 runtime from repository `vendor\vc-runtime\x64`; `tools\release.ps1` verifies the version, file list, sizes, and SHA-256 values before packaging and refuses to build if any DLL is missing or stale; `tools\verify_release.ps1` and `tools\verify_installer.ps1` recheck hashes, versions, and Microsoft signatures of the bundled copies.
+- Added `vendor\vc-runtime\`: source hash and extraction notes for Microsoft's official `vc_redist.x64.exe`, the [official runtime license](vendor/vc-runtime/LICENSE.rtf), [file manifest](vendor/vc-runtime/manifest.json), and 12 DLLs. License and attribution are also recorded in `THIRD-PARTY-NOTICES.md` / `THIRD-PARTY-NOTICES.en.md`.
+- The release version was **1.0.1**, with artifacts named `SKYOFFICE-Setup-1.0.1.exe`, `SKYOFFICE-1.0.1-win64.zip`, and `SKYOFFICE-1.0.1-source.zip`. **That version was withdrawn because release documentation and self-built binaries still contained build-machine paths; it is superseded by 1.0.2.** The former `v1.0.0` commit, tag, and release artifacts are likewise no longer public.
+
+### Known Issues
+
+- This patch only fixes packaging and installation of the bundled runtime; the application features and known issues listed under 1.0.0 are unchanged. The application itself is still not code-signed, and the complete Corresponding Source archive and public hosting channel remain outstanding; see `SOURCE-OFFER.md`.
+
+## 1.0.0 — 2026-12-20 (First Public Candidate) — WITHDRAWN
+
+Built and packaged from the upstream records of ONLYOFFICE Desktop Editors 10.0.0.
+
+### Added
+
+- **Chinese installer**: `SKYOFFICE-Setup-1.0.0.exe` (Inno Setup 6.7.4), per-user installation requiring no administrator rights, installed by default to `%LOCALAPPDATA%\Programs\SKYOFFICE`; displays the AGPLv3 license before installation, creates Start menu and optional desktop shortcuts (working directory set to the installation directory), and ships with Simplified Chinese install/uninstall interfaces and silent uninstall. The installer itself contains no online downloads, services, file associations, or bundled software; uninstalling preserves user data in `%LOCALAPPDATA%\ONLYOFFICE\DesktopEditors`.
+- **Installer build and verification tools**: `installer\SKYOFFICE.iss`, `installer\ChineseSimplified.isl`, `tools\bootstrap_innosetup.ps1` (fetches Inno Setup at a pinned version and SHA-256), `tools\verify_installer.ps1` (real silent installation, shortcut/registry checks, per-file hashes, launch, silent uninstall, and cleanup verification; isolated acceptance testing using the separate test group `SKYOFFICE-Verify` and the `_is1` uninstall key).
+- **Layered user and maintenance documentation**: `README.md` revised for end-user install/uninstall/privacy/known issues/licensing information; `DEVELOPMENT.md` added to describe repository structure, scope of changes, runtime assembly, tool scripts, release process, and maintenance checklist.
+- **English documentation**: added complete English editions (`*.en.md`) of `README.md`, `DEVELOPMENT.md`, `CHANGELOG.md`, `SOURCE-OFFER.md`, `THIRD-PARTY-NOTICES.md`, and `VALIDATION.md`, with language-switch links at the top of each document; both languages ship in the portable archive, installer, and source archive.
+- **WPS-style appearance**: added WPS light/dark themes (`theme-wps.json`, `theme-wps-dark.json`), unifying the native title bar, tab bar, and web editor color scheme.
+- **Native tab bar enhancements**: supports single-row/two-row and left-aligned/centered layouts; height, width range, font size, and text color can be adjusted via `app\DesktopEditors\tabbar.conf`; supports dragging tabs out into separate windows and merging them (see Known Issues for boundary issues).
+- **Eye-care green (text editor)**: eye-care green page canvas plus glow/vignette/1px hairline; printing or exporting to PDF automatically temporarily switches back to a white background and restores it afterward; spreadsheets, presentations, and PDFs do not offer page eye-care.
+- **Custom start page and blank templates**: create new text/spreadsheet/presentation/PDF documents, open local files, recent documents; bilingual Chinese and English support.
+- **Built-in official AI tools**: AI Tools 3.3.1, AI Agent, and aitools-bridge (taken from official addon 10.0.0.169); **no API Key is included** — you must configure your own model service.
+- **Top bar "Other tools / 其余功能"**: embedded panel plus local tool service (`127.0.0.1:47893`), providing local tools such as export to image/PDF, output conversion (txt), image-to-text (OCR), text capture from screenshots, scan-style PDF, image-to-PDF, and PDF merge/split; the entry is shown only in the text/spreadsheet/presentation editors, not in PDF.
+- **Bundled portable Python 3.12.14**: includes `tkinter`, Pillow, pypdf, python-docx, python-pptx, openpyxl, lxml, XlsxWriter, et_xmlfile, typing_extensions, etc., with no system Python required.
+- **New license, source, and compliance documents**: `LICENSE`, `NOTICE`, `THIRD-PARTY-NOTICES.md`, `SOURCE-OFFER.md`, `VALIDATION.md`, `patches/` mirror of modified files, `patches/UPSTREAM.md`.
+- **Release and maintenance tools**: `tools\stage_runtime.ps1` (generates a clean runtime), `tools\release.ps1` (packages the portable zip, installer, source archive, manifest, and checksums), `tools\verify_release.ps1` (self-checks portable/installer/source archive extraction), `tools\verify_installer.ps1` (real install/uninstall acceptance), `tools\collect_diag.ps1` (optional diagnostic bundle).
+- **Portable launcher**: root-level `SKYOFFICE.bat` launches via relative paths, with no dependency on any development machine directory.
+
+### Changed
+
+- Product display name, window wordmark, and icon resources renamed to SKYOFFICE; redrew 3 SVG and 8 PNG logos; upstream copyright and official website links preserved.
+- The branding rename affects only UI display and resources; the **user data directory `%LOCALAPPDATA%\ONLYOFFICE\DesktopEditors` was not modified** and is shared with the original version. For isolation, use a separate Windows account or move/back up that directory before launching.
+- Release filenames standardized to `SKYOFFICE-1.0.0-win64.zip`, `SKYOFFICE-Setup-1.0.0.exe`, `SKYOFFICE-1.0.0-source.zip`, each with a `.sha256` sidecar, and `SHA256SUMS.txt` generated; the source archive now includes `DEVELOPMENT.md`, `installer/`, all release/verification scripts, and `BUILD-MANIFEST.json`.
+- PDF routing reverted to the official implementation: real PDFs use the official `pdfeditor` (`doctype=pdf&isForm=false`), newly created PDFs use the official form editor (`doctype=pdf&isForm=true&filetype=pdf`); the experimental custom PDF routing/page colors/eye-care were withdrawn.
+- Runtime details for the toolbar/theme/printing/logging: added `[PRINT]` diagnostic logging and `oo-log.txt` (enabled by default, disabled with `OO_LOG=0`); tool service logs are in `logs\extra-tools.log`.
+- `updatesvc.exe` renamed to `updatesvc.exe.disabled`, disabling the official automatic update to prevent reverting to the official version.
+- Print failure issue: the root cause was that `StartDoc` of `QPrinter::begin` returned error 183 when the runtime is located in a directory with a sandbox ACL; the clean build is distributed as a standalone folder and works when extracted to any ordinary writable directory. When it fails, the UI displays `Failed to start printing (error N).`.
+
+### Removed / Cleaned Up
+
+- Release runtime stripped of development logs, old exe backups (`*.bak`, `*.prev-*`), probe files, `__pycache__`, `.pyc`; no user data, personal paths, or any API Key included.
+- Bundled Python trimmed of include/libs/Scripts, test, idlelib, ensurepip, venv, pydoc_data, turtledemo, pip, numpy, pandas, dateutil, six, tzdata, and other non-runtime-essential content to reduce size.
+
+### Known Issues (inherited from the development build, not fixed in this cleanup)
+
+- Newly created documents occasionally inherit the wrong theme color.
+- Boundary behavior of dragging out/dragging back/merging tabs still needs more real-world retesting; the cause of occasional stackless crashes on exit in the old build has not been identified.
+- Some interactions on the start page/recent documents (opening local files, recent documents, closing the last document to return to the start page) are incomplete.
+- Some "Other tools" utilities are MVPs: they depend on local WPS COM, Windows OCR language packs, and `Windows.Data.Pdf`; batch processing, layout-preserving OCR, full photo scanning, screen recording, translation, etc. are not yet covered.
+- No code signing; full clean Windows VM/GUI end-to-end testing was not completed in this round, see `VALIDATION.md`.
+- Complete corresponding source archive and public hosting channel are not yet in place, see `SOURCE-OFFER.md`.

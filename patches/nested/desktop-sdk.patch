@@ -1,0 +1,240 @@
+diff --git a/ChromiumBasedEditors/lib/include/cefview.h b/ChromiumBasedEditors/lib/include/cefview.h
+index d6112e4..e3a940d 100644
+--- a/ChromiumBasedEditors/lib/include/cefview.h
++++ b/ChromiumBasedEditors/lib/include/cefview.h
+@@ -152,6 +152,10 @@ public:
+ 
+ 	bool IsDestroy();
+ 
++	// size (in physical pixels) of the window caption band covered by the
++	// CEF area; 0 disables. See CCefView::SetCaptionMaskSize in cefview.cpp
++	void SetCaptionMaskSize(int size);
++
+ 	void SetParentWidgetInfo(const std::wstring& json);
+ 
+ 	int GetRecentId();
+diff --git a/ChromiumBasedEditors/lib/qt_wrapper/src/qcefview.cpp b/ChromiumBasedEditors/lib/qt_wrapper/src/qcefview.cpp
+index 4f12b23..a8827af 100644
+--- a/ChromiumBasedEditors/lib/qt_wrapper/src/qcefview.cpp
++++ b/ChromiumBasedEditors/lib/qt_wrapper/src/qcefview.cpp
+@@ -282,9 +282,10 @@ bool QCefView::IsSupportLayers()
+ {
+ 	return true;
+ }
+-void QCefView::SetCaptionMaskSize(int)
++void QCefView::SetCaptionMaskSize(int size)
+ {
+-	// not using
++	if (m_pCefView)
++		m_pCefView->SetCaptionMaskSize(size);
+ }
+ 
+ #endif
+diff --git a/ChromiumBasedEditors/lib/src/cefview.cpp b/ChromiumBasedEditors/lib/src/cefview.cpp
+index 555dd6a..53515e3 100644
+--- a/ChromiumBasedEditors/lib/src/cefview.cpp
++++ b/ChromiumBasedEditors/lib/src/cefview.cpp
+@@ -90,6 +90,56 @@
+ #endif
+ 
+ #ifdef _WIN32
++#include <CommCtrl.h>
++#include <atomic>
++
++// The CEF child windows (CefBrowserWindow -> Chrome_WidgetWin_0 ->
++// Chrome_RenderWidgetHostHWND) cover the whole QCefView area, including the
++// window caption band drawn by the native title bar (see CEditorWindow /
++// Caption). Inside that band every CEF window answers WM_NCHITTEST with
++// HTCLIENT, so the mouse events are consumed by the page and the small
++// editor window can not be dragged by its top bar.
++// The subclass proc below is installed on the deepest CEF window; inside the
++// caption band it reports HTCAPTION and, on a click, forwards the standard
++// non-client drag message to the root window - the same thing the native
++// Caption widget does in Caption::nativeEvent (desktop-apps).
++static LRESULT CALLBACK CefCaptionBandSubclassProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam,
++												   UINT_PTR uIdSubclass, DWORD_PTR dwRefData)
++{
++	std::atomic<int>* pCaptionSize = (std::atomic<int>*)dwRefData;
++	if (pCaptionSize && pCaptionSize->load(std::memory_order_relaxed) > 0)
++	{
++		if (WM_NCHITTEST == uMsg)
++		{
++			LRESULT res = DefSubclassProc(hWnd, uMsg, wParam, lParam);
++			if (HTCLIENT == res || HTTRANSPARENT == res)
++			{
++				POINTS pt = MAKEPOINTS(lParam);
++				HWND root = GetAncestor(hWnd, GA_ROOT);
++				RECT rc;
++				if (root && root != hWnd && GetWindowRect(root, &rc) &&
++					pt.y >= rc.top && pt.y < rc.top + pCaptionSize->load(std::memory_order_relaxed) &&
++					pt.x >= rc.left && pt.x < rc.right)
++				{
++					return HTCAPTION;
++				}
++			}
++			return res;
++		}
++		else if ((WM_NCLBUTTONDOWN == uMsg || WM_NCLBUTTONDBLCLK == uMsg) && HTCAPTION == wParam)
++		{
++			HWND root = GetAncestor(hWnd, GA_ROOT);
++			if (root && root != hWnd)
++			{
++				ReleaseCapture();
++				PostMessage(root, uMsg, wParam, lParam);
++				return 0;
++			}
++		}
++	}
++	return DefSubclassProc(hWnd, uMsg, wParam, lParam);
++}
++
+ void CCefViewWidgetImpl::SetParentNull(WindowHandleId handle)
+ {
+ 	SetParent(handle, NULL);
+@@ -1960,6 +2010,75 @@ public:
+ 	CefRefPtr<CefBrowser> browser_;
+ 	int browser_id_;
+ 
++	// caption band drag forwarder (see CefCaptionBandSubclassProc);
++	// the vector and the retries counter are touched on the CEF UI thread only
++	std::atomic<int> m_nCaptionMaskSize;
++	std::vector<HWND> m_vCaptionSubclassed;
++	int m_nCaptionSubclassRetries;
++
++	void UpdateCaptionBandSubclass()
++	{
++		if (!browser_)
++			return;
++		HWND root = (HWND)browser_->GetHost()->GetWindowHandle();
++		if (!root || !IsWindow(root))
++			return;
++		// walk down to the deepest CEF child window - it is the one that
++		// receives the mouse events
++		HWND deepest = root;
++		for (;;)
++		{
++			HWND child = GetWindow(deepest, GW_CHILD);
++			if (!child)
++				break;
++			deepest = child;
++		}
++		if (deepest == root)
++			return;
++		bool bInstalled = false;
++		for (HWND h : m_vCaptionSubclassed)
++		{
++			if (h == deepest)
++			{
++				bInstalled = true;
++				break;
++			}
++		}
++		if (!bInstalled)
++		{
++			if (SetWindowSubclass(deepest, CefCaptionBandSubclassProc, 1, (DWORD_PTR)&m_nCaptionMaskSize))
++				m_vCaptionSubclassed.push_back(deepest);
++		}
++	}
++
++	void ScheduleCaptionBandSubclass()
++	{
++		if (!m_vCaptionSubclassed.empty() || m_nCaptionSubclassRetries >= 25)
++			return;
++		++m_nCaptionSubclassRetries;
++#ifdef CEF_VERSION_ABOVE_102
++		CefPostDelayedTask(TID_UI, BASE_BIND(&CAscClientHandler::UpdateCaptionBandSubclassAndReschedule, base::WrapRefCounted(this)), 200);
++#else
++		CefPostDelayedTask(TID_UI, BASE_BIND(&CAscClientHandler::UpdateCaptionBandSubclassAndReschedule, this), 200);
++#endif
++	}
++
++	void UpdateCaptionBandSubclassAndReschedule()
++	{
++		UpdateCaptionBandSubclass();
++		ScheduleCaptionBandSubclass();
++	}
++
++	void RemoveCaptionBandSubclasses()
++	{
++		for (HWND h : m_vCaptionSubclassed)
++		{
++			if (IsWindow(h))
++				RemoveWindowSubclass(h, CefCaptionBandSubclassProc, 1);
++		}
++		m_vCaptionSubclassed.clear();
++	}
++
+ 	bool m_bIsCrashed;
+ 
+ 	CefRefPtr<CefJSDialogHandler> m_pCefJSDialogHandler;
+@@ -1992,6 +2111,9 @@ public:
+ 
+ 		browser_id_ = 0;
+ 
++		m_nCaptionMaskSize.store(0, std::memory_order_relaxed);
++		m_nCaptionSubclassRetries = 0;
++
+ 		m_pCefJSDialogHandler = new CAscCefJSDialogHandler();
+ 		m_pFileDialogCallback = nullptr;
+ 	}
+@@ -4897,6 +5019,10 @@ virtual void OnAfterCreated(CefRefPtr<CefBrowser> browser) OVERRIDE
+ 			pEventD->m_nType = ASC_MENU_EVENT_TYPE_CEF_DESTROY;
+ 			m_pParent->Apply(pEventD);
+ 		}
++
++		// the CEF child window tree is created asynchronously - retry a few
++		// times; CCefView::SetCaptionMaskSize pokes it again as well
++		ScheduleCaptionBandSubclass();
+ 	}
+ 
+ #if defined(_MAC) && defined(CEF_VERSION_ABOVE_102)
+@@ -4931,6 +5057,9 @@ virtual bool DoClose(CefRefPtr<CefBrowser> browser) OVERRIDE
+ 
+ 	NotifyBrowserClosing(browser);
+ 
++	m_nCaptionMaskSize.store(0, std::memory_order_relaxed);
++	RemoveCaptionBandSubclasses();
++
+ 	CCefViewWidgetImpl::SetParentNull(browser->GetHost()->GetWindowHandle());
+ 
+ 	// Allow the close. For windowed browsers this will result in the OS close
+@@ -8240,6 +8369,30 @@ bool CCefView::IsDestroy()
+ 	return false;
+ }
+ 
++void CCefView::SetCaptionMaskSize(int size)
++{
++#ifdef _WIN32
++	if (!m_pInternal || !m_pInternal->m_handler)
++		return;
++
++	// see CefCaptionBandSubclassProc: makes the caption band of the CEF area
++	// behave as a window caption (drag / double-click). SetWindowSubclass
++	// must be called on the thread that owns the browser window (TID_UI,
++	// a separate CEF thread with multi_threaded_message_loop), while this
++	// method is called from the Qt main thread - so post the install there.
++	m_pInternal->m_handler->m_nCaptionMaskSize.store(size, std::memory_order_relaxed);
++	if (!CefCurrentlyOn(TID_UI))
++	{
++		CefPostTask(TID_UI, BASE_BIND(&CAscClientHandler::UpdateCaptionBandSubclass,
++									  base::WrapRefCounted(m_pInternal->m_handler.get())));
++		return;
++	}
++	m_pInternal->m_handler->UpdateCaptionBandSubclass();
++#else
++	(void)size;
++#endif
++}
++
+ void CCefView::SetParentWidgetInfo(const std::wstring& json)
+ {
+ 	m_pInternal->m_sViewportSettings = json;
+@@ -8575,6 +8728,8 @@ void CCefViewEditor::CreateLocalFile(const AscEditorType& nFileFormatSrc, const
+ 		nFileFormatType = AVS_OFFICESTUDIO_FILE_PRESENTATION_PPTX;
+ 	else if (nFileFormat == AscEditorType::etSpreadsheet)
+ 		nFileFormatType = AVS_OFFICESTUDIO_FILE_SPREADSHEET_XLSX;
++	else if (nFileFormat == AscEditorType::etPdf)
++		nFileFormatType = AVS_OFFICESTUDIO_FILE_CROSSPLATFORM_PDF;
+ 	else if (nFileFormat == AscEditorType::etDocumentMasterForm ||
+ 			 nFileFormat == AscEditorType::etDocumentMasterOForm)
+ 		nFileFormatType = AVS_OFFICESTUDIO_FILE_DOCUMENT_OFORM_PDF;
