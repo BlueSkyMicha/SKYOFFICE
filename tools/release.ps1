@@ -295,7 +295,7 @@ foreach ($dir in @('patches', 'licenses', 'installer', 'vendor')) {
 # Self-written runtime additions (mirrors of upstream-modified files are already in patches\).
 $rxTools = Join-Path $srcStage 'runtime-extras\extra-tools'
 New-Item -ItemType Directory -Force -Path $rxTools | Out-Null
-Get-ChildItem -LiteralPath (Join-Path $app 'extra-tools') -File | Where-Object { $_.Extension -in @('.py', '.ps1', '.cmd', '.txt') } | ForEach-Object {
+Get-ChildItem -LiteralPath (Join-Path $app 'extra-tools') -File | Where-Object { $_.Extension -in @('.py', '.ps1', '.cmd', '.txt') -and $_.Name -ne 'api-token.txt' } | ForEach-Object {
     Copy-Item -LiteralPath $_.FullName -Destination (Join-Path $rxTools $_.Name) -Force
 }
 $rxDocs = Join-Path $srcStage 'runtime-extras\editors\web-apps\apps\api\documents'

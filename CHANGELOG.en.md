@@ -2,6 +2,16 @@
 
 > Language / 语言: **English** | [简体中文](CHANGELOG.md)
 
+## Unreleased — minimal authentication hardening for the local tools service (repository main only)
+
+> The changes below exist only on the public repository main branch. They are **not included in the current 1.0.2 installer, portable archive, source archive, or tag**, and those artifacts and checksums have not been rebuilt. Until a new release is cut, the 1.0.2 installation/usage notes and known limitations remain as stated for 1.0.2.
+
+- `extra_tools_server.py`: at startup it reads a 32–128 character hexadecimal random token from `api-token.txt` in the same runtime directory; a missing or malformed file makes startup fail closed. `/api/health`, `/api/options`, and every action endpoint require the `X-OO-Tools` request header, with the token compared in constant time; the legacy fixed `extra-tools` header is no longer valid. Responses echo only a `null` or `file://` origin and reject other web origins even when a request carries the token.
+- `oo_extra_ui.js`: reads `window.__OO_EXTRA_TOKEN__` from the runtime-generated `oo_extra_token.js` and attaches the authentication header automatically; when the token is missing it shows a readable message instead of polling without end. The generated token files/script are written only into the ignored runtime directory, never committed, and never placed in the source archive.
+- Added `tools\set_extra_tools_token.ps1` to generate or retain a valid token for a given `-RuntimeDir` and synchronize the front-end runtime script. `tools\release.ps1` excludes the token from the source archive, and `tools\verify_release.ps1` reports an error if a token file appears in that archive.
+- Added public self-written source mirrors under `patches\extra-tools\` and the `test_extra_tools_auth.py` regression test (7 tests pass).
+- **Security boundary**: the deployment token blocks cross-site requests and blind invocation; it is not an OS sandbox. A malicious process running as the same user can still read the runtime token or operate on local files directly. Keep the service bound to loopback only, do not port-forward it, and do not use it on untrusted shared machines.
+
 ## 1.0.2 — 2026-12-20 (Security rebuild; the only current release)
 
 ### Security and privacy

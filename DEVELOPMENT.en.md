@@ -7,9 +7,9 @@ This document is intended for maintainers who want to reproduce the build, modif
 ## 1. Sources and Version Baseline
 
 - **Upstream baseline**: ONLYOFFICE Desktop Editors **10.0.0** (Windows x64), including the Desktop Editors desktop shell, the sdkjs editor front end, the web-apps application interface, the desktop-sdk components, and the official AI Tools 3.3.1 / AI Agent plugins.
-- **Modified-version identifier**: SKYOFFICE 1.0.2; the root `LICENSE` is AGPLv3, and upstream copyright notices and third-party licenses are retained in the corresponding components.
+- **Modified-version identifier**: SKYOFFICE 1.0.2 (the current release artifacts); the root `LICENSE` is AGPLv3, and upstream copyright notices and third-party licenses are retained in the corresponding components. Public repository main additionally contains minimal authentication hardening for the local tools service that has not yet been rebuilt into the 1.0.2 artifacts; see the "Unreleased" entry in `CHANGELOG.md`.
 - **Trademark distinction**: SKYOFFICE is the name of the modified version; the brand wordmark and icons in the product interface have been replaced. The upstream "ONLYOFFICE" attribution, copyright notices, and license texts are not removed as a result of the renaming. There is no affiliation with or endorsement by official ONLYOFFICE or WPS.
-- **Patch mirror**: `patches/` stores source/resource files modified or added relative to upstream (41 in desktop-apps, 3 in desktop-sdk, 4 in sdkjs, 14 in web-apps). `patches/nested/*.patch` are supplementary patches for binary or nested resource differences, and `patches/UPSTREAM.md` records the baseline provenance. **The mirror contains only the modified files, not the complete upstream source tree**; see `SOURCE-OFFER.md` for how the Complete Corresponding Source is provided.
+- **Patch mirror**: `patches/` stores source/resource files modified or added relative to upstream (41 in desktop-apps, 3 in desktop-sdk, 4 in sdkjs, 14 in web-apps: 62 upstream mirror files in total). `patches/nested/*.patch` are supplementary patches for binary or nested resource differences, and `patches/UPSTREAM.md` records the baseline provenance. `patches/extra-tools/` separately holds auditable source mirrors and tests for the self-written local tools service (not upstream modifications). **The mirror contains only the modified files, not the complete upstream source tree**; see `SOURCE-OFFER.md` for how the Complete Corresponding Source is provided.
 
 ## 2. Repository Structure
 
@@ -27,7 +27,7 @@ This document is intended for maintainers who want to reproduce the build, modif
 ├─ SKYOFFICE.bat             Launcher at the portable/runtime root
 ├─ app/DesktopEditors/       Fully assembled Windows x64 runtime (~8,700+ files, about 930 MB)
 ├─ licenses/python/          Original licenses/metadata for Python and pip dependencies
-├─ patches/                  Mirror of files modified relative to upstream and nested patches
+├─ patches/                  Upstream modified-file mirrors, self-written local tools source, and nested patches
 ├─ vendor/vc-runtime/        Official Microsoft VC++ 2015–2022 x64 runtime: 12 DLLs, provenance manifest, original license
 ├─ installer/
 │  ├─ SKYOFFICE.iss          Inno Setup installation script
@@ -53,9 +53,9 @@ All of the following paths are relative to `patches/`:
 - **desktop-sdk (3 files)**: `ChromiumBasedEditors/lib/src/cefview.cpp`, `lib/qt_wrapper/src/qcefview.cpp`, `lib/include/cefview.h`, mainly concerning PDF/CEF views and native tabs and layout.
 - **sdkjs (4 files)**: `word/api.js`, `word/Drawing/DrawingDocument.js`, `word/Drawing/HtmlPage.js`, `common/Drawings/CommonController.js`, providing the eye-care page and temporary white background for printing/exporting in the text editor.
 - **web-apps (14 files)**: `apps/common/main/lib/controller/Themes.js`, `util/utils.js`, `resources/themes/theme-wps*.json`, `themes.json`; `documenteditor/.../ViewTab.js`, etc.; styles/entry points for `spreadsheeteditor`, `presentationeditor`, and `pdfeditor`; `apps/api/documents/index.html`, `oo_extra_ui.js`, `oo_extras.js` (local-tools top bar and start-page scripts).
-- **Custom runtime additions** (not from upstream; source located inside `app/DesktopEditors/` and included in the source zip):
+- **Custom runtime additions** (not from upstream; auditable source mirrors are under `patches/extra-tools/`, the runtime is inside `app/DesktopEditors/`, and these additions are included in the source zip):
   - `SKYOFFICE.bat` and `extra-tools\launch.cmd`;
-  - `extra-tools\extra_tools_server.py`, `extra_tools.py`: the local HTTP service and tool implementations for the local AI/export/OCR/PDF tools;
+  - `extra-tools\extra_tools_server.py`, `extra_tools.py`: the local HTTP service and tool implementations for the local AI/export/OCR/PDF tools; the public mirrors are `patches/extra-tools/extra_tools_server.py` and `extra_tools.py`, with the regression test `test_extra_tools_auth.py`;
   - `extra-tools\ocr_win.ps1`, `office_export.ps1`, `pdf_render.ps1`: bridges for Windows OCR, WPS COM export, and `Windows.Data.Pdf` rendering;
   - `extra-tools\tabbar.conf`: tab bar appearance configuration;
   - Start-page-related HTML/JS/CSS/images, brand icons, and other static assets.
@@ -103,6 +103,7 @@ The script does six things:
 | `tools\release.ps1` | One-click generation of release artifacts | `pwsh -File tools\release.ps1 -Version 1.0.2` |
 | `tools\verify_release.ps1` | Verify the portable zip, manifest, cleanliness, bundled Python, and source package | `pwsh -File tools\verify_release.ps1 -ZipPath dist\SKYOFFICE-1.0.2-win64.zip` |
 | `tools\verify_installer.ps1` | Silently install/launch/uninstall to actually verify the installer | `pwsh -File tools\verify_installer.ps1 -InstallerPath dist\SKYOFFICE-Setup-1.0.2.exe` |
+| `tools\set_extra_tools_token.ps1` | Generate a random local-tools service token for a runtime and synchronize the front-end token script; writes only ignored runtime files and never prints the token | `pwsh -File tools\set_extra_tools_token.ps1 -RuntimeDir app\DesktopEditors` |
 | `tools\collect_diag.ps1` | Collect troubleshooting information into a specified directory | `pwsh -File tools\collect_diag.ps1 -OutputDir D:\diag` |
 
 All scripts require **PowerShell 7+**. `.buildtools/` is ignored by git and only stores build tools downloaded locally (Inno Setup); it is not included in release artifacts.
@@ -165,7 +166,7 @@ The seven stages of `release.ps1`:
 3. Check the size and SHA-256 of each file against `build-manifest.json`;
 4. Check for required files, branding/license materials, and no prohibited residue such as credentials or historical logs; privacy checks cover both languages of the documentation, custom scripts, runtime reports (when present), and source-archive text, and scan the four self-built binaries for absolute profile paths as narrow and wide strings. Machine/account names are read dynamically from the environment, so the public script embeds no personal identifiers;
 5. Use the bundled Python to run import and syntax smoke tests on dependencies (Pillow, pypdf, python-docx, python-pptx, openpyxl, lxml, xlsxwriter, tkinter, etc.);
-6. If a source package with the same name exists, verify its hash, manifest, key entries (including `DEVELOPMENT.md`, `installer/`, all tool scripts and `tools\sanitize_binaries.py`), and commit consistency, and run the same privacy scan over project-authored text inside the source archive;
+6. If a source package with the same name exists, verify its hash, manifest, key entries (including `DEVELOPMENT.md`, `installer/`, all tool scripts and `tools\sanitize_binaries.py`), and commit consistency, run the same privacy scan over project-authored text inside the source archive, and reject any runtime token files `api-token.txt` / `oo_extra_token.js` that leaked into that archive;
 7. Final checks and summary.
    - `-AllowDirty` is only for development rehearsals and should not be used for formal releases.
 
@@ -262,12 +263,15 @@ Multi-window support is the deepest change SKYOFFICE makes to the desktop shell,
 
 ### Modifying the "Other Tools" Utilities
 
-The source is in `app\DesktopEditors\extra-tools\*.py/*.ps1` (and is included in the source zip and runtime). After modification, verify at least:
+The auditable source mirrors in the public repository are under `patches\extra-tools\*.py` (the front-end patch mirror is `patches\web-apps\apps\api\documents\oo_extra_ui.js`); after assembly the runtime files are `app\DesktopEditors\extra-tools\*.py/*.ps1` and are included in the source zip and runtime. Keep both copies in sync, rebuild the runtime, and verify at least:
 
 - Syntax/imports pass under the bundled Python (the smoke tests and `py_compile` in `verify_release.ps1`);
 - The local service can start at `127.0.0.1:47893` and leaves no residue after exit; logs are anonymized;
 - The corresponding feature can be triggered from the editor top bar, with readable prompts when WPS/Windows OCR is unavailable;
 - Do not upload user documents to external services; AI tools use only model endpoints configured by the user.
+- **Local-service authentication contract**: `extra_tools_server.py` must read `api-token.txt` in the same directory at startup (32–128 hexadecimal characters) and fail closed if it is missing or invalid. `/api/health`, `/api/options`, and every action endpoint must validate `X-OO-Tools` using a constant-time comparison and accept only `null` / `file://` page origins (never arbitrary local web pages). Do not restore the old unauthenticated endpoints or the old fixed request header.
+- After assembling the runtime, run `pwsh -File tools\set_extra_tools_token.ps1 -RuntimeDir app\DesktopEditors`. It generates or retains `extra-tools\api-token.txt` and `editors\web-apps\apps\api\documents\oo_extra_token.js` only inside the ignored runtime directory and never prints the token; `-Force` rotates it. These two files must never be committed or copied into the source archive; `release.ps1` and `verify_release.ps1` guard against that.
+- From the mirror directory, run `python patches\extra-tools\test_extra_tools_auth.py` to confirm the 7 authentication regressions: health requires a token; `null`/`file://` origins are allowed; HTTP origins are rejected even with a valid token; CORS preflight is origin-limited; POST checks the token before any action; a valid token reaches a harmless route; and malformed token files fail closed. **The token is not an OS sandbox**: it only reduces cross-site and blind-invocation risk and cannot defend against a malicious same-user process that can read the runtime files or access local resources directly.
 
 ### Modifying the Installation or Release Scripts
 

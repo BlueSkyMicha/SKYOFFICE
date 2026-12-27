@@ -7,9 +7,9 @@
 ## 1. 来源与版本基线
 
 - **上游基线**：ONLYOFFICE Desktop Editors **10.0.0**（Windows x64），包含 Desktop Editors 桌面壳、sdkjs 编辑器前端、web-apps 应用界面、desktop-sdk 组件，以及官方 AI Tools 3.3.1 / AI Agent 插件。
-- **修改版标识**：SKYOFFICE 1.0.2；根目录 `LICENSE` 为 AGPLv3，上游版权与第三方许可保留在对应组件中。
+- **修改版标识**：SKYOFFICE 1.0.2（当前发布物）；根目录 `LICENSE` 为 AGPLv3，上游版权与第三方许可保留在对应组件中。公开仓库主线另含尚未重打进 1.0.2 发布物的本地工具服务最小鉴权加固，见 `CHANGELOG.md` 的“未发布”条目。
 - **商标区分**：SKYOFFICE 是修改版名称，产品界面中的品牌字标和图标已替换；上游“ONLYOFFICE”署名、版权声明和许可证原文不因改名而删除。与 ONLYOFFICE 官方及 WPS 均无隶属或背书关系。
-- **补丁镜像**：`patches/` 保存相对上游修改或新增的源码/资源文件（desktop-apps 41 个、desktop-sdk 3 个、sdkjs 4 个、web-apps 14 个）。`patches/nested/*.patch` 是二进制或嵌套资源差异的补充补丁，`patches/UPSTREAM.md` 记录基线来源。**镜像只是修改文件，不是完整上游源码树**；完整对应源码的提供方式见 `SOURCE-OFFER.md`。
+- **补丁镜像**：`patches/` 保存相对上游修改或新增的源码/资源文件（desktop-apps 41 个、desktop-sdk 3 个、sdkjs 4 个、web-apps 14 个，共 62 个上游镜像文件）。`patches/nested/*.patch` 是二进制或嵌套资源差异的补充补丁，`patches/UPSTREAM.md` 记录基线来源。`patches/extra-tools/` 另存放自写本地工具服务的可审计源码镜像与测试（不属于上游修改）。**镜像只是修改文件，不是完整上游源码树**；完整对应源码的提供方式见 `SOURCE-OFFER.md`。
 
 ## 2. 仓库结构
 
@@ -27,7 +27,7 @@
 ├─ SKYOFFICE.bat             便携版/运行时根目录启动器
 ├─ app/DesktopEditors/       组装完成的 Windows x64 运行时（约 8700+ 文件、930 MB 左右）
 ├─ licenses/python/          Python 与 pip 依赖的许可证/元数据原件
-├─ patches/                  相对上游的修改文件镜像与嵌套补丁
+├─ patches/                  相对上游的修改文件镜像、自写本地工具源码与嵌套补丁
 ├─ vendor/vc-runtime/        官方 Microsoft VC++ 2015–2022 x64 运行库 12 个 DLL、来源清单与许可原文
 ├─ installer/
 │  ├─ SKYOFFICE.iss          Inno Setup 安装脚本
@@ -53,9 +53,9 @@
 - **desktop-sdk（3 个文件）**：`ChromiumBasedEditors/lib/src/cefview.cpp`、`lib/qt_wrapper/src/qcefview.cpp`、`lib/include/cefview.h`，主要涉及 PDF/CEF 视图与原生标签、布局。
 - **sdkjs（4 个文件）**：`word/api.js`、`word/Drawing/DrawingDocument.js`、`word/Drawing/HtmlPage.js`、`common/Drawings/CommonController.js`，提供文字编辑器的护眼页面与打印/导出临时白底。
 - **web-apps（14 个文件）**：`apps/common/main/lib/controller/Themes.js`、`util/utils.js`、`resources/themes/theme-wps*.json`、`themes.json`；`documenteditor/.../ViewTab.js` 等；`spreadsheeteditor`、`presentationeditor`、`pdfeditor` 的样式/入口；`apps/api/documents/index.html`、`oo_extra_ui.js`、`oo_extras.js`（本地工具顶栏与起始页脚本）。
-- **自写运行时新增**（不来自上游，源码位于 `app/DesktopEditors/` 内，并纳入 source zip）：
+- **自写运行时新增**（不来自上游；可审计源码镜像位于 `patches/extra-tools/`，运行时位于 `app/DesktopEditors/`，并纳入 source zip）：
   - `SKYOFFICE.bat` 与 `extra-tools\launch.cmd`；
-  - `extra-tools\extra_tools_server.py`、`extra_tools.py`：本地 AI/导出/OCR/PDF 工具的本地 HTTP 服务与工具实现；
+  - `extra-tools\extra_tools_server.py`、`extra_tools.py`：本地 AI/导出/OCR/PDF 工具的本地 HTTP 服务与工具实现；公开镜像为 `patches/extra-tools/extra_tools_server.py`、`extra_tools.py`，回归测试为 `test_extra_tools_auth.py`；
   - `extra-tools\ocr_win.ps1`、`office_export.ps1`、`pdf_render.ps1`：Windows OCR、WPS COM 导出、`Windows.Data.Pdf` 渲染桥接；
   - `extra-tools\tabbar.conf`：标签栏外观配置；
   - 起始页相关 HTML/JS/CSS/图片、品牌图标等静态资源。
@@ -103,6 +103,7 @@ pwsh -File tools\stage_runtime.ps1 `
 | `tools\release.ps1` | 一键生成发布物 | `pwsh -File tools\release.ps1 -Version 1.0.2` |
 | `tools\verify_release.ps1` | 校验便携 zip、清单、干净性、随包 Python 与源码包 | `pwsh -File tools\verify_release.ps1 -ZipPath dist\SKYOFFICE-1.0.2-win64.zip` |
 | `tools\verify_installer.ps1` | 静默安装/启动/卸载真实校验安装程序 | `pwsh -File tools\verify_installer.ps1 -InstallerPath dist\SKYOFFICE-Setup-1.0.2.exe` |
+| `tools\set_extra_tools_token.ps1` | 为运行时生成本地工具服务随机令牌并同步前端令牌脚本；只写被 git 忽略的运行时，不打印令牌 | `pwsh -File tools\set_extra_tools_token.ps1 -RuntimeDir app\DesktopEditors` |
 | `tools\collect_diag.ps1` | 收集排障信息到指定目录 | `pwsh -File tools\collect_diag.ps1 -OutputDir D:\diag` |
 
 所有脚本要求 **PowerShell 7+**。`.buildtools/` 被 git 忽略，只保存本机下载的构建工具（Inno Setup），不纳入发布物。
@@ -165,7 +166,7 @@ pwsh -File tools\verify_installer.ps1 -InstallerPath dist\SKYOFFICE-Setup-1.0.2.
 3. 逐文件核对 `build-manifest.json` 的大小与 SHA-256；
 4. 检查必需文件、品牌/许可材料、无凭据/历史日志等禁止残留；隐私检查覆盖双方文档、自写脚本、运行期报告（若存在）与源码包文本，并用窄/宽字符扫描四个自编译二进制的绝对用户目录路径；机器名/账号名由当前环境变量动态取得，公开脚本不内置个人标识；
 5. 用随包 Python 对依赖（Pillow、pypdf、python-docx、python-pptx、openpyxl、lxml、xlsxwriter、tkinter 等）执行 import 与语法冒烟；
-6. 若存在同名源码包，校验其哈希、清单、关键条目（含 `DEVELOPMENT.md`、`installer/`、全部工具脚本与 `tools\sanitize_binaries.py`）与 commit 一致性，并对源码包内项目自写文本执行同样的隐私扫描；
+6. 若存在同名源码包，校验其哈希、清单、关键条目（含 `DEVELOPMENT.md`、`installer/`、全部工具脚本与 `tools\sanitize_binaries.py`）与 commit 一致性，对源码包内项目自写文本执行同样的隐私扫描，并拒绝任何混入源码包的 `api-token.txt` / `oo_extra_token.js` 运行时令牌文件；
 7. 最终检查与汇总。
    - `-AllowDirty` 仅用于开发预演，正式发布不应使用。
 
@@ -262,12 +263,15 @@ pwsh -File tools\verify_installer.ps1 -InstallerPath dist\SKYOFFICE-Setup-1.0.2.
 
 ### 修改“其余功能”工具
 
-源码在 `app\DesktopEditors\extra-tools\*.py/*.ps1`（并纳入 source zip 与运行时）。修改后至少验证：
+公开仓库中的可审计源码镜像在 `patches\extra-tools\*.py`（前端补丁镜像为 `patches\web-apps\apps\api\documents\oo_extra_ui.js`）；组装运行后的文件在 `app\DesktopEditors\extra-tools\*.py/*.ps1`，并纳入 source zip 与运行时。修改后先同步两处源码，再重新组装运行时，并至少验证：
 
 - 随包 Python 下语法/导入通过（`verify_release.ps1` 的冒烟与 `py_compile`）；
 - 本地服务在 `127.0.0.1:47893` 可启动、退出清理无残留；日志脱敏；
 - 对应功能在编辑器顶栏可触发，缺少 WPS/Windows OCR 时提示可读；
 - 不要把用户文档上传到外部服务；AI 工具仅使用用户自行配置的模型端点。
+- **本地服务鉴权约定**：`extra_tools_server.py` 必须在启动时读取同目录 `api-token.txt`（32–128 位十六进制），缺失或非法就 fail-closed；`/api/health`、`/api/options` 和全部操作接口都要校验 `X-OO-Tools`，使用常量时间比较，并且只接受 `null` / `file://` 页面来源（不信任任意本地网页）。不要恢复旧的无鉴权接口或旧固定请求头。
+- 组装运行时后执行 `pwsh -File tools\set_extra_tools_token.ps1 -RuntimeDir app\DesktopEditors`；它只在被忽略的运行目录生成/保留 `extra-tools\api-token.txt` 和 `editors\web-apps\apps\api\documents\oo_extra_token.js`，不会打印令牌。`-Force` 可轮换令牌。这两个文件不得提交、不得复制进源码包；`release.ps1` 与 `verify_release.ps1` 已对此设防。
+- 在镜像目录运行 `python patches\extra-tools\test_extra_tools_auth.py` 复核 7 项鉴权回归：健康检查需令牌、`null`/`file://` 来源放行、带有效令牌仍拒绝 HTTP 来源、CORS 预检限来源、POST 在动作前验令牌、有效令牌可达无害路由、非法令牌文件 fail-closed。**令牌不是 OS 沙箱**：只能降低跨站与盲调风险，不能防御同用户下能读取运行时文件或直接访问本机资源的恶意进程。
 
 ### 修改安装脚本或发布脚本
 

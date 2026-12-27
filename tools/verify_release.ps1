@@ -330,6 +330,14 @@ try {
             foreach ($rel in ($vcRuntimeFiles | ForEach-Object { "vendor\vc-runtime\x64\$_" })) {
                 if (-not (Test-Path -LiteralPath (Join-Path $srcTop $rel) -PathType Leaf)) { Add-Err "source archive missing: $rel" }
             }
+            # Runtime deployment credentials/scripts are generated into the
+            # ignored runtime only and must never leak into the source archive.
+            $leakedTokenFiles = @(Get-ChildItem -LiteralPath $srcTop -Recurse -File -Force | Where-Object {
+                $_.Name -in @('api-token.txt', 'oo_extra_token.js')
+            })
+            foreach ($lf in $leakedTokenFiles) {
+                Add-Err "runtime-only auth token file leaked into source archive: $($lf.FullName.Substring($srcTop.Length + 1))"
+            }
             # The source archive ships documentation, scripts and runtime
             # extras, so inspect those project-authored texts too.  Skip
             # third-party license texts and the upstream patch mirror.

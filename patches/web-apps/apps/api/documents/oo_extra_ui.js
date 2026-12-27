@@ -24,6 +24,33 @@
   var DEFAULT_KIND = 'word';
   var API = 'http://127.0.0.1:47893';
   var OVERLAY_ID = 'oo-extra-tools-overlay';
+  // Auth is a random per-deployment token. restore_deploy writes it to the
+  // runtime-only sibling file oo_extra_token.js; it is never committed here.
+  var TOKEN = String(window.__OO_EXTRA_TOKEN__ || '');
+  var tokenLoading = false;
+  var tokenFailed = false;
+  function loadToken() {
+    if (TOKEN || tokenLoading) return;
+    var src = String((document.currentScript && document.currentScript.src) || '');
+    if (!src) { tokenFailed = true; return; }
+    tokenLoading = true;
+    var el = document.createElement('script');
+    el.src = src.replace(/oo_extra_ui\.js(?:\?.*)?$/i, 'oo_extra_token.js');
+    el.onload = function () {
+      tokenLoading = false;
+      TOKEN = String(window.__OO_EXTRA_TOKEN__ || '');
+      if (!TOKEN) tokenFailed = true;
+    };
+    el.onerror = function () { tokenLoading = false; tokenFailed = true; };
+    (document.head || document.documentElement).appendChild(el);
+  }
+  loadToken();
+  function authHeaders(extra) {
+    var h = {};
+    if (TOKEN) h['X-OO-Tools'] = TOKEN;
+    if (extra) for (var k in extra) if (Object.prototype.hasOwnProperty.call(extra, k)) h[k] = extra[k];
+    return h;
+  }
 
   var ICONS = {
     image: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9" r="1.4"/><path d="M4.5 17l5-5 4 4 2-2 4 4"/>',
@@ -124,7 +151,8 @@
   var keyHandler = null;
 
   function api(path, body) {
-    var opts = { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-OO-Tools': 'extra-tools' }, body: JSON.stringify(body || {}) };
+    if (!TOKEN) return Promise.reject(new Error(t('工具箱鉴权令牌未加载，请重新运行部署脚本并重启编辑器。', 'Extras authentication is not loaded. Please rerun the deploy script and restart the editor.')));
+    var opts = { method: 'POST', headers: authHeaders({ 'Content-Type': 'application/json' }), body: JSON.stringify(body || {}) };
     return fetch(API + path, opts).then(function (res) {
       return res.json().then(function (j) {
         if (!res.ok || j.ok === false) throw new Error(localizeMessage((j && (j.error || j.message)) || (t('请求失败 (', 'Request failed (') + res.status + ')')));
@@ -143,12 +171,29 @@
     state.pollTimer = setInterval(function () {
       if (state !== mine) { clearInterval(mine.pollTimer); return; }
       tries++;
-      fetch(API + '/api/health').then(function (r) { return r.json(); }).then(function (j) {
+      if (!TOKEN) {
+        if (tokenFailed) {
+          clearInterval(state.pollTimer); state.pollTimer = 0; state.ready = true;
+          state.error = t('未找到工具箱鉴权令牌，请重新运行部署脚本并重启编辑器。', 'Extras authentication was not found. Please rerun the deploy script and restart the editor.');
+          render();
+        }
+        return;
+      }
+      fetch(API + '/api/health', { headers: authHeaders() }).then(function (r) {
+        if (r.status === 403) { var err = new Error('auth'); err.auth = true; throw err; }
+        return r.json();
+      }).then(function (j) {
         if (state !== mine) return;
         if (j && j.ok) {
           clearInterval(state.pollTimer); state.pollTimer = 0; state.ready = true; render(); preloadCurrentDoc();
         }
-      }).catch(function () {});
+      }).catch(function (e) {
+        if (e && e.auth && state === mine) {
+          clearInterval(state.pollTimer); state.pollTimer = 0; state.ready = true;
+          state.error = t('工具箱鉴权失败，请重新运行部署脚本并重启编辑器。', 'Extras authentication failed. Please rerun the deploy script and restart the editor.');
+          render();
+        }
+      });
       if (tries > 90) { clearInterval(state.pollTimer); state.pollTimer = 0; state.ready = true; state.error = t('工具箱服务启动超时。请确认 extra-tools 已部署，然后重试。', 'The extras service did not start in time. Make sure extra-tools is deployed, then try again.'); render(); }
     }, 200);
   }
