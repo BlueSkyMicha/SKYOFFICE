@@ -105,8 +105,9 @@ pwsh -File tools\stage_runtime.ps1 `
 | `tools\verify_installer.ps1` | 静默安装/启动/卸载真实校验安装程序 | `pwsh -File tools\verify_installer.ps1 -InstallerPath dist\SKYOFFICE-Setup-1.0.2.exe` |
 | `tools\set_extra_tools_token.ps1` | 为运行时生成本地工具服务随机令牌并同步前端令牌脚本；只写被 git 忽略的运行时，不打印令牌 | `pwsh -File tools\set_extra_tools_token.ps1 -RuntimeDir app\DesktopEditors` |
 | `tools\collect_diag.ps1` | 收集排障信息到指定目录 | `pwsh -File tools\collect_diag.ps1 -OutputDir D:\diag` |
+| `tools\enable_crash_dumps.ps1` | 崩溃诊断（需管理员）：为 `DesktopEditors.exe` / `editors.exe` 配置 WER LocalDumps，默认 Mini 转储；可查看并恢复原配置 | `pwsh -File tools\enable_crash_dumps.ps1 -Action Status`；启用见 5.6 |
 
-所有脚本要求 **PowerShell 7+**。`.buildtools/` 被 git 忽略，只保存本机下载的构建工具（Inno Setup），不纳入发布物。
+构建、发布与校验脚本要求 **PowerShell 7+**；`tools\enable_crash_dumps.ps1` 仅用 Windows 自带接口，兼容 Windows PowerShell 5.1 与 PowerShell 7+。`.buildtools/` 被 git 忽略，只保存本机下载的构建工具（Inno Setup），不纳入发布物。
 
 ### 5.1 准备 Inno Setup
 
@@ -185,6 +186,16 @@ pwsh -File tools\verify_installer.ps1 -InstallerPath dist\SKYOFFICE-Setup-1.0.2.
 ### 5.5 诊断收集
 
 `tools\collect_diag.ps1 -OutputDir D:\diag [-AppDir <runtime>]` 收集日志（`oo-log.txt`、`logs\extra-tools.log`）、关键配置与版本信息到指定目录，默认不外传。发给维护者前请自行脱敏路径与文档名。
+
+### 5.6 崩溃转储（仅诊断）
+
+`tools\enable_crash_dumps.ps1` 可让 Windows Error Reporting（WER）在 `DesktopEditors.exe` 或 `editors.exe` 发生未处理的原生异常时写用户态转储，用于取得崩溃调用栈。它是诊断辅助，不是修复，也不保证覆盖所有退出路径（绕过 WER 的路径不会生成转储）。脚本只写 `HKLM\SOFTWARE\Microsoft\Windows\Windows Error Reporting\LocalDumps` 下这两个镜像名的键，因此启用/恢复需要提升权限的 PowerShell；`-Action Status` 只读，不写注册表，也不影响其他镜像的已有配置（不要改用 HKCU，WER 不读取它）。
+
+在管理员 PowerShell 中运行 `pwsh -File tools\enable_crash_dumps.ps1`：默认 `-DumpType 1`（Mini）与 `-DumpCount 5`，目录为 `%LOCALAPPDATA%\SKYOFFICE\crash-dumps`。Mini 通常足够看原生栈；仅确有必要时才显式指定 `-DumpType 2`（Full），它可能很大且包含更多进程内存。首次启用前，脚本把原始值、值类型（REG_SZ / REG_EXPAND_SZ / REG_DWORD 等）及缺失状态备份到同一注册表键；重复启用只更新设置，不覆盖最初的备份。`-Action Disable` 会恢复原值与原类型、删除原本不存在的受管值，并保留其他设置；脚本不会删除已经生成的 `.dmp` 文件。
+
+启用后完全退出并重启 SKYOFFICE，复现一次崩溃或异常退出，再查看转储目录。**转储可能包含文档内容、本机路径、凭据或令牌等敏感内存数据**：只在本机用 WinDbg 或 Visual Studio 分析，发给别人前先审查是否含隐私，切勿提交到 git。默认目录在仓库之外；若用 `-DumpFolder` 指向仓库内，请先把该目录加入 `.gitignore`。官方语义见 <https://learn.microsoft.com/en-us/windows/win32/wer/collecting-user-mode-dumps>。
+
+脚本的隔离回归测试不写真实 WER 配置：`pwsh -NoProfile -File tools\tests\test_enable_crash_dumps.ps1`（50 项断言；Windows PowerShell 5.1 也可运行）。它只在 HKCU 临时键和系统临时目录中验证启用、重复启用、原值/类型恢复、损坏备份/外来标记拒绝及原子预检，并在结束时清理。
 
 ## 6. 常见维护任务
 

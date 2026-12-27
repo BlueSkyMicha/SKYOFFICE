@@ -2,6 +2,13 @@
 
 > 语言 / Language: **简体中文** | [English](CHANGELOG.en.md)
 
+## 未发布 — 可选崩溃转储诊断脚本（仅仓库主线）
+
+> 以下内容只存在于公开仓库主线，**不包含在当前的 1.0.2 安装程序、便携包、源码包或标签中**。它是排查退出崩溃的工具，不是崩溃修复。
+
+- 新增 `tools\enable_crash_dumps.ps1`：在管理员 PowerShell 中为 `DesktopEditors.exe` / `editors.exe` 配置 Windows Error Reporting LocalDumps，默认写 Mini 转储到 `%LOCALAPPDATA%\SKYOFFICE\crash-dumps`；`-Action Status` 只读检查，`-Action Disable` 恢复首次启用前的原值、类型及缺失状态。只写 HKLM 的两个镜像键，不修改其它镜像的配置，不删除已有转储。转储可能含隐私/令牌，只在本机分析，不要提交或直接公开。详见 `DEVELOPMENT.md` 第 5.6 节。
+- 新增隔离回归测试 `tools\tests\test_enable_crash_dumps.ps1`（50 项断言，在 PowerShell 7 与 Windows PowerShell 5.1 均通过；仅用临时 HKCU 键，不碰真实 WER 配置）。
+
 ## 未发布 — 本地工具服务最小鉴权加固（仅仓库主线）
 
 > 以下改动只存在于公开仓库主线，**不包含在当前的 1.0.2 安装程序、便携包、源码包或标签中**；这些发布物与校验和均未重打。在重新发布前，1.0.2 的安装/使用说明与已知限制仍以 1.0.2 为准。

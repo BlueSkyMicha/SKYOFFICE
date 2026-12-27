@@ -105,8 +105,9 @@ The script does six things:
 | `tools\verify_installer.ps1` | Silently install/launch/uninstall to actually verify the installer | `pwsh -File tools\verify_installer.ps1 -InstallerPath dist\SKYOFFICE-Setup-1.0.2.exe` |
 | `tools\set_extra_tools_token.ps1` | Generate a random local-tools service token for a runtime and synchronize the front-end token script; writes only ignored runtime files and never prints the token | `pwsh -File tools\set_extra_tools_token.ps1 -RuntimeDir app\DesktopEditors` |
 | `tools\collect_diag.ps1` | Collect troubleshooting information into a specified directory | `pwsh -File tools\collect_diag.ps1 -OutputDir D:\diag` |
+| `tools\enable_crash_dumps.ps1` | Crash diagnostics (elevated): configure WER LocalDumps for `DesktopEditors.exe` / `editors.exe`, Mini dumps by default; inspect or restore prior settings | `pwsh -File tools\enable_crash_dumps.ps1 -Action Status`; see 5.6 to enable |
 
-All scripts require **PowerShell 7+**. `.buildtools/` is ignored by git and only stores build tools downloaded locally (Inno Setup); it is not included in release artifacts.
+The build, release, and verification scripts require **PowerShell 7+**; `tools\enable_crash_dumps.ps1` uses only built-in Windows interfaces and works in both Windows PowerShell 5.1 and PowerShell 7+. `.buildtools/` is ignored by git and only stores build tools downloaded locally (Inno Setup); it is not included in release artifacts.
 
 ### 5.1 Preparing Inno Setup
 
@@ -185,6 +186,16 @@ The seven stages of `release.ps1`:
 ### 5.5 Diagnostic Collection
 
 `tools\collect_diag.ps1 -OutputDir D:\diag [-AppDir <runtime>]` collects logs (`oo-log.txt`, `logs\extra-tools.log`), key configuration, and version information into a specified directory; nothing is sent out by default. Before sending it to a maintainer, anonymize paths and document names yourself.
+
+### 5.6 Crash dumps (diagnostics only)
+
+`tools\enable_crash_dumps.ps1` lets Windows Error Reporting (WER) write a user-mode dump when `DesktopEditors.exe` or `editors.exe` hits an unhandled native exception, so a debugger can recover the crash call stack. It is a diagnostic aid, not a fix, and it does not guarantee coverage of every exit path (paths that bypass WER produce no dump). The script writes only the two image-name keys under `HKLM\SOFTWARE\Microsoft\Windows\Windows Error Reporting\LocalDumps`; enabling or restoring therefore needs an elevated PowerShell. `-Action Status` is read-only, writes no registry values, and leaves existing configuration for other images untouched. Do not switch to HKCU: WER does not read LocalDumps there.
+
+From an elevated PowerShell run `pwsh -File tools\enable_crash_dumps.ps1`: `-DumpType 1` (Mini) and `-DumpCount 5` are the defaults, with dumps in `%LOCALAPPDATA%\SKYOFFICE\crash-dumps`. Mini is normally enough for native stacks; request `-DumpType 2` (Full) only when necessary, since it can be large and contains more process memory. Before the first change, the script saves each original value, its registry type (REG_SZ / REG_EXPAND_SZ / REG_DWORD, etc.), and absence state in the same key. Re-running Enable updates settings without overwriting the original backup. `-Action Disable` restores original values and types, removes managed values that were originally absent, and preserves other settings; it never deletes existing `.dmp` files.
+
+After enabling, fully exit and restart SKYOFFICE, reproduce one crash or abnormal exit, then inspect the dump directory. **Dumps can contain document contents, local paths, credentials, tokens, and other sensitive process memory**: analyze them locally with WinDbg or Visual Studio, review them for private data before sharing, and never commit them to git. The default folder is outside the repository; if you pass `-DumpFolder` inside the repository, add it to `.gitignore` first. For the official semantics see <https://learn.microsoft.com/en-us/windows/win32/wer/collecting-user-mode-dumps>.
+
+The isolated regression test never touches real WER configuration: `pwsh -NoProfile -File tools\tests\test_enable_crash_dumps.ps1` (50 assertions; also runs in Windows PowerShell 5.1). It uses only temporary HKCU keys and a system temporary directory to verify enabling, re-enabling, restoration of original values/types, rejection of corrupt backups/foreign markers, and atomic preflight, then cleans everything up.
 
 ## 6. Common Maintenance Tasks
 

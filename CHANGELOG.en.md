@@ -2,6 +2,13 @@
 
 > Language / 语言: **English** | [简体中文](CHANGELOG.md)
 
+## Unreleased — optional crash-dump diagnostic helper (repository main only)
+
+> The addition below exists only on the public repository main branch and is **not included in the current 1.0.2 installer, portable archive, source archive, or tag**. It is a troubleshooting tool for exit crashes, not a crash fix.
+
+- Added `tools\enable_crash_dumps.ps1`: from an elevated PowerShell it configures Windows Error Reporting LocalDumps for `DesktopEditors.exe` / `editors.exe`, writing Mini dumps by default to `%LOCALAPPDATA%\SKYOFFICE\crash-dumps`. `-Action Status` is a read-only check; `-Action Disable` restores the original values, registry types, and absence state captured before first use. It writes only the two image keys under HKLM, leaves other images' configuration and existing dumps alone. Dumps may contain private data or tokens: analyze them locally and never commit or publish them directly. See section 5.6 of `DEVELOPMENT.en.md`.
+- Added the isolated regression test `tools\tests\test_enable_crash_dumps.ps1` (50 assertions, passing in both PowerShell 7 and Windows PowerShell 5.1; temporary HKCU keys only, never real WER configuration).
+
 ## Unreleased — minimal authentication hardening for the local tools service (repository main only)
 
 > The changes below exist only on the public repository main branch. They are **not included in the current 1.0.2 installer, portable archive, source archive, or tag**, and those artifacts and checksums have not been rebuilt. Until a new release is cut, the 1.0.2 installation/usage notes and known limitations remain as stated for 1.0.2.
