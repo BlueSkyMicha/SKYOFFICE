@@ -2,14 +2,6 @@
 
 > 语言 / Language: **简体中文** | [English](CHANGELOG.en.md)
 
-## 未发布 — CEF 调试入口编译期门禁（仅仓库主线）
-
-> 以下改动只存在于公开仓库主线，**不包含在当前的 1.0.2 安装程序、便携包、源码包或标签中**，也没有重打发布物或校验和。它是给下一次桌面源码编译准备的加固，必须重新编译 CEF/桌面壳并出包后才会进入二进制。
-
-- 新增编译期开关 `OO_ENABLE_DEVTOOLS`，默认 `0`。`cefview.cpp` 中调试模式才有的 DevTools 右键菜单项、`F12` 打开 DevTools 入口，以及 `cefwrapper/client_app.h` 中调试模式下附加的 `--remote-debugging-port=8080` 现在受同一开关控制；普通发布构建不定义该宏时，这三处调试入口都会从编译结果中剔除。显式以 `-DOO_ENABLE_DEVTOOLS=1` 构建可保留原有调试能力，供维护者本机诊断使用；`file://` 加载、导航时关闭调试器、UA 中的 `DebugMode` 等非入口行为未改。
-- 校正风险评估：同一份 SDK 中 `GetDebugInfoSupport()` 默认是 `false`，只有命令行显式传入 `--ascdesktop-support-debug-info`，或 `settings.xml` 中 `ascdesktop-support-debug-info-keep=1` 时才为真；默认发布时 DevTools 菜单、`F12` 与调试端口本来都不启用，因此这里是**纵深防御**，不是修复一个默认常开的入口。此前仅门控 `cefview.cpp` 两处 UI 会留下调试模式下的远程调试端口，本次一并纳入。
-- 新增公开自写测试 `tools\test_devtools_gate.py`（零外部依赖）：检查发布态不含上述调试入口与端口字面量、显式开启时恢复、镜像与真实源码一致。用内置条件求值的 33 项断言与经 MSVC 真实预处理的 35 项断言均通过；对照的未改原版和“只改 `cefview.cpp`”版本都会被测试拒绝。完整构建与 GUI 验收尚未执行；风险边界与使用说明见 `DEVELOPMENT.md` 第 5.7 节。
-
 ## 未发布 — 可选崩溃转储诊断脚本（仅仓库主线）
 
 > 以下内容只存在于公开仓库主线，**不包含在当前的 1.0.2 安装程序、便携包、源码包或标签中**。它是排查退出崩溃的工具，不是崩溃修复。

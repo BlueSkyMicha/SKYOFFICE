@@ -33,18 +33,6 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 
-// SKYOFFICE security (risk #5): DevTools is a debug-only facility.
-// The editor renders UNTRUSTED documents from file:// pages. The context-menu
-// entries and F12 shortcut below, together with the remote-debugging port in
-// cefwrapper/client_app.h, are compiled out by default.
-// To debug locally, build desktop-sdk with -DOO_ENABLE_DEVTOOLS=1 explicitly.
-// NOTE: file:// itself is the upstream application architecture (the editor UI
-// is file-backed and the local tool service only admits file:// origins), so it
-// must NOT be disabled here. We cut the DevTools escalation paths instead.
-#ifndef OO_ENABLE_DEVTOOLS
-# define OO_ENABLE_DEVTOOLS 0
-#endif
-
 #include "include/cef_browser.h"
 #include "include/base/cef_bind.h"
 #include "include/base/cef_callback.h"
@@ -5331,7 +5319,6 @@ virtual void OnBeforeContextMenu(CefRefPtr<CefBrowser> browser,
 	if (!bIsExist)
 		model->Clear();
 
-#if OO_ENABLE_DEVTOOLS
 	if (m_pParent && m_pParent->GetAppManager()->GetDebugInfoSupport())
 	{
 		if ((params->GetTypeFlags() & (CM_TYPEFLAG_PAGE | CM_TYPEFLAG_FRAME)) != 0)
@@ -5340,14 +5327,13 @@ virtual void OnBeforeContextMenu(CefRefPtr<CefBrowser> browser,
 			if (model->GetCount() > 0)
 				model->AddSeparator();
 
-			// Add DevTools items to all context menus (debug builds only).
+			// Add DevTools items to all context menus.
 			model->AddItem(CLIENT_ID_SHOW_DEVTOOLS, "&Show DevTools");
 			model->AddItem(CLIENT_ID_CLOSE_DEVTOOLS, "Close DevTools");
 			model->AddSeparator();
 			model->AddItem(CLIENT_ID_INSPECT_ELEMENT, "Inspect Element");
 		}
 	}
-#endif // OO_ENABLE_DEVTOOLS
 
 #ifndef CEF_2623
 	if (delegate_)
@@ -5373,13 +5359,11 @@ virtual bool OnPreKeyEvent(CefRefPtr<CefBrowser> browser,
 {
 	if (event.type == KEYEVENT_RAWKEYDOWN && m_pParent && m_pParent->GetAppManager() && m_pParent->GetAppManager()->GetEventListener())
 	{
-#if OO_ENABLE_DEVTOOLS
 		if ((112 == event.windows_key_code) && m_pParent->GetAppManager()->GetDebugInfoSupport())
 		{
 			m_pParent->m_pInternal->m_handler->ShowDevTools(m_pParent->m_pInternal->m_handler->GetBrowser(), CefPoint());
 			return false;
 		}
-#endif // OO_ENABLE_DEVTOOLS
 
 		NSEditorApi::CAscKeyboardDown* pData = new NSEditorApi::CAscKeyboardDown();
 		pData->put_KeyCode(event.windows_key_code);

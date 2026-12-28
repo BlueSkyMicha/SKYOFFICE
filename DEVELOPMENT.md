@@ -9,7 +9,7 @@
 - **上游基线**：ONLYOFFICE Desktop Editors **10.0.0**（Windows x64），包含 Desktop Editors 桌面壳、sdkjs 编辑器前端、web-apps 应用界面、desktop-sdk 组件，以及官方 AI Tools 3.3.1 / AI Agent 插件。
 - **修改版标识**：SKYOFFICE 1.0.2（当前发布物）；根目录 `LICENSE` 为 AGPLv3，上游版权与第三方许可保留在对应组件中。公开仓库主线另含尚未重打进 1.0.2 发布物的本地工具服务最小鉴权加固，见 `CHANGELOG.md` 的“未发布”条目。
 - **商标区分**：SKYOFFICE 是修改版名称，产品界面中的品牌字标和图标已替换；上游“ONLYOFFICE”署名、版权声明和许可证原文不因改名而删除。与 ONLYOFFICE 官方及 WPS 均无隶属或背书关系。
-- **补丁镜像**：`patches/` 保存相对上游修改或新增的源码/资源文件（desktop-apps 41 个、desktop-sdk 4 个、sdkjs 4 个、web-apps 14 个，共 63 个上游镜像文件；其中 `desktop-sdk` 的 `cefwrapper/client_app.h` 是仓库主线新增的调试入口门禁，不在 1.0.2 源码包中）。`patches/nested/*.patch` 是二进制或嵌套资源差异的补充补丁，`patches/UPSTREAM.md` 记录基线来源。`patches/extra-tools/` 另存放自写本地工具服务的可审计源码镜像与测试（不属于上游修改）。**镜像只是修改文件，不是完整上游源码树**；完整对应源码的提供方式见 `SOURCE-OFFER.md`。
+- **补丁镜像**：`patches/` 保存相对上游修改或新增的源码/资源文件（desktop-apps 41 个、desktop-sdk 3 个、sdkjs 4 个、web-apps 14 个，共 62 个上游镜像文件）。`patches/nested/*.patch` 是二进制或嵌套资源差异的补充补丁，`patches/UPSTREAM.md` 记录基线来源。`patches/extra-tools/` 另存放自写本地工具服务的可审计源码镜像与测试（不属于上游修改）。**镜像只是修改文件，不是完整上游源码树**；完整对应源码的提供方式见 `SOURCE-OFFER.md`。
 
 ## 2. 仓库结构
 
@@ -50,7 +50,7 @@
   - `desktop-apps/win-linux/src/ceditortools.cpp/.h`、`platform_win/taskdialogtheme.cpp`、`clogger.cpp/.h`、`cupdatemanager.cpp`、`main.cpp` 等：顶栏“其余功能”、日志、更新禁用等。
   - `desktop-apps/win-linux/res/icons/*`：SKYOFFICE 图标与字标。
   - 其中 `oo_ccomptr_shim.h` 属于编译兼容层；实际是否参与当前二进制编译以发布构建记录为准。
-- **desktop-sdk（4 个文件）**：`ChromiumBasedEditors/lib/src/cefview.cpp`、`lib/src/cefwrapper/client_app.h`、`lib/qt_wrapper/src/qcefview.cpp`、`lib/include/cefview.h`，主要涉及 PDF/CEF 视图、原生标签与布局，以及 CEF 调试入口的编译期门禁（`client_app.h` 的调试出口门禁只在仓库主线，见第 5.7 节）。
+- **desktop-sdk（3 个文件）**：`ChromiumBasedEditors/lib/src/cefview.cpp`、`lib/qt_wrapper/src/qcefview.cpp`、`lib/include/cefview.h`，主要涉及 PDF/CEF 视图与原生标签、布局。
 - **sdkjs（4 个文件）**：`word/api.js`、`word/Drawing/DrawingDocument.js`、`word/Drawing/HtmlPage.js`、`common/Drawings/CommonController.js`，提供文字编辑器的护眼页面与打印/导出临时白底。
 - **web-apps（14 个文件）**：`apps/common/main/lib/controller/Themes.js`、`util/utils.js`、`resources/themes/theme-wps*.json`、`themes.json`；`documenteditor/.../ViewTab.js` 等；`spreadsheeteditor`、`presentationeditor`、`pdfeditor` 的样式/入口；`apps/api/documents/index.html`、`oo_extra_ui.js`、`oo_extras.js`（本地工具顶栏与起始页脚本）。
 - **自写运行时新增**（不来自上游；可审计源码镜像位于 `patches/extra-tools/`，运行时位于 `app/DesktopEditors/`，并纳入 source zip）：
@@ -138,7 +138,7 @@ pwsh -File tools\verify_installer.ps1 -InstallerPath dist\SKYOFFICE-Setup-1.0.2.
 
 `release.ps1` 的 7 个阶段：
 
-1. **预检**：确认版本格式、运行时关键文件与文档齐全、`vendor\vc-runtime\manifest.json` 及其 12 个官方 14.44.35211.0 x64 DLL 与仓库副本、暂存运行时根目录副本的大小/哈希一致、运行时无禁止残留（`__pycache__`、历史日志/探针、`*.pyc/*.pyo/*.bak`、`*.prev-*`、`extra-tools\logs`）、补丁镜像至少 62 个修改文件（当前公开主线实际为 63 个上游镜像 + 8 个自写工具镜像；检查下限保留 62 是为了仍能核验已发布的 1.0.2 源码包）、许可材料与安装脚本存在、`ISCC.exe` 可用；读取 git commit/tag/dirty 并写入清单。脚本本身不会因工作树 dirty 中止，正式发布须先提交并打 tag，`verify_release.ps1` 默认会拒绝 dirty 清单。
+1. **预检**：确认版本格式、运行时关键文件与文档齐全、`vendor\vc-runtime\manifest.json` 及其 12 个官方 14.44.35211.0 x64 DLL 与仓库副本、暂存运行时根目录副本的大小/哈希一致、运行时无禁止残留（`__pycache__`、历史日志/探针、`*.pyc/*.pyo/*.bak`、`*.prev-*`、`extra-tools\logs`）、补丁镜像至少 62 个修改文件、许可材料与安装脚本存在、`ISCC.exe` 可用；读取 git commit/tag/dirty 并写入清单。脚本本身不会因工作树 dirty 中止，正式发布须先提交并打 tag，`verify_release.ps1` 默认会拒绝 dirty 清单。
 2. **暂存运行时并脱敏**：用 `robocopy`（不 `/MIR`）复制 `app\DesktopEditors` 到 `dist\stage\<name>`，再放入十四份仓库文档（六份 Markdown 的中英文版本，另加 `NOTICE`、`LICENSE`）、根目录 `SKYOFFICE.bat`、`patches\`、`licenses\` 与 `vendor\`（VC++ 运行库来源清单/许可；便携版不包含 `tools\`、`installer\` 或 `.buildtools\`）。生成清单前对暂存副本运行 `tools\sanitize_binaries.py`，因此运行中的开发副本可以保持原样，而进入 zip/安装程序的四个自编译二进制已经不含构建机用户目录路径。
 3. **生成清单**：逐文件计算大小与 SHA-256，写入暂存的 `build-manifest.json`（文件数、总字节、gitCommit、gitTag、gitDirty、builtAtUtc 等）。
 4. **生成便携 zip**：`dist\SKYOFFICE-1.0.2-win64.zip` → 同名 `.sha256`。
@@ -196,14 +196,6 @@ pwsh -File tools\verify_installer.ps1 -InstallerPath dist\SKYOFFICE-Setup-1.0.2.
 启用后完全退出并重启 SKYOFFICE，复现一次崩溃或异常退出，再查看转储目录。**转储可能包含文档内容、本机路径、凭据或令牌等敏感内存数据**：只在本机用 WinDbg 或 Visual Studio 分析，发给别人前先审查是否含隐私，切勿提交到 git。默认目录在仓库之外；若用 `-DumpFolder` 指向仓库内，请先把该目录加入 `.gitignore`。官方语义见 <https://learn.microsoft.com/en-us/windows/win32/wer/collecting-user-mode-dumps>。
 
 脚本的隔离回归测试不写真实 WER 配置：`pwsh -NoProfile -File tools\tests\test_enable_crash_dumps.ps1`（50 项断言；Windows PowerShell 5.1 也可运行）。它只在 HKCU 临时键和系统临时目录中验证启用、重复启用、原值/类型恢复、损坏备份/外来标记拒绝及原子预检，并在结束时清理。
-
-### 5.7 CEF 调试入口的编译期门禁（仅仓库主线）
-
-`patches/desktop-sdk/ChromiumBasedEditors/lib/src/cefview.cpp` 与 `patches/desktop-sdk/ChromiumBasedEditors/lib/src/cefwrapper/client_app.h` 使用同一个编译期宏 `OO_ENABLE_DEVTOOLS`（未定义时按默认 `0` 处理）门控调试入口：`cefview.cpp` 中调试模式才创建的 DevTools 右键菜单项和 `F12` 打开入口，以及 `client_app.h` 在调试模式给 CEF 命令附加的 `--remote-debugging-port=8080`。默认发布不定义该宏，这些入口不参与编译；维护者本机诊断时显式加 `-DOO_ENABLE_DEVTOOLS=1` 才恢复。`file://` 加载、切换/卸载时关闭调试器、UA 中的 `DebugMode` 等既有行为没有被改成新的安全边界。
-
-先分清前提：同一 SDK 的 `GetDebugInfoSupport()` 默认返回 `false`，只有显式传入 `--ascdesktop-support-debug-info` 或把 `settings.xml` 的 `ascdesktop-support-debug-info-keep` 设为 `1` 才为真；默认发布本来就不启用调试模式，DevTools 菜单、`F12` 与调试端口都不打开。因此这是降低“调试模式被误用或长期开启”暴露面的纵深防御，不是修复一个默认开启的远程调试服务；`OO_ENABLE_DEVTOOLS=1` 是维护者主动 reintroduce 调试能力，不能用于对外发布。仓库主线的这些改动尚未经过完整桌面壳重编，只完成了源码级门禁与预处理验证；1.0.2 二进制不包含它们，也不因此撤销“应用仍未代码签名”等已知限制。
-
-修改两文件任一后须同步补丁镜像，并运行 `python tools\test_devtools_gate.py`：默认核对 `patches\` 镜像；可用 `--view`、`--client-app` 指向实际源码。脚本在 PATH 中检测到 C/C++ 预处理器（例如已加载 `vcvars64.bat` 的 MSVC `cl`）时同时验证真实 release/debug 预处理结果，否则使用内置条件求值器；原始版本或只门控 `cefview.cpp` 的版本都会被拒绝。当前结果为内置求值 33 项断言、MSVC 真实预处理 35 项断言通过。
 
 ## 6. 常见维护任务
 

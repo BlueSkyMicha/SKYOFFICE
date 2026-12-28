@@ -22,7 +22,6 @@
 | `web-apps/apps/...` | `fork\src\build_tools\out\win_64\onlyoffice\DesktopEditors\editors\web-apps\apps\...` |
 | `sdkjs/word/Drawing/*.js`、`sdkjs/common/Drawings/CommonController.js` | `fork\sdkjs\...` |
 | `desktop-apps/win-linux/...` | `fork\src\desktop-apps\win-linux\...` |
-| `desktop-sdk/ChromiumBasedEditors/lib/...` | `fork\src\desktop-sdk\ChromiumBasedEditors\lib\...`（仓库主线新增 `src/cefwrapper/client_app.h`，不属于 1.0.2 发布源码包） |
 
 > `patches\web-apps` 里的文件是**构建产物树里手改的**（web-apps 是构建时下载解包的，不在源码仓库里），
 > 所以它们以构建产物为唯一来源，`collect_patches.py` 只做「产物 → patches」单向采集。

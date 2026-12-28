@@ -10,10 +10,10 @@ SKYOFFICE 是 ONLYOFFICE Desktop Editors 10.0.0 的修改版。按 GNU Affero Ge
 
 ## 本仓库提供的内容
 
-- `patches/`：**全部修改过的上游文件的完整镜像**（非仅 diff），以及三份 `nested/*.patch` diff。当前公开主线共有 63 个上游修改镜像文件：desktop-apps 41、desktop-sdk 4、sdkjs 4、web-apps 14；其中 `desktop-sdk` 的 `cefwrapper/client_app.h`（CEF 调试出口门禁）是仓库主线新增，**不在已发布的 1.0.2 源码包中**（该源码包保持发布时的 62 个计数）。另有 `patches/extra-tools/` 下的自写本地工具服务源码/测试镜像（`extra_tools_server.py`、`extra_tools.py`、`test_extra_tools_auth.py`、`test_extra_tools_host.py`），不属于上游修改；详见 `patches/UPSTREAM.md`。
+- `patches/`：**全部修改过的上游文件的完整镜像**（非仅 diff），以及三份 `nested/*.patch` diff。上游修改镜像共 62 个文件：desktop-apps 41、desktop-sdk 3、sdkjs 4、web-apps 14；另有 `patches/extra-tools/` 下的 4 个自写本地工具服务源码/测试文件（`extra_tools_server.py`、`extra_tools.py`、`test_extra_tools_auth.py`、`test_extra_tools_host.py`），不属于上游修改；详见 `patches/UPSTREAM.md`。
 - 运行时的自写脚本与资源：`app\DesktopEditors\extra-tools\*.py`、`*.ps1`、`launch.cmd`，以及 `editors\web-apps\apps\api\documents\oo_extras.js`、`oo_extra_ui.js`、自建插件 `{6C1D9E42-7A3B-4F58-B0E4-3C2D1A9F8B11}` 等；随包源码归档与 `patches/` 同时包含这些自写文件。公开仓库 `patches\extra-tools\` 提供 `extra_tools_server.py`、`extra_tools.py`、`test_extra_tools_auth.py` 与 `test_extra_tools_host.py` 的可审计镜像；运行时随机令牌 `api-token.txt`、`oo_extra_token.js` 是部署凭据，**不属于源码，不得进入版本库或源码归档**。
 - 随包 Python 及其第三方包：按各自上游许可证分发，许可文本见 `licenses/python/`；其源码可从上游 PyPI / GitHub 对应版本获取，不属于 ONLYOFFICE AGPL 衍生作品。
-- 构建/打包/安装与维护脚本：`tools\stage_runtime.ps1`、`tools\release.ps1`、`tools\verify_release.ps1`、`tools\verify_installer.ps1`、`tools\bootstrap_innosetup.ps1`、`tools\collect_diag.ps1`、`installer\SKYOFFICE.iss` 与 `installer\ChineseSimplified.isl`；源码归档同时附带 `DEVELOPMENT.md` 及其英文版 `DEVELOPMENT.en.md`、`BUILD-MANIFEST.json` 与运行时自写新增的 `runtime-extras\`。公开仓库主线新增的 `tools\set_extra_tools_token.ps1`（运行时令牌供应辅助脚本）、`tools\enable_crash_dumps.ps1`（可选的 WER 崩溃转储诊断辅助脚本）与 `tools\test_devtools_gate.py`（CEF 调试入口编译期门禁的自写回归测试）尚不在此前已发布的 1.0.2 源码归档中；下次重打时会按 `tools\*.ps1`/`tools\*.py` 规则自动纳入。
+- 构建/打包/安装与维护脚本：`tools\stage_runtime.ps1`、`tools\release.ps1`、`tools\verify_release.ps1`、`tools\verify_installer.ps1`、`tools\bootstrap_innosetup.ps1`、`tools\collect_diag.ps1`、`installer\SKYOFFICE.iss` 与 `installer\ChineseSimplified.isl`；源码归档同时附带 `DEVELOPMENT.md` 及其英文版 `DEVELOPMENT.en.md`、`BUILD-MANIFEST.json` 与运行时自写新增的 `runtime-extras\`。公开仓库主线新增的 `tools\set_extra_tools_token.ps1`（运行时令牌供应辅助脚本）与 `tools\enable_crash_dumps.ps1`（可选的 WER 崩溃转储诊断辅助脚本）尚不在此前已发布的 1.0.2 源码归档中；下次重打时会按 `tools\*.ps1` 规则自动纳入。
 
 ## 上游源码获取
 

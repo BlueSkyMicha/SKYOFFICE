@@ -2,14 +2,6 @@
 
 > Language / 语言: **English** | [简体中文](CHANGELOG.md)
 
-## Unreleased — compile-time gate for CEF debugging entry points (repository main only)
-
-> The changes below exist only on the public repository main branch. They are **not included in the current 1.0.2 installer, portable archive, source archive, or tag**, and no release artifact or checksum has been rebuilt. This is hardening for the next desktop-source build; it reaches a binary only after CEF/the desktop shell is recompiled and packaged.
-
-- Added the compile-time switch `OO_ENABLE_DEVTOOLS`, default `0`. The debug-only DevTools context-menu item and `F12` DevTools opener in `cefview.cpp`, together with the `--remote-debugging-port=8080` switch appended in debugging mode by `cefwrapper/client_app.h`, are now controlled by the same switch. A normal release build that does not define the macro omits all three debug entry points from the compiled code. Explicitly building with `-DOO_ENABLE_DEVTOOLS=1` retains the original debugging capabilities for a maintainer's local diagnosis. Non-entry behavior such as `file://` loading, closing DevTools on navigation, and `DebugMode` in the user agent is unchanged.
-- Corrected risk assessment: in the same SDK, `GetDebugInfoSupport()` defaults to `false` and becomes true only when `--ascdesktop-support-debug-info` is passed explicitly on the command line or `ascdesktop-support-debug-info-keep=1` is set in `settings.xml`. A default release therefore does not enable the DevTools menu, `F12`, or the debugging port at all; this change is **defense in depth**, not a fix for an always-open default entry point. Gating only the two UI sites in `cefview.cpp`, as an earlier draft did, would still leave the debugging-mode remote port; this change gates it as well.
-- Added the public self-written test `tools\test_devtools_gate.py` (no external dependencies). It checks that release builds omit the debug entry points and port literal, that explicit opt-in restores them, and that mirrors match the actual sources. Its 33 assertions using the built-in condition evaluator and 35 assertions using real MSVC preprocessing both pass; control runs against the unchanged original and a `cefview.cpp`-only variant are rejected. A full build and GUI acceptance have not yet been run; boundaries and usage are in section 5.7 of `DEVELOPMENT.en.md`.
-
 ## Unreleased — optional crash-dump diagnostic helper (repository main only)
 
 > The addition below exists only on the public repository main branch and is **not included in the current 1.0.2 installer, portable archive, source archive, or tag**. It is a troubleshooting tool for exit crashes, not a crash fix.
