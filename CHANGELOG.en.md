@@ -57,6 +57,8 @@
 
 ### Known Issues
 
+> This records only the state of the **withdrawn 1.0.1** at that time; it is not the current issue list. For current status see "Fixed and Hardened / Known Issues and Limitations" in the README. Later fixes and main-branch hardening are listed under the Unreleased entries at the top of this file.
+
 - This patch only fixes packaging and installation of the bundled runtime; the application features and known issues listed under 1.0.0 are unchanged. The application itself is still not code-signed, and the complete Corresponding Source archive and public hosting channel remain outstanding; see `SOURCE-OFFER.md`.
 
 ## 1.0.0 — 2026-12-20 (First Public Candidate) — WITHDRAWN
@@ -96,6 +98,8 @@ Built and packaged from the upstream records of ONLYOFFICE Desktop Editors 10.0.
 - Bundled Python trimmed of include/libs/Scripts, test, idlelib, ensurepip, venv, pydoc_data, turtledemo, pip, numpy, pandas, dateutil, six, tzdata, and other non-runtime-essential content to reduce size.
 
 ### Known Issues (inherited from the development build, not fixed in this cleanup)
+
+> This is only a historical audit snapshot of the **withdrawn 1.0.0/1.0.1**. Problems such as swapped tabs or black windows during tab dragging were fixed later; do not treat this section as the current defect list. For current status see "Fixed and Hardened / Known Issues and Limitations" in the README.
 
 - Newly created documents occasionally inherit the wrong theme color.
 - Boundary behavior of dragging out/dragging back/merging tabs still needs more real-world retesting; the cause of occasional stackless crashes on exit in the old build has not been identified.
