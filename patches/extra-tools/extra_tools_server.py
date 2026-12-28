@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
 """Local-only HTTP bridge for the in-editor "Other Tools" dialogs.
 
-Binds 127.0.0.1, accepts only file:// (or no-Origin) callers, and requires the
-random per-deployment token written by restore_deploy.ps1. The token replaces
-the old fixed, guessable X-OO-Tools header value. A missing/invalid token file
-fails closed. This blocks blind local HTTP calls and cross-site pages; it is
-not an OS sandbox against another process running as the same user.
+Binds 127.0.0.1, accepts only a loopback Host authority for this exact port,
+requires file:// (or no-Origin) callers, and requires the random per-deployment
+token written by restore_deploy.ps1. The token replaces the old fixed,
+guessable X-OO-Tools header value. A missing/invalid token file fails closed.
+This blocks blind local HTTP calls, cross-site pages, and DNS-rebinding Host
+headers; it is not an OS sandbox against another process running as the same
+user.
 
 Uses Windows-native file/clipboard/screenshot dialogs from the thread serving HTTP.
 """
@@ -347,7 +349,60 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Access-Control-Allow-Private-Network", "true")
         self.send_header("Vary", "Origin")
 
+    def _allowed_host(self):
+        """Accept only the loopback authority this service is listening on.
+
+        DNS rebinding reaches a loopback port through an attacker-controlled
+        name. The browser then sends that name in Host even though the socket
+        is local. Require exactly one Host header with an allowed loopback name
+        and the actual listening port (omitted only for the HTTP default port
+        80). Reject ambiguous forms rather than guessing. This is defense in
+        depth alongside the Origin check and runtime token.
+        """
+        values = self.headers.get_all("Host") or []
+        if len(values) != 1:
+            return False
+        host = values[0].strip().lower()
+        if not host or any(ch.isspace() for ch in host):
+            return False
+        expected_port = str(self.server.server_address[1])
+        if host.startswith("["):
+            end = host.find("]")
+            if end < 0:
+                return False
+            name = host[1:end]
+            suffix = host[end + 1:]
+            if name != "::1":
+                return False
+            if not suffix:
+                port = ""
+            elif suffix.startswith(":"):
+                port = suffix[1:]
+            else:
+                return False
+        else:
+            if host.count(":") > 1:
+                return False
+            if ":" in host:
+                name, port = host.rsplit(":", 1)
+            else:
+                name, port = host, ""
+            if name not in ("127.0.0.1", "localhost"):
+                return False
+        if not port:
+            return expected_port == "80" and not host.endswith(":")
+        return port == expected_port
+
+    def _reject_host(self):
+        # Deliberately bare: no CORS headers and no hostname details are echoed.
+        self.send_response(403)
+        self.send_header("Content-Length", "0")
+        self.end_headers()
+
     def do_OPTIONS(self):
+        if not self._allowed_host():
+            self._reject_host()
+            return
         if not self._allowed_origin():
             self.send_response(403)
             self.end_headers()
@@ -381,6 +436,9 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
     def do_GET(self):
+        if not self._allowed_host():
+            self._reject_host()
+            return
         if not self._allowed_origin():
             self._send(403, {"ok": False, "error": "origin"})
             return
@@ -393,6 +451,9 @@ class Handler(BaseHTTPRequestHandler):
         self._send(404, {"ok": False, "error": "not found"})
 
     def do_POST(self):
+        if not self._allowed_host():
+            self._reject_host()
+            return
         if not self._allowed_origin():
             self._send(403, {"ok": False, "error": "origin"})
             return

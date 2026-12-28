@@ -16,7 +16,8 @@
 - `extra_tools_server.py`：启动时从运行时同目录 `api-token.txt` 读取 32–128 位十六进制随机令牌；文件缺失或格式非法时拒绝启动（fail-closed）。`/api/health`、`/api/options` 与全部操作接口均要求 `X-OO-Tools` 请求头并以常量时间比较令牌；旧版固定 `extra-tools` 请求头不再有效。响应仅回显 `Origin: null` 或 `file://` 来源并拒绝其它网页来源，即使请求带有令牌。
 - `oo_extra_ui.js`：从运行时生成的 `oo_extra_token.js` 读取 `window.__OO_EXTRA_TOKEN__` 并自动附带鉴权头；没有令牌时给出可读提示，不再无限轮询。鉴权脚本/令牌文件仅写入被忽略的运行目录，不入库，也不进入源码包。
 - 新增 `tools\set_extra_tools_token.ps1`：为指定 `-RuntimeDir` 生成或保留合法令牌并同步前端运行时脚本；`tools\release.ps1` 不把令牌复制进源码包，`tools\verify_release.ps1` 若在源码包中发现令牌文件会报错。
-- 新增 `patches\extra-tools\` 自写源码镜像与 `test_extra_tools_auth.py` 回归测试（7 项通过）。
+- 新增 `patches\extra-tools\` 自写源码镜像与 `test_extra_tools_auth.py`（7 项）、`test_extra_tools_host.py`（12 项）回归测试，共 19 项通过。
+- `extra_tools_server.py` 的 `OPTIONS` / `GET` / `POST` 在读取请求体、校验令牌或执行动作前先校验唯一的 `Host` 头：只允许 `127.0.0.1`、`localhost`、`[::1]`，端口必须严格等于实际监听端口（只有默认 80 端口可省略）。缺失、重复、错端口、非规范端口或外域一律返回不带 CORS / JSON 的裸 403。该白名单用于降低 DNS 重绑定等浏览器绕过风险，是纵深防御，不替代令牌校验或 OS 沙箱。
 - **安全边界**：部署令牌用于阻止跨站请求和盲调，不是操作系统沙箱；同一用户下的恶意进程仍可读取运行时令牌或直接操作本机文件。仍需保持仅监听回环地址，勿做端口映射或在不可信共享机器上使用。
 
 ## 1.0.2 — 2026-12-20（安全重建，当前唯一发布版本）

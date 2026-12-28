@@ -55,7 +55,7 @@
 - **web-apps（14 个文件）**：`apps/common/main/lib/controller/Themes.js`、`util/utils.js`、`resources/themes/theme-wps*.json`、`themes.json`；`documenteditor/.../ViewTab.js` 等；`spreadsheeteditor`、`presentationeditor`、`pdfeditor` 的样式/入口；`apps/api/documents/index.html`、`oo_extra_ui.js`、`oo_extras.js`（本地工具顶栏与起始页脚本）。
 - **自写运行时新增**（不来自上游；可审计源码镜像位于 `patches/extra-tools/`，运行时位于 `app/DesktopEditors/`，并纳入 source zip）：
   - `SKYOFFICE.bat` 与 `extra-tools\launch.cmd`；
-  - `extra-tools\extra_tools_server.py`、`extra_tools.py`：本地 AI/导出/OCR/PDF 工具的本地 HTTP 服务与工具实现；公开镜像为 `patches/extra-tools/extra_tools_server.py`、`extra_tools.py`，回归测试为 `test_extra_tools_auth.py`；
+  - `extra-tools\extra_tools_server.py`、`extra_tools.py`：本地 AI/导出/OCR/PDF 工具的本地 HTTP 服务与工具实现；公开镜像为 `patches/extra-tools/extra_tools_server.py`、`extra_tools.py`，回归测试为 `test_extra_tools_auth.py` 与 `test_extra_tools_host.py`；
   - `extra-tools\ocr_win.ps1`、`office_export.ps1`、`pdf_render.ps1`：Windows OCR、WPS COM 导出、`Windows.Data.Pdf` 渲染桥接；
   - `extra-tools\tabbar.conf`：标签栏外观配置；
   - 起始页相关 HTML/JS/CSS/图片、品牌图标等静态资源。
@@ -280,9 +280,9 @@ pwsh -File tools\verify_installer.ps1 -InstallerPath dist\SKYOFFICE-Setup-1.0.2.
 - 本地服务在 `127.0.0.1:47893` 可启动、退出清理无残留；日志脱敏；
 - 对应功能在编辑器顶栏可触发，缺少 WPS/Windows OCR 时提示可读；
 - 不要把用户文档上传到外部服务；AI 工具仅使用用户自行配置的模型端点。
-- **本地服务鉴权约定**：`extra_tools_server.py` 必须在启动时读取同目录 `api-token.txt`（32–128 位十六进制），缺失或非法就 fail-closed；`/api/health`、`/api/options` 和全部操作接口都要校验 `X-OO-Tools`，使用常量时间比较，并且只接受 `null` / `file://` 页面来源（不信任任意本地网页）。不要恢复旧的无鉴权接口或旧固定请求头。
+- **本地服务鉴权约定**：`extra_tools_server.py` 必须在启动时读取同目录 `api-token.txt`（32–128 位十六进制），缺失或非法就 fail-closed；`/api/health`、`/api/options` 和全部操作接口都要校验 `X-OO-Tools`，使用常量时间比较，并且只接受 `null` / `file://` 页面来源（不信任任意本地网页）。不要恢复旧的无鉴权接口或旧固定请求头。同时在全部 `OPTIONS` / `GET` / `POST` 处理之前先校验唯一的 `Host` 头：只允许 `127.0.0.1`、`localhost`、`[::1]`，端口必须严格等于实际监听端口（仅默认 80 允许省略）；缺失、重复、错端口、非规范端口或外域一律返回不带 CORS / JSON 的裸 403，不读请求体、不校验令牌也不执行动作。Host 白名单是降低 DNS 重绑定风险的纵深防御，不能用它替代令牌校验。
 - 组装运行时后执行 `pwsh -File tools\set_extra_tools_token.ps1 -RuntimeDir app\DesktopEditors`；它只在被忽略的运行目录生成/保留 `extra-tools\api-token.txt` 和 `editors\web-apps\apps\api\documents\oo_extra_token.js`，不会打印令牌。`-Force` 可轮换令牌。这两个文件不得提交、不得复制进源码包；`release.ps1` 与 `verify_release.ps1` 已对此设防。
-- 在镜像目录运行 `python patches\extra-tools\test_extra_tools_auth.py` 复核 7 项鉴权回归：健康检查需令牌、`null`/`file://` 来源放行、带有效令牌仍拒绝 HTTP 来源、CORS 预检限来源、POST 在动作前验令牌、有效令牌可达无害路由、非法令牌文件 fail-closed。**令牌不是 OS 沙箱**：只能降低跨站与盲调风险，不能防御同用户下能读取运行时文件或直接访问本机资源的恶意进程。
+- 在镜像目录运行 `python patches\extra-tools\test_extra_tools_auth.py` 复核 7 项鉴权回归：健康检查需令牌、`null`/`file://` 来源放行、带有效令牌仍拒绝 HTTP 来源、CORS 预检限来源、POST 在动作前验令牌、有效令牌可达无害路由、非法令牌文件 fail-closed。再运行 `python patches\extra-tools\test_extra_tools_host.py` 复核 12 项 Host 回归：本机 IPv4 / `localhost` / `[::1]` 带正确端口放行，默认 80 可省略端口，跨域与重绑定主机即使带有效令牌也被拒绝，重复、缺失、错端口及伪装主机均被拒绝，且拒绝发生在动作前、响应为不带 CORS 的裸 403；两套合计 19 项通过。**令牌不是 OS 沙箱**：只能降低跨站与盲调风险，不能防御同用户下能读取运行时文件或直接访问本机资源的恶意进程。
 
 ### 修改安装脚本或发布脚本
 
