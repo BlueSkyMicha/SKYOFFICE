@@ -2,25 +2,26 @@
 
 > 语言 / Language: **简体中文** | [English](CHANGELOG.en.md)
 
-## 未发布 — 可选崩溃转储诊断脚本（仅仓库主线）
+## 1.0.3 — 2026-12-29（安全加固发布）
 
-> 以下内容只存在于公开仓库主线，**不包含在当前的 1.0.2 安装程序、便携包、源码包或标签中**。它是排查退出崩溃的工具，不是崩溃修复。
+### 安全与鉴权
 
-- 新增 `tools\enable_crash_dumps.ps1`：在管理员 PowerShell 中为 `DesktopEditors.exe` / `editors.exe` 配置 Windows Error Reporting LocalDumps，默认写 Mini 转储到 `%LOCALAPPDATA%\SKYOFFICE\crash-dumps`；`-Action Status` 只读检查，`-Action Disable` 恢复首次启用前的原值、类型及缺失状态。只写 HKLM 的两个镜像键，不修改其它镜像的配置，不删除已有转储。转储可能含隐私/令牌，只在本机分析，不要提交或直接公开。详见 `DEVELOPMENT.md` 第 5.6 节。
-- 新增隔离回归测试 `tools\tests\test_enable_crash_dumps.ps1`（50 项断言，在 PowerShell 7 与 Windows PowerShell 5.1 均通过；仅用临时 HKCU 键，不碰真实 WER 配置）。
+- “其余功能”本地工具服务启用随机部署令牌：安装程序在安装结束前、便携版首次通过 `SKYOFFICE.bat` 启动时运行 `extra-tools\provision_token.py`，为本次部署生成 `extra-tools\api-token.txt` 与 `editors\web-apps\apps\api\documents\oo_extra_token.js`。安装包、便携 zip 与源码 zip **都不包含**这两个令牌文件；升级或重复启动时保留仍然合法的已有令牌，缺失或非法时重新生成。
+- `extra_tools_server.py`：启动时读取同目录 `api-token.txt`（32–128 位十六进制），缺失或非法即拒绝启动（fail-closed）；`/api/health`、`/api/options` 与全部操作接口都要求 `X-OO-Tools` 请求头并以常量时间比较令牌，旧版固定 `extra-tools` 请求头不再有效。响应仅接受 `null` / `file://` 页面来源，其它网页来源即使带令牌也被拒绝。
+- `extra_tools_server.py` 在处理全部 `OPTIONS` / `GET` / `POST` 前先校验唯一的 `Host` 头：只允许 `127.0.0.1`、`localhost`、`[::1]`，端口必须严格等于实际监听端口（仅默认 80 端口可省略）；缺失、重复、错端口、非规范端口或外域一律返回不带 CORS / JSON 的裸 403，不读请求体、不校验令牌也不执行动作。该白名单是降低 DNS 重绑定风险的纵深防御，不替代令牌校验或 OS 沙箱。
+- `oo_extra_ui.js`：从运行时生成的 `oo_extra_token.js` 读取 `window.__OO_EXTRA_TOKEN__` 并自动附带鉴权头；没有令牌时给出可读提示，不再无限轮询。
+- **安全边界**：部署令牌用于阻止跨站请求和盲调，**不是操作系统沙箱**；同一用户下的恶意进程仍可读取运行时令牌或直接操作本机文件。仍需保持仅监听回环地址，勿做端口映射或在不可信共享机器上使用。
 
-## 未发布 — 本地工具服务最小鉴权加固（仅仓库主线）
+### 新增与变更
 
-> 以下改动只存在于公开仓库主线，**不包含在当前的 1.0.2 安装程序、便携包、源码包或标签中**；这些发布物与校验和均未重打。在重新发布前，1.0.2 的安装/使用说明与已知限制仍以 1.0.2 为准。
+- 新增运行时令牌供应脚本 `extra-tools\provision_token.py`（可审计镜像 `patches\extra-tools\provision_token.py`）：幂等、不打印令牌，只使用标准库。`tools\stage_runtime.ps1` 与 `tools\release.ps1` 暂存时排除令牌文件；`tools\verify_release.ps1` 拒绝便携包/源码包中混入令牌并核对供应脚本存在；`tools\verify_installer.ps1` 校验安装后已生成令牌、两处一致且未随清单分发。
+- 保留 `tools\set_extra_tools_token.ps1` 供维护者手动为开发运行时供应或轮换令牌；新增 `patches\extra-tools\` 自写源码镜像（`extra_tools_server.py`、`extra_tools.py`、`provision_token.py`）与 `test_extra_tools_auth.py`（7 项）、`test_extra_tools_host.py`（12 项）回归测试，合计 19 项通过。
+- 新增可选崩溃转储诊断脚本 `tools\enable_crash_dumps.ps1`：管理员可为 `DesktopEditors.exe` / `editors.exe` 配置 Windows Error Reporting LocalDumps，默认写 Mini 转储到 `%LOCALAPPDATA%\SKYOFFICE\crash-dumps`；`-Action Status` 只读检查，`-Action Disable` 按首次启用前的备份恢复原值。只写 HKLM 的两个镜像键，不修改其它镜像的配置，不删除已有转储。**转储可能含隐私/令牌，只在本机分析，不要提交或直接公开。** 它只是诊断辅助，不是崩溃修复，也不保证覆盖所有退出路径。随 1.0.3 源码包提供（`tools\*.ps1`），不随安装包/便携包分发。详见 `DEVELOPMENT.md` 第 5.6 节。
+- 新增隔离回归测试 `tools\tests\test_enable_crash_dumps.ps1`（50 项断言，在 PowerShell 7 与 Windows PowerShell 5.1 均通过；仅用临时 HKCU 键，不碰真实 WER 配置；随仓库提供，不在源码包内）。
+- 版本升为 **1.0.3**。发布产物为 `SKYOFFICE-Setup-1.0.3.exe`、`SKYOFFICE-1.0.3-win64.zip`、`SKYOFFICE-1.0.3-source.zip`、对应 `.sha256` 与 `SHA256SUMS.txt`；1.0.2 已被取代。
+- 应用功能与 1.0.2 相同（应用本地 VC++ 运行库、WPS 风格外壳、多主窗标签、护眼阅读、内置 AI 工具与“其余功能”）。
 
-- `extra_tools_server.py`：启动时从运行时同目录 `api-token.txt` 读取 32–128 位十六进制随机令牌；文件缺失或格式非法时拒绝启动（fail-closed）。`/api/health`、`/api/options` 与全部操作接口均要求 `X-OO-Tools` 请求头并以常量时间比较令牌；旧版固定 `extra-tools` 请求头不再有效。响应仅回显 `Origin: null` 或 `file://` 来源并拒绝其它网页来源，即使请求带有令牌。
-- `oo_extra_ui.js`：从运行时生成的 `oo_extra_token.js` 读取 `window.__OO_EXTRA_TOKEN__` 并自动附带鉴权头；没有令牌时给出可读提示，不再无限轮询。鉴权脚本/令牌文件仅写入被忽略的运行目录，不入库，也不进入源码包。
-- 新增 `tools\set_extra_tools_token.ps1`：为指定 `-RuntimeDir` 生成或保留合法令牌并同步前端运行时脚本；`tools\release.ps1` 不把令牌复制进源码包，`tools\verify_release.ps1` 若在源码包中发现令牌文件会报错。
-- 新增 `patches\extra-tools\` 自写源码镜像与 `test_extra_tools_auth.py`（7 项）、`test_extra_tools_host.py`（12 项）回归测试，共 19 项通过。
-- `extra_tools_server.py` 的 `OPTIONS` / `GET` / `POST` 在读取请求体、校验令牌或执行动作前先校验唯一的 `Host` 头：只允许 `127.0.0.1`、`localhost`、`[::1]`，端口必须严格等于实际监听端口（只有默认 80 端口可省略）。缺失、重复、错端口、非规范端口或外域一律返回不带 CORS / JSON 的裸 403。该白名单用于降低 DNS 重绑定等浏览器绕过风险，是纵深防御，不替代令牌校验或 OS 沙箱。
-- **安全边界**：部署令牌用于阻止跨站请求和盲调，不是操作系统沙箱；同一用户下的恶意进程仍可读取运行时令牌或直接操作本机文件。仍需保持仅监听回环地址，勿做端口映射或在不可信共享机器上使用。
-
-## 1.0.2 — 2026-12-20（安全重建，当前唯一发布版本）
+## 1.0.2 — 2026-12-20（安全重建，已被 1.0.3 取代）
 
 ### 安全与隐私
 
@@ -49,7 +50,7 @@
 
 ### 已知问题
 
-> 以下只记录 **已撤回的 1.0.1** 当时的状态，不是当前问题清单；当前状态以 README 的“已修复与已加固 / 已知问题与限制”为准。后续修复与主线加固见本文件顶部“未发布”条目。
+> 以下只记录 **已撤回的 1.0.1** 当时的状态，不是当前问题清单；当前状态以 README 的“已修复与已加固 / 已知问题与限制”为准。后续修复与主线加固见本文件顶部的 1.0.3 条目。
 
 - 本补丁只修复安装包随附运行库的打包与安装体验；1.0.0 列出的应用功能与已知问题不变。应用自身仍未做代码签名，完整对应源码归档与公开托管渠道仍待落实，详见 `SOURCE-OFFER.md`。
 

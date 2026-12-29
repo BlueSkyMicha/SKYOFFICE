@@ -166,7 +166,7 @@ try {
 
     Write-Host "[4/7] Checking cleanliness and required files"
     $forbidden = @(Get-ChildItem -LiteralPath $top -Recurse -Force -ErrorAction SilentlyContinue | Where-Object {
-        $_.Name -in @('__pycache__', 'oo-log.txt', 'oo-boot-probe.txt') -or
+        $_.Name -in @('__pycache__', 'oo-log.txt', 'oo-boot-probe.txt', 'api-token.txt', 'oo_extra_token.js') -or
         $_.Extension -in @('.pyc', '.pyo', '.bak') -or
         $_.Name -like '*.prev-*' -or
         ($_.PSIsContainer -and $_.Name -eq 'logs')
@@ -177,7 +177,7 @@ try {
         'SKYOFFICE.bat', 'README.md', 'README.en.md', 'DEVELOPMENT.md', 'DEVELOPMENT.en.md', 'CHANGELOG.md', 'CHANGELOG.en.md', 'THIRD-PARTY-NOTICES.md', 'THIRD-PARTY-NOTICES.en.md', 'SOURCE-OFFER.md', 'SOURCE-OFFER.en.md', 'VALIDATION.md', 'VALIDATION.en.md', 'NOTICE', 'LICENSE',
         'DesktopEditors.exe', 'editors.exe',
         'editors\web-apps\apps\api\documents\oo_extras.js', 'editors\web-apps\apps\api\documents\oo_extra_ui.js',
-        'extra-tools\extra_tools.py', 'extra-tools\extra_tools_server.py',
+        'extra-tools\extra_tools.py', 'extra-tools\extra_tools_server.py', 'extra-tools\provision_token.py',
         'extra-tools\office_export.ps1', 'extra-tools\ocr_win.ps1', 'extra-tools\pdf_render.ps1', 'extra-tools\launch.cmd', 'extra-tools\python-path.txt',
         'extra-tools\python\python.exe', 'extra-tools\python\pythonw.exe', 'extra-tools\python\LICENSE.txt',
         'editors\sdkjs-plugins\{9DC93CDB-B576-4F0C-B55E-FCC9C48DD007}\config.json',
@@ -322,6 +322,7 @@ try {
                                'licenses\python\Python-3.12.14-LICENSE.txt',
                                'vendor\vc-runtime\manifest.json', 'vendor\vc-runtime\LICENSE.rtf', 'vendor\vc-runtime\README.md',
                                'runtime-extras\extra-tools\extra_tools.py', 'runtime-extras\extra-tools\extra_tools_server.py',
+                               'runtime-extras\extra-tools\provision_token.py',
                                'runtime-extras\extra-tools\launch.cmd', 'runtime-extras\extra-tools\python-path.txt',
                                'runtime-extras\editors\web-apps\apps\api\documents\oo_extras.js', 'runtime-extras\editors\web-apps\apps\api\documents\oo_extra_ui.js',
                                'runtime-extras\sdkjs-plugins\{6C1D9E42-7A3B-4F58-B0E4-3C2D1A9F8B11}\config.json')) {

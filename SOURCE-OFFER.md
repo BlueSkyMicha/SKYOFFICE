@@ -10,10 +10,10 @@ SKYOFFICE 是 ONLYOFFICE Desktop Editors 10.0.0 的修改版。按 GNU Affero Ge
 
 ## 本仓库提供的内容
 
-- `patches/`：**全部修改过的上游文件的完整镜像**（非仅 diff），以及三份 `nested/*.patch` diff。上游修改镜像共 62 个文件：desktop-apps 41、desktop-sdk 3、sdkjs 4、web-apps 14；另有 `patches/extra-tools/` 下的 4 个自写本地工具服务源码/测试文件（`extra_tools_server.py`、`extra_tools.py`、`test_extra_tools_auth.py`、`test_extra_tools_host.py`），不属于上游修改；详见 `patches/UPSTREAM.md`。
-- 运行时的自写脚本与资源：`app\DesktopEditors\extra-tools\*.py`、`*.ps1`、`launch.cmd`，以及 `editors\web-apps\apps\api\documents\oo_extras.js`、`oo_extra_ui.js`、自建插件 `{6C1D9E42-7A3B-4F58-B0E4-3C2D1A9F8B11}` 等；随包源码归档与 `patches/` 同时包含这些自写文件。公开仓库 `patches\extra-tools\` 提供 `extra_tools_server.py`、`extra_tools.py`、`test_extra_tools_auth.py` 与 `test_extra_tools_host.py` 的可审计镜像；运行时随机令牌 `api-token.txt`、`oo_extra_token.js` 是部署凭据，**不属于源码，不得进入版本库或源码归档**。
+- `patches/`：**全部修改过的上游文件的完整镜像**（非仅 diff），以及三份 `nested/*.patch` diff。上游修改镜像共 62 个文件：desktop-apps 41、desktop-sdk 3、sdkjs 4、web-apps 14；另有 `patches/extra-tools/` 下的 5 个自写本地工具服务源码/测试文件（`extra_tools_server.py`、`extra_tools.py`、`provision_token.py`、`test_extra_tools_auth.py`、`test_extra_tools_host.py`），不属于上游修改；详见 `patches/UPSTREAM.md`。
+- 运行时的自写脚本与资源：`app\DesktopEditors\extra-tools\*.py`、`*.ps1`、`launch.cmd`，以及 `editors\web-apps\apps\api\documents\oo_extras.js`、`oo_extra_ui.js`、自建插件 `{6C1D9E42-7A3B-4F58-B0E4-3C2D1A9F8B11}` 等；随包源码归档与 `patches/` 同时包含这些自写文件。公开仓库 `patches\extra-tools\` 提供 `extra_tools_server.py`、`extra_tools.py`、`provision_token.py`、`test_extra_tools_auth.py` 与 `test_extra_tools_host.py` 的可审计镜像；运行时随机令牌 `api-token.txt`、`oo_extra_token.js` 是部署凭据，由安装程序或便携启动器在部署时调用 `provision_token.py` 生成，**不属于源码，不得进入版本库或任何发布归档**。
 - 随包 Python 及其第三方包：按各自上游许可证分发，许可文本见 `licenses/python/`；其源码可从上游 PyPI / GitHub 对应版本获取，不属于 ONLYOFFICE AGPL 衍生作品。
-- 构建/打包/安装与维护脚本：`tools\stage_runtime.ps1`、`tools\release.ps1`、`tools\verify_release.ps1`、`tools\verify_installer.ps1`、`tools\bootstrap_innosetup.ps1`、`tools\collect_diag.ps1`、`installer\SKYOFFICE.iss` 与 `installer\ChineseSimplified.isl`；源码归档同时附带 `DEVELOPMENT.md` 及其英文版 `DEVELOPMENT.en.md`、`BUILD-MANIFEST.json` 与运行时自写新增的 `runtime-extras\`。公开仓库主线新增的 `tools\set_extra_tools_token.ps1`（运行时令牌供应辅助脚本）与 `tools\enable_crash_dumps.ps1`（可选的 WER 崩溃转储诊断辅助脚本）尚不在此前已发布的 1.0.2 源码归档中；下次重打时会按 `tools\*.ps1` 规则自动纳入。
+- 构建/打包/安装与维护脚本：`tools\stage_runtime.ps1`、`tools\release.ps1`、`tools\verify_release.ps1`、`tools\verify_installer.ps1`、`tools\bootstrap_innosetup.ps1`、`tools\collect_diag.ps1`、`installer\SKYOFFICE.iss` 与 `installer\ChineseSimplified.isl`；源码归档同时附带 `DEVELOPMENT.md` 及其英文版 `DEVELOPMENT.en.md`、`BUILD-MANIFEST.json` 与运行时自写新增的 `runtime-extras\`。1.0.3 源码归档已按 `tools\*.ps1` 规则纳入 `tools\set_extra_tools_token.ps1`（开发运行时令牌供应辅助脚本）与 `tools\enable_crash_dumps.ps1`（可选的 WER 崩溃转储诊断辅助脚本），并在 `runtime-extras\extra-tools\` 中附带 `provision_token.py`。
 
 ## 上游源码获取
 
@@ -30,7 +30,7 @@ SKYOFFICE 是 ONLYOFFICE Desktop Editors 10.0.0 的修改版。按 GNU Affero Ge
 
 ## 正式发布前必须完成的合规事项
 
-当前本仓库与 `SKYOFFICE-1.0.2-source.zip` **只包含修改文件镜像、自写脚本、打包/安装脚本和文档，不包含 ONLYOFFICE 完整上游源码树**。仅在发布页附带该源码包，**不足以单独满足 AGPLv3 对完整对应源码的要求**。正式公开分发前，请选择以下方式之一并核实到位：
+当前本仓库与 `SKYOFFICE-1.0.3-source.zip` **只包含修改文件镜像、自写脚本、打包/安装脚本和文档，不包含 ONLYOFFICE 完整上游源码树**。仅在发布页附带该源码包，**不足以单独满足 AGPLv3 对完整对应源码的要求**。正式公开分发前，请选择以下方式之一并核实到位：
 
 - 在同一发布渠道同时提供完整对应源码归档（例如：按记录的提交检出 upstream 仓库，再叠加 `patches/` 镜像与自写脚本；或直接归档原开发构建环境中的完整源码），并包含受 AGPL 约束的 AI Tools/AI Agent 插件源码（可取自官方 addon 包中对应源码/构建材料）；
 - 或按 AGPLv3 第 6 条提供面向非商业用户的书面源码要约，并确保要约在合规期限内可兑现；
@@ -40,6 +40,6 @@ SKYOFFICE 是 ONLYOFFICE Desktop Editors 10.0.0 的修改版。按 GNU Affero Ge
 
 ## 书面要约模板（仅在决定采用要约方式时使用）
 
-> SKYOFFICE 1.0.2 的对应源码可自 [发布页 / 源码归档 URL] 获取；如无法访问，请在 [联系渠道] 提交申请，我们将按 AGPLv3 第 6 条在合理期限内提供完整对应源码的机器可读副本，仅收取不超过执行源码分发成本的费用。
+> SKYOFFICE 1.0.3 的对应源码可自 [发布页 / 源码归档 URL] 获取；如无法访问，请在 [联系渠道] 提交申请，我们将按 AGPLv3 第 6 条在合理期限内提供完整对应源码的机器可读副本，仅收取不超过执行源码分发成本的费用。
 
 在 URL/联系渠道未落实前，不应删除本节提示或对外宣称已完成全部 AGPL 义务。

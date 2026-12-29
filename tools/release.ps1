@@ -18,13 +18,13 @@
   scripts. It does NOT contain the full upstream ONLYOFFICE source tree; see
   SOURCE-OFFER.md before public distribution.
 .PARAMETER Version
-  Three-part version, default 1.0.2.
+  Three-part version, default 1.0.3.
 .EXAMPLE
-  pwsh -File tools\release.ps1 -Version 1.0.2
+  pwsh -File tools\release.ps1 -Version 1.0.3
 #>
 [CmdletBinding()]
 param(
-    [string]$Version = '1.0.2'
+    [string]$Version = '1.0.3'
 )
 
 $ErrorActionPreference = 'Stop'
@@ -105,6 +105,7 @@ $required = @(
     'editors\web-apps\apps\api\documents\oo_extra_ui.js',
     'extra-tools\extra_tools.py',
     'extra-tools\extra_tools_server.py',
+    'extra-tools\provision_token.py',
     'extra-tools\office_export.ps1',
     'extra-tools\ocr_win.ps1',
     'extra-tools\pdf_render.ps1',
@@ -196,10 +197,16 @@ New-Item -ItemType Directory -Force -Path $stage | Out-Null
 # Never stage runtime logs or bytecode, even if the development copy writes them
 # again between the precheck above and this copy. The published manifest must
 # describe exactly the files that are shipped.
-& robocopy $app $stage /E /COPY:DAT /DCOPY:DAT /XD logs __pycache__ /XF *.pyc *.pyo *.bak oo-log.txt oo-boot-probe.txt /NFL /NDL /NJH /NJS /NP /R:2 /W:1 | Out-Null
+& robocopy $app $stage /E /COPY:DAT /DCOPY:DAT /XD logs __pycache__ /XF *.pyc *.pyo *.bak oo-log.txt oo-boot-probe.txt api-token.txt oo_extra_token.js /NFL /NDL /NJH /NJS /NP /R:2 /W:1 | Out-Null
 $rc = $LASTEXITCODE
 if ($rc -ge 8) { throw "robocopy staging failed with exit code $rc" }
 $global:LASTEXITCODE = 0
+# Deployment credentials are generated per installation/first run by
+# extra-tools\provision_token.py; they must never ship in a public archive.
+foreach ($tokenRel in @('extra-tools\api-token.txt', 'editors\web-apps\apps\api\documents\oo_extra_token.js')) {
+    $tokenPath = Join-Path $stage $tokenRel
+    if (Test-Path -LiteralPath $tokenPath) { Remove-Item -LiteralPath $tokenPath -Force }
+}
 
 foreach ($d in $docs) { Copy-Item -LiteralPath (Join-Path $repo $d) -Destination (Join-Path $stage $d) -Force }
 Copy-Item -LiteralPath $launcher -Destination (Join-Path $stage 'SKYOFFICE.bat') -Force

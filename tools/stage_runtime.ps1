@@ -42,6 +42,7 @@ if ($dst.StartsWith($src + '\', [StringComparison]::OrdinalIgnoreCase)) { throw 
 if ($src.StartsWith($dst + '\', [StringComparison]::OrdinalIgnoreCase)) { throw 'SourceRuntime 不能位于 Destination 内。' }
 
 foreach ($required in @('editors.exe', 'extra-tools\extra_tools_server.py', 'extra-tools\extra_tools.py',
+                        'extra-tools\provision_token.py',
                         'extra-tools\ocr_win.ps1', 'extra-tools\office_export.ps1', 'extra-tools\pdf_render.ps1')) {
     if (-not (Test-Path -LiteralPath (Join-Path $src $required) -PathType Leaf)) {
         throw "SourceRuntime 缺少必需文件：$required"
@@ -79,7 +80,7 @@ New-Item -ItemType Directory -Path $dst -Force | Out-Null
 
 # ---------- 1. 运行时副本（白名单 + 排除项） ----------
 $excludeDirs = @('logs', '__pycache__')
-$excludeFiles = @('editors.exe.bak', 'editors.exe.prev-*', 'oo-log.txt', 'oo-boot-probe.txt', 'python-path.txt', '*.pyc', '*.pyo')
+$excludeFiles = @('editors.exe.bak', 'editors.exe.prev-*', 'oo-log.txt', 'oo-boot-probe.txt', 'python-path.txt', 'api-token.txt', 'oo_extra_token.js', '*.pyc', '*.pyo')
 Write-Host "[stage] 复制运行时 $src -> $dst"
 $rcArgs = @($src, $dst, '/E', '/NFL', '/NDL', '/NJH', '/NJS', '/NP', '/R:2', '/W:1', '/XD') + $excludeDirs + @('/XF') + $excludeFiles
 & robocopy @rcArgs | Out-Null

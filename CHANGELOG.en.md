@@ -2,25 +2,26 @@
 
 > Language / 语言: **English** | [简体中文](CHANGELOG.md)
 
-## Unreleased — optional crash-dump diagnostic helper (repository main only)
+## 1.0.3 — 2026-12-29 (Security hardening release)
 
-> The addition below exists only on the public repository main branch and is **not included in the current 1.0.2 installer, portable archive, source archive, or tag**. It is a troubleshooting tool for exit crashes, not a crash fix.
+### Security and authentication
 
-- Added `tools\enable_crash_dumps.ps1`: from an elevated PowerShell it configures Windows Error Reporting LocalDumps for `DesktopEditors.exe` / `editors.exe`, writing Mini dumps by default to `%LOCALAPPDATA%\SKYOFFICE\crash-dumps`. `-Action Status` is a read-only check; `-Action Disable` restores the original values, registry types, and absence state captured before first use. It writes only the two image keys under HKLM, leaves other images' configuration and existing dumps alone. Dumps may contain private data or tokens: analyze them locally and never commit or publish them directly. See section 5.6 of `DEVELOPMENT.en.md`.
-- Added the isolated regression test `tools\tests\test_enable_crash_dumps.ps1` (50 assertions, passing in both PowerShell 7 and Windows PowerShell 5.1; temporary HKCU keys only, never real WER configuration).
+- The "Other tools" local service now uses a random per-deployment token: the installer (before it finishes) and the portable `SKYOFFICE.bat` launcher (on first run) execute `extra-tools\provision_token.py` to create `extra-tools\api-token.txt` and `editors\web-apps\apps\api\documents\oo_extra_token.js` for that deployment. The installer, portable zip, and source zip **contain neither token file**; upgrades and repeated launches keep an existing valid token and regenerate it only when missing or invalid.
+- `extra_tools_server.py`: at startup it reads `api-token.txt` (32–128 hexadecimal characters) in the same directory and fails closed when it is missing or malformed. `/api/health`, `/api/options`, and every action endpoint require the `X-OO-Tools` request header with a constant-time token comparison; the legacy fixed `extra-tools` header is no longer valid. Responses accept only `null` / `file://` page origins; other web origins are rejected even when they carry the token.
+- `extra_tools_server.py` validates a single `Host` header before handling any `OPTIONS` / `GET` / `POST`: only `127.0.0.1`, `localhost`, and `[::1]` are allowed, with the port strictly equal to the actual listening port (omitted only for default port 80). A missing or duplicate header, a wrong or non-canonical port, or a foreign host receives a bare 403 with no CORS or JSON, without reading the body, checking the token, or taking any action. This allowlist is defense in depth against DNS rebinding; it does not replace token validation or an OS sandbox.
+- `oo_extra_ui.js`: reads `window.__OO_EXTRA_TOKEN__` from the runtime-generated `oo_extra_token.js` and attaches the authentication header automatically; when the token is missing it shows a readable message instead of polling without end.
+- **Security boundary**: the deployment token blocks cross-site requests and blind invocation; it is **not an OS sandbox**. A malicious process running as the same user can still read the runtime token or operate on local files directly. Keep the service bound to loopback only, do not port-forward it, and do not use it on untrusted shared machines.
 
-## Unreleased — minimal authentication hardening for the local tools service (repository main only)
+### Added and changed
 
-> The changes below exist only on the public repository main branch. They are **not included in the current 1.0.2 installer, portable archive, source archive, or tag**, and those artifacts and checksums have not been rebuilt. Until a new release is cut, the 1.0.2 installation/usage notes and known limitations remain as stated for 1.0.2.
+- Added the runtime token provisioning script `extra-tools\provision_token.py` (auditable mirror `patches\extra-tools\provision_token.py`): idempotent, never prints the token, standard library only. `tools\stage_runtime.ps1` and `tools\release.ps1` exclude the token files while staging; `tools\verify_release.ps1` rejects archives that contain a token file and requires the provisioning script; `tools\verify_installer.ps1` checks that installation provisioned the token, that both files match, and that neither was shipped in the manifest.
+- Kept `tools\set_extra_tools_token.ps1` for maintainers to provision or rotate a development runtime token. Added self-written source mirrors under `patches\extra-tools\` (`extra_tools_server.py`, `extra_tools.py`, `provision_token.py`) and the `test_extra_tools_auth.py` (7 tests) and `test_extra_tools_host.py` (12 tests) regression suites, 19 tests passing in total.
+- Added the optional crash-dump diagnostic script `tools\enable_crash_dumps.ps1`: from an elevated shell it configures Windows Error Reporting LocalDumps for `DesktopEditors.exe` / `editors.exe`, writing Mini dumps by default to `%LOCALAPPDATA%\SKYOFFICE\crash-dumps`. `-Action Status` is a read-only check; `-Action Disable` restores the values captured before first use. It writes only the two image keys under HKLM, leaves other images' configuration and existing dumps alone. **Dumps may contain private data or tokens: analyze them locally and never commit or publish them directly.** It is a troubleshooting aid, not a crash fix, and does not guarantee coverage of every exit path. It ships in the 1.0.3 source package (`tools\*.ps1`), not in the installer or portable package. See section 5.6 of `DEVELOPMENT.en.md`.
+- Added the isolated regression test `tools\tests\test_enable_crash_dumps.ps1` (50 assertions, passing in both PowerShell 7 and Windows PowerShell 5.1; temporary HKCU keys only, never real WER configuration; kept in the repository, not in the source package).
+- Version bumped to **1.0.3**. Artifacts are `SKYOFFICE-Setup-1.0.3.exe`, `SKYOFFICE-1.0.3-win64.zip`, `SKYOFFICE-1.0.3-source.zip`, matching `.sha256` files, and `SHA256SUMS.txt`; 1.0.2 has been superseded.
+- Application features are the same as 1.0.2 (app-local VC++ runtime, WPS-style shell, multi-window tabs, eye-comfort reading, bundled AI tools, and "Other tools").
 
-- `extra_tools_server.py`: at startup it reads a 32–128 character hexadecimal random token from `api-token.txt` in the same runtime directory; a missing or malformed file makes startup fail closed. `/api/health`, `/api/options`, and every action endpoint require the `X-OO-Tools` request header, with the token compared in constant time; the legacy fixed `extra-tools` header is no longer valid. Responses echo only a `null` or `file://` origin and reject other web origins even when a request carries the token.
-- `oo_extra_ui.js`: reads `window.__OO_EXTRA_TOKEN__` from the runtime-generated `oo_extra_token.js` and attaches the authentication header automatically; when the token is missing it shows a readable message instead of polling without end. The generated token files/script are written only into the ignored runtime directory, never committed, and never placed in the source archive.
-- Added `tools\set_extra_tools_token.ps1` to generate or retain a valid token for a given `-RuntimeDir` and synchronize the front-end runtime script. `tools\release.ps1` excludes the token from the source archive, and `tools\verify_release.ps1` reports an error if a token file appears in that archive.
-- Added public self-written source mirrors under `patches\extra-tools\` and the `test_extra_tools_auth.py` (7 tests) and `test_extra_tools_host.py` (12 tests) regression suites, 19 tests passing in total.
-- `extra_tools_server.py` now validates a single `Host` header before reading a request body, checking the token, or taking any action in `OPTIONS` / `GET` / `POST`. It allows only `127.0.0.1`, `localhost`, and `[::1]`, with the port strictly equal to the actual listening port (omitted only for the default port 80). A missing or duplicate header, a wrong or non-canonical port, or a foreign hostname receives a bare 403 with no CORS or JSON. This allowlist is defense in depth against DNS-rebinding-style browser bypasses; it does not replace token validation or an OS sandbox.
-- **Security boundary**: the deployment token blocks cross-site requests and blind invocation; it is not an OS sandbox. A malicious process running as the same user can still read the runtime token or operate on local files directly. Keep the service bound to loopback only, do not port-forward it, and do not use it on untrusted shared machines.
-
-## 1.0.2 — 2026-12-20 (Security rebuild; the only current release)
+## 1.0.2 — 2026-12-20 (Security rebuild; superseded by 1.0.3)
 
 ### Security and privacy
 
@@ -49,7 +50,7 @@
 
 ### Known Issues
 
-> This records only the state of the **withdrawn 1.0.1** at that time; it is not the current issue list. For current status see "Fixed and Hardened / Known Issues and Limitations" in the README. Later fixes and main-branch hardening are listed under the Unreleased entries at the top of this file.
+> This records only the state of the **withdrawn 1.0.1** at that time; it is not the current issue list. For current status see "Fixed and Hardened / Known Issues and Limitations" in the README. Later fixes and main-branch hardening are listed under the 1.0.3 entry at the top of this file.
 
 - This patch only fixes packaging and installation of the bundled runtime; the application features and known issues listed under 1.0.0 are unchanged. The application itself is still not code-signed, and the complete Corresponding Source archive and public hosting channel remain outstanding; see `SOURCE-OFFER.md`.
 

@@ -11,11 +11,11 @@
   writes only to a temporary directory and HKCU uninstall/shortcut locations; it
   aborts instead of overwriting an existing SKYOFFICE installation/registration.
 .PARAMETER InstallerPath
-  Path to dist\SKYOFFICE-Setup-<version>.exe (default: dist\SKYOFFICE-Setup-1.0.2.exe).
+  Path to dist\SKYOFFICE-Setup-<version>.exe (default: dist\SKYOFFICE-Setup-1.0.3.exe).
 .PARAMETER SkipLaunch
   Skip starting the GUI; install/manifest/shortcuts/uninstall are still checked.
 .EXAMPLE
-  pwsh -File tools\verify_installer.ps1 -InstallerPath dist\SKYOFFICE-Setup-1.0.2.exe
+  pwsh -File tools\verify_installer.ps1 -InstallerPath dist\SKYOFFICE-Setup-1.0.3.exe
 #>
 [CmdletBinding()]
 param(
@@ -25,7 +25,7 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $repo = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
-if (-not $InstallerPath) { $InstallerPath = Join-Path $repo 'dist\SKYOFFICE-Setup-1.0.2.exe' }
+if (-not $InstallerPath) { $InstallerPath = Join-Path $repo 'dist\SKYOFFICE-Setup-1.0.3.exe' }
 $installer = (Resolve-Path -LiteralPath $InstallerPath).Path
 $installerName = [IO.Path]::GetFileName($installer)
 if ($installerName -notmatch '^SKYOFFICE-Setup-(?<ver>\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?)\.exe$') {
@@ -170,11 +170,32 @@ try {
     Check ($manifest.fileCount -eq $expected.Count) "manifest fileCount $($manifest.fileCount) != entries $($expected.Count)"
     Check ([long]$manifest.totalBytes -eq $manifestBytes) 'manifest totalBytes does not match its entries'
     $uninstallerFiles = @()
+    $generatedTokenFiles = @('extra-tools/api-token.txt', 'editors/web-apps/apps/api/documents/oo_extra_token.js')
+    foreach ($rel in $generatedTokenFiles) {
+        if ($expected.Contains($rel)) { Add-Err "deployment token file must not be shipped in the archive/manifest: $rel" }
+    }
     foreach ($f in @(Get-ChildItem -LiteralPath $installDir -Recurse -File -Force)) {
         $rel = $f.FullName.Substring($installDir.Length + 1).Replace('\', '/')
         if ($rel -eq 'build-manifest.json') { continue }
         if ($rel -match '^unins\d+\.(exe|dat|msg)$') { $uninstallerFiles += $rel; continue }
+        if ($generatedTokenFiles -contains $rel) { continue }
         if (-not $expected.Contains($rel)) { Add-Err "unexpected installed file: $rel" }
+    }
+    # The installer must provision a fresh per-installation token for the
+    # local "Other tools" service instead of shipping one in the archive.
+    $installedTokenPath = Join-Path $installDir 'extra-tools\api-token.txt'
+    $installedTokenJsPath = Join-Path $installDir 'editors\web-apps\apps\api\documents\oo_extra_token.js'
+    if (-not (Test-Path -LiteralPath $installedTokenPath -PathType Leaf)) { Add-Err 'installer did not provision extra-tools\api-token.txt' }
+    else {
+        $installedToken = [IO.File]::ReadAllText($installedTokenPath)
+        if ($installedToken -notmatch '^[0-9a-f]{32,128}$') { Add-Err 'installed api-token.txt is not a valid 32-128 hex token' }
+        elseif (-not (Test-Path -LiteralPath $installedTokenJsPath -PathType Leaf)) { Add-Err 'installer did not provision oo_extra_token.js' }
+        else {
+            $installedTokenJs = [IO.File]::ReadAllText($installedTokenJsPath)
+            $expectedJs = "window.__OO_EXTRA_TOKEN__ = '$installedToken';`r`n"
+            if ($installedTokenJs -cne $expectedJs) { Add-Err 'installed oo_extra_token.js does not match api-token.txt' }
+            else { Write-Host '      per-installation local-tools token provisioned (value not displayed)' }
+        }
     }
     Write-Host "      $checked / $($expected.Count) files verified; uninstaller files: $($uninstallerFiles -join ', ')"
     $forbidden = @(Get-ChildItem -LiteralPath $installDir -Recurse -Force -ErrorAction SilentlyContinue | Where-Object {

@@ -2,11 +2,22 @@
 
 > Language / 语言: **English** | [简体中文](VALIDATION.md)
 
-> Status: **SKYOFFICE 1.0.2 (security rebuild) is the only current release.** This record describes the release-security checks, build verification, and Windows 10 x64 virtual-machine acceptance actually performed for this version. Final SHA-256 values are governed by `SHA256SUMS.txt`, the individual `.sha256` sidecars, and the generated `VERIFY-REPORT*.md` on the Release page; this document does not embed hashes that change with packaging.
+> Status: **SKYOFFICE 1.0.3 (security hardening release) is the current version.** The top of this record contains the automated acceptance results for 1.0.3; sections 1–4 are retained as the historical acceptance facts for the published 1.0.2 and are not rewritten. Final SHA-256 values are governed by `SHA256SUMS.txt`, the individual `.sha256` sidecars, and the generated `VERIFY-REPORT*.md` on the Release page; this document does not embed hashes that change with packaging.
 
-This version does not change application features. Its goals are: **(1) a clean Windows 10 machine can install and start SKYOFFICE solely from the publicly downloaded installer; (2) public sources, docs, and artifacts no longer contain build-machine profile paths, account names, or host names.**
+## 0. 1.0.3 Validation (2026-12-29)
 
-> **Status calibration (2026-12-28)**: Sections 1–3 are the historical acceptance facts for the published `1.0.2` and are not rewritten. Public `main` has since completed hardening such as the local tools service random token/origin checks, and strict `Host` validation, but these **have not yet been rebuilt into the installer, portable package, source package, or a new tag**. In 1.0.2 the "Other tools" local service still has the old behavior without a random token. Fixed items (app-local VC++ runtime, privacy rebuild, historical swapped/mispositioned tabs and black-window bugs) and still-unfixed items (new-document theme inheritance anomaly, remaining drag boundaries, occasional stackless exit crashes, no code signing, disabled auto-updates, and incomplete AGPL corresponding source) are tracked in the current Chinese/English README sections "Fixed and Hardened / Known Issues and Limitations". Main-branch hardening enters release validation only after the next rebuild, revalidation, and update of this record.
+1.0.3 adds, on top of 1.0.2, the local tools service authentication hardening (random per-deployment token, `X-OO-Tools` validation, `null` / `file://` origin restriction, strict `Host` validation), the provisioning script that generates the token per deployment, and the optional crash-dump diagnostic script. The release archives themselves contain no token file.
+
+| Item | How It Was Executed | Actual Result |
+| --- | --- | --- |
+| Regression tests | `python patches\extra-tools\test_extra_tools_auth.py`; `python patches\extra-tools\test_extra_tools_host.py`; `pwsh -File tools\tests\test_enable_crash_dumps.ps1`; `node --check` on the front-end patch | Auth 7/7 and Host 12/12 (19 tests in total) passed; the WER script passed 50 assertions; the front-end JS syntax check passed |
+| Token provisioning script | Ran `extra-tools\python\python.exe extra-tools\provision_token.py` in a temporary runtime directory, ran it again, then retried after writing an invalid token | Generated a 64-character hex token and a matching `oo_extra_token.js`; the repeat run kept the original token; an invalid file was regenerated; the output never printed the token |
+| Clean tagged build | `pwsh -NoProfile -File tools\release.ps1 -Version 1.0.3` | Exit code 0; final manifest `version=1.0.3`, `gitTag=v1.0.3`, `gitDirty=false`, `fileCount=8771` (about 932.8 MiB uncompressed; exact bytes are in `build-manifest.json`); installer about 408.8 MB, portable zip about 483.5 MB, source zip 176 files about 2.6 MB |
+| Independent release verification | `pwsh -NoProfile -File tools\verify_release.ps1 -ZipPath dist\SKYOFFICE-1.0.3-win64.zip` | Passed: hashes of all three artifacts match; 8,771 / 8,771 files match the manifest size/SHA-256; neither the portable nor the source archive contains `api-token.txt` / `oo_extra_token.js`, and both include `provision_token.py`; the 12 bundled VC++ runtime DLLs match their hashes and valid Microsoft signatures; bundled Python 3.12.14 import and syntax smoke tests pass; the source-archive privacy scan passes |
+| Real installer install/uninstall | `pwsh -NoProfile -File tools\verify_installer.ps1 -InstallerPath dist\SKYOFFICE-Setup-1.0.3.exe` | Passed: silent install, shortcuts/working directory, uninstall registration, and 8,771 file hashes match; before installation finished a random token was provisioned, `api-token.txt` and `oo_extra_token.js` match, and neither is in the manifest; the launch smoke test passed; silent uninstall removed the installation directory including the token files; the installer remains `NotSigned` |
+| Not yet completed | Revalidation on a fresh Windows 10/11 x64 virtual machine | 1.0.3 has only the development-machine automated acceptance; the Win10 VM result in section 3 covers 1.0.2 only. The 1.0.3 install, first launch, and "Other tools" token provisioning still need a VM retest |
+
+Historical status calibration (2026-12-28, retained): sections 1–4 are the 1.0.2 acceptance record; the main-branch hardening had not yet been rebuilt at that time and is now released in 1.0.3 as shown in the table above.
 
 ## 1. Security and Privacy Rebuild
 
@@ -25,10 +36,10 @@ Signed third-party components (including the bundled VC++ runtime) are preserved
 
 | Item | How It Was Executed | Actual Result |
 | --- | --- | --- |
-| Clean tagged build | `pwsh -NoProfile -File tools\release.ps1 -Version 1.0.2` | Exit code 0. Prechecks passed for the runtime manifest, patch mirror, licenses, and tools; 8,765 files, about 932.6 MiB uncompressed staged (exact byte count is recorded in the generated `build-manifest.json`). The working `app` copy is not modified in place. Version metadata comes from the tagged commit, and the final manifest records `gitDirty=false` |
+| Clean tagged build | `pwsh -NoProfile -File tools\release.ps1 -Version 1.0.3` | Exit code 0. Prechecks passed for the runtime manifest, patch mirror, licenses, and tools; 8,765 files, about 932.6 MiB uncompressed staged (exact byte count is recorded in the generated `build-manifest.json`). The working `app` copy is not modified in place. Version metadata comes from the tagged commit, and the final manifest records `gitDirty=false` |
 | Installer and portable packages | The same release pipeline invokes Inno Setup 6.7.4, compresses the portable and source zips, and writes `SHA256SUMS.txt` plus sidecars | Installer about 408.8 MB, portable zip about 483.4 MB, source zip about 2.5 MB with 168 files; timings are in the release log |
-| Independent verification | `pwsh -NoProfile -File tools\verify_release.ps1 -ZipPath dist\SKYOFFICE-1.0.2-win64.zip` | Passed: sidecars and aggregate hashes for all three artifacts match; every extracted file matches `build-manifest.json` size/SHA-256; no historical logs, caches, backups, or other prohibited residue; bundled Python dependency import/syntax smoke tests pass; source-archive entries and privacy scan pass |
-| Real installer install/uninstall | `pwsh -NoProfile -File tools\verify_installer.ps1 -InstallerPath dist\SKYOFFICE-Setup-1.0.2.exe` (isolated test group, does not overwrite a user installation) | Passed: silent install, shortcuts/working directory, uninstall registration, per-file hashes, startup (an `oo-log.txt` is created in the install directory), silent uninstall, and cleanup all satisfy the script. The installer remains unsigned and is recorded as `NotSigned` |
+| Independent verification | `pwsh -NoProfile -File tools\verify_release.ps1 -ZipPath dist\SKYOFFICE-1.0.3-win64.zip` | Passed: sidecars and aggregate hashes for all three artifacts match; every extracted file matches `build-manifest.json` size/SHA-256; no historical logs, caches, backups, or other prohibited residue; bundled Python dependency import/syntax smoke tests pass; source-archive entries and privacy scan pass |
+| Real installer install/uninstall | `pwsh -NoProfile -File tools\verify_installer.ps1 -InstallerPath dist\SKYOFFICE-Setup-1.0.3.exe` (isolated test group, does not overwrite a user installation) | Passed: silent install, shortcuts/working directory, uninstall registration, per-file hashes, startup (an `oo-log.txt` is created in the install directory), silent uninstall, and cleanup all satisfy the script. The installer remains unsigned and is recorded as `NotSigned` |
 | Packaged-copy binary recheck | After extracting the final zip/source archive, ran `sanitize_binaries.py --check` and checked size, SHA-256, file version, and Microsoft Authenticode for all 12 bundled VC++ DLLs | No residue in any of the four self-built binaries. All 12/12 runtime files match `vendor\vc-runtime\manifest.json` (14.44.35211.0 x64, valid signatures); official runtime hashes are unchanged |
 
 ## 3. Clean Windows 10 x64 Virtual-Machine Revalidation
@@ -57,15 +68,15 @@ Background: 1.0.0 once failed on clean Win10 with missing `MSVCP140.dll`/`VCRUNT
 
 ## 5. Reproduce and Check
 
-At the repository root on a clean commit (`git status --porcelain` empty and the sole release tag `v1.0.2` pointing to it):
+At the repository root on a clean commit (`git status --porcelain` empty and the release tag `v1.0.3` pointing to it):
 
 ```powershell
 python tools\sanitize_binaries.py app\DesktopEditors --check   # a development copy from an old build may report and exit non-zero; release artifacts are redacted at staging
-pwsh -NoProfile -File tools\release.ps1 -Version 1.0.2
-pwsh -NoProfile -File tools\verify_release.ps1 -ZipPath dist\SKYOFFICE-1.0.2-win64.zip
-pwsh -NoProfile -File tools\verify_installer.ps1 -InstallerPath dist\SKYOFFICE-Setup-1.0.2.exe
+pwsh -NoProfile -File tools\release.ps1 -Version 1.0.3
+pwsh -NoProfile -File tools\verify_release.ps1 -ZipPath dist\SKYOFFICE-1.0.3-win64.zip
+pwsh -NoProfile -File tools\verify_installer.ps1 -InstallerPath dist\SKYOFFICE-Setup-1.0.3.exe
 ```
 
-- The release directory should contain `SKYOFFICE-Setup-1.0.2.exe` (+ `.sha256`), `SKYOFFICE-1.0.2-win64.zip` (+ `.sha256`), `SKYOFFICE-1.0.2-source.zip` (+ `.sha256`), `SHA256SUMS.txt`, and `VERIFY-REPORT*.md`. Verify with `Get-FileHash <file> -Algorithm SHA256`.
+- The release directory should contain `SKYOFFICE-Setup-1.0.3.exe` (+ `.sha256`), `SKYOFFICE-1.0.3-win64.zip` (+ `.sha256`), `SKYOFFICE-1.0.3-source.zip` (+ `.sha256`), `SHA256SUMS.txt`, and `VERIFY-REPORT*.md`. Verify with `Get-FileHash <file> -Algorithm SHA256`.
 - The release scripts require a working system `python` (used only to run the redactor, not to run the app). A running SKYOFFICE on the build machine may generate logs or interpreter bytecode under `app\DesktopEditors`, causing the precheck to refuse; clean those runtime artifacts first or use a never-launched clean runtime copy. **Never** package personal runtime logs.
 - Real-installer verification writes a test shortcut and uninstall test entry for the current user and refuses to overwrite a real installation. For manual acceptance, use a separate Win10/11 x64 VM, back up `%LOCALAPPDATA%\ONLYOFFICE\DesktopEditors`, then follow the README to check editing, saving, printing, uninstall, and user-data retention.

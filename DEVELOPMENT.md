@@ -7,7 +7,7 @@
 ## 1. 来源与版本基线
 
 - **上游基线**：ONLYOFFICE Desktop Editors **10.0.0**（Windows x64），包含 Desktop Editors 桌面壳、sdkjs 编辑器前端、web-apps 应用界面、desktop-sdk 组件，以及官方 AI Tools 3.3.1 / AI Agent 插件。
-- **修改版标识**：SKYOFFICE 1.0.2（当前发布物）；根目录 `LICENSE` 为 AGPLv3，上游版权与第三方许可保留在对应组件中。公开仓库主线另含尚未重打进 1.0.2 发布物的本地工具服务最小鉴权加固，见 `CHANGELOG.md` 的“未发布”条目。
+- **修改版标识**：SKYOFFICE 1.0.3（当前发布物）；根目录 `LICENSE` 为 AGPLv3，上游版权与第三方许可保留在对应组件中。1.0.3 已包含本地工具服务的随机部署令牌、`X-OO-Tools` 校验与严格 `Host` 校验，详见 `CHANGELOG.md`。
 - **商标区分**：SKYOFFICE 是修改版名称，产品界面中的品牌字标和图标已替换；上游“ONLYOFFICE”署名、版权声明和许可证原文不因改名而删除。与 ONLYOFFICE 官方及 WPS 均无隶属或背书关系。
 - **补丁镜像**：`patches/` 保存相对上游修改或新增的源码/资源文件（desktop-apps 41 个、desktop-sdk 3 个、sdkjs 4 个、web-apps 14 个，共 62 个上游镜像文件）。`patches/nested/*.patch` 是二进制或嵌套资源差异的补充补丁，`patches/UPSTREAM.md` 记录基线来源。`patches/extra-tools/` 另存放自写本地工具服务的可审计源码镜像与测试（不属于上游修改）。**镜像只是修改文件，不是完整上游源码树**；完整对应源码的提供方式见 `SOURCE-OFFER.md`。
 
@@ -91,7 +91,7 @@ pwsh -File tools\stage_runtime.ps1 `
 5. **脱敏自编译二进制**：调用 `tools\sanitize_binaries.py`，只检查/改写本项目从源码编译出的 `converter\DjVuFile.dll`、`converter\icuuc74.dll`、`converter\ooxmlsignature.dll`、`converter\x2t.exe`。其中的绝对用户目录源路径会被等长替换为通用构建路径 `C:\build\skyoffice\src\…` 并以 NUL 补齐；文件大小与偏移不变，官方签名 DLL（含随包 VC++ 运行库）绝不改写。脚本要求系统 `python` 可用，否则中止。
 6. **自检与统计**：确认输出中不存在 `editors.exe.bak`、`oo-log.txt`、`oo-boot-probe.txt`、`logs\extra-tools.log`、`logs\screenshot_ocr.png`、`editors.exe.prev-*`、`*.pyc`、`__pycache__`，复核应用根目录 12 个 VC++ DLL 的哈希，并输出文件数与总大小。
 
-**干净性要求**：`app\DesktopEditors` 不得包含 `oo-log.txt`、`oo-boot-probe.txt`、`logs\`、旧版 `*.log`、个人配置、API Key、带开发者用户名的脚本或绝对路径。自建工具运行时才生成日志，发布前若启动过 `app` 内程序，务必清理生成物再打包。
+**干净性要求**：`app\DesktopEditors` 不得包含 `oo-log.txt`、`oo-boot-probe.txt`、`logs\`、旧版 `*.log`、个人配置、API Key、带开发者用户名的脚本或绝对路径。`stage_runtime.ps1` 与 `release.ps1` 还会排除运行时令牌 `extra-tools\api-token.txt`、`editors\web-apps\apps\api\documents\oo_extra_token.js`；开发运行时里存在它们不影响暂存，但**绝不能进入任何发布归档**。自建工具运行时才生成日志，发布前若启动过 `app` 内程序，务必清理生成物再打包。
 
 ## 5. 工具脚本
 
@@ -100,10 +100,11 @@ pwsh -File tools\stage_runtime.ps1 `
 | `tools\stage_runtime.ps1` | 从开发运行时组装干净运行时 | 见上节 |
 | `tools\sanitize_binaries.py` | 脱敏四个自编译转换器二进制中的构建机路径；`--check` 只读复核 | `python tools\sanitize_binaries.py app\DesktopEditors --check` |
 | `tools\bootstrap_innosetup.ps1` | 下载并校验官方 Inno Setup 6.7.4 到 `.buildtools\InnoSetup-6.7.4` | `pwsh -File tools\bootstrap_innosetup.ps1` |
-| `tools\release.ps1` | 一键生成发布物 | `pwsh -File tools\release.ps1 -Version 1.0.2` |
-| `tools\verify_release.ps1` | 校验便携 zip、清单、干净性、随包 Python 与源码包 | `pwsh -File tools\verify_release.ps1 -ZipPath dist\SKYOFFICE-1.0.2-win64.zip` |
-| `tools\verify_installer.ps1` | 静默安装/启动/卸载真实校验安装程序 | `pwsh -File tools\verify_installer.ps1 -InstallerPath dist\SKYOFFICE-Setup-1.0.2.exe` |
-| `tools\set_extra_tools_token.ps1` | 为运行时生成本地工具服务随机令牌并同步前端令牌脚本；只写被 git 忽略的运行时，不打印令牌 | `pwsh -File tools\set_extra_tools_token.ps1 -RuntimeDir app\DesktopEditors` |
+| `tools\release.ps1` | 一键生成发布物 | `pwsh -File tools\release.ps1 -Version 1.0.3` |
+| `tools\verify_release.ps1` | 校验便携 zip、清单、干净性、随包 Python 与源码包 | `pwsh -File tools\verify_release.ps1 -ZipPath dist\SKYOFFICE-1.0.3-win64.zip` |
+| `tools\verify_installer.ps1` | 静默安装/启动/卸载真实校验安装程序 | `pwsh -File tools\verify_installer.ps1 -InstallerPath dist\SKYOFFICE-Setup-1.0.3.exe` |
+| `tools\set_extra_tools_token.ps1` | 为开发运行时生成本地工具服务随机令牌并同步前端令牌脚本；只写被 git 忽略的运行时，不打印令牌 | `pwsh -File tools\set_extra_tools_token.ps1 -RuntimeDir app\DesktopEditors` |
+| `extra-tools\provision_token.py` | 运行时随包的令牌供应脚本：安装程序与 `SKYOFFICE.bat` 首次启动时调用，幂等生成/保留 `api-token.txt` 与 `oo_extra_token.js`，不打印令牌 | `extra-tools\python\python.exe extra-tools\provision_token.py`（工作目录任意） |
 | `tools\collect_diag.ps1` | 收集排障信息到指定目录 | `pwsh -File tools\collect_diag.ps1 -OutputDir D:\diag` |
 | `tools\enable_crash_dumps.ps1` | 崩溃诊断（需管理员）：为 `DesktopEditors.exe` / `editors.exe` 配置 WER LocalDumps，默认 Mini 转储；可查看并恢复原配置 | `pwsh -File tools\enable_crash_dumps.ps1 -Action Status`；启用见 5.6 |
 
@@ -127,34 +128,35 @@ pwsh -File tools\bootstrap_innosetup.ps1
 ```powershell
 # 在仓库根目录，PowerShell 7
 pwsh -File tools\bootstrap_innosetup.ps1
-pwsh -File tools\release.ps1 -Version 1.0.2
+pwsh -File tools\release.ps1 -Version 1.0.3
 
 # 校验便携包 + 源码包 + 哈希 + 干净性 + 随包 Python
-pwsh -File tools\verify_release.ps1 -ZipPath dist\SKYOFFICE-1.0.2-win64.zip
+pwsh -File tools\verify_release.ps1 -ZipPath dist\SKYOFFICE-1.0.3-win64.zip
 
 # 校验安装包（真实静默安装、文件哈希、快捷方式/注册表、启动、卸载清理）
-pwsh -File tools\verify_installer.ps1 -InstallerPath dist\SKYOFFICE-Setup-1.0.2.exe
+pwsh -File tools\verify_installer.ps1 -InstallerPath dist\SKYOFFICE-Setup-1.0.3.exe
 ```
 
 `release.ps1` 的 7 个阶段：
 
-1. **预检**：确认版本格式、运行时关键文件与文档齐全、`vendor\vc-runtime\manifest.json` 及其 12 个官方 14.44.35211.0 x64 DLL 与仓库副本、暂存运行时根目录副本的大小/哈希一致、运行时无禁止残留（`__pycache__`、历史日志/探针、`*.pyc/*.pyo/*.bak`、`*.prev-*`、`extra-tools\logs`）、补丁镜像至少 62 个修改文件、许可材料与安装脚本存在、`ISCC.exe` 可用；读取 git commit/tag/dirty 并写入清单。脚本本身不会因工作树 dirty 中止，正式发布须先提交并打 tag，`verify_release.ps1` 默认会拒绝 dirty 清单。
-2. **暂存运行时并脱敏**：用 `robocopy`（不 `/MIR`）复制 `app\DesktopEditors` 到 `dist\stage\<name>`，再放入十四份仓库文档（六份 Markdown 的中英文版本，另加 `NOTICE`、`LICENSE`）、根目录 `SKYOFFICE.bat`、`patches\`、`licenses\` 与 `vendor\`（VC++ 运行库来源清单/许可；便携版不包含 `tools\`、`installer\` 或 `.buildtools\`）。生成清单前对暂存副本运行 `tools\sanitize_binaries.py`，因此运行中的开发副本可以保持原样，而进入 zip/安装程序的四个自编译二进制已经不含构建机用户目录路径。
+1. **预检**：确认版本格式、运行时关键文件（含 `extra-tools\provision_token.py`）与文档齐全、`vendor\vc-runtime\manifest.json` 及其 12 个官方 14.44.35211.0 x64 DLL 与仓库副本、暂存运行时根目录副本的大小/哈希一致、运行时无禁止残留（`__pycache__`、历史日志/探针、`*.pyc/*.pyo/*.bak`、`*.prev-*`、`extra-tools\logs`）、补丁镜像至少 62 个修改文件、许可材料与安装脚本存在、`ISCC.exe` 可用；读取 git commit/tag/dirty 并写入清单。脚本本身不会因工作树 dirty 中止，正式发布须先提交并打 tag，`verify_release.ps1` 默认会拒绝 dirty 清单。
+2. **暂存运行时并脱敏**：用 `robocopy`（不 `/MIR`）复制 `app\DesktopEditors` 到 `dist\stage\<name>`（排除令牌文件 `api-token.txt` / `oo_extra_token.js`，并在复制后复核它们不存在），再放入十四份仓库文档（六份 Markdown 的中英文版本，另加 `NOTICE`、`LICENSE`）、根目录 `SKYOFFICE.bat`、`patches\`、`licenses\` 与 `vendor\`（VC++ 运行库来源清单/许可；便携版不包含 `tools\`、`installer\` 或 `.buildtools\`）。生成清单前对暂存副本运行 `tools\sanitize_binaries.py`，因此运行中的开发副本可以保持原样，而进入 zip/安装程序的四个自编译二进制已经不含构建机用户目录路径。
 3. **生成清单**：逐文件计算大小与 SHA-256，写入暂存的 `build-manifest.json`（文件数、总字节、gitCommit、gitTag、gitDirty、builtAtUtc 等）。
-4. **生成便携 zip**：`dist\SKYOFFICE-1.0.2-win64.zip` → 同名 `.sha256`。
-5. **编译安装程序**：调用 `ISCC.exe`，传入 `/DAppVersion`、`/DVersionInfoVersion`、`/DStageDir`、`/DOutputDir`、`/DOutputBaseFilename`，产出 `dist\SKYOFFICE-Setup-1.0.2.exe` → `.exe.sha256`。便携暂存目录在压缩/编译后删除。
-6. **生成源码 zip**：`dist\SKYOFFICE-1.0.2-source.zip` 包含文档、`.gitignore`、`SKYOFFICE.bat`、`tools/` 下的 `.ps1`/`.py`、`patches/`、`licenses/`、`installer/`（含 ISS 与中文语言文件）、`vendor\vc-runtime\`（官方 DLL、许可与清单）、`BUILD-MANIFEST.json` 以及 `runtime-extras/` 下的自写运行时新增；**不包含**完整上游源码树。
+4. **生成便携 zip**：`dist\SKYOFFICE-1.0.3-win64.zip` → 同名 `.sha256`。便携包**不含**部署令牌文件。
+5. **编译安装程序**：调用 `ISCC.exe`，传入 `/DAppVersion`、`/DVersionInfoVersion`、`/DStageDir`、`/DOutputDir`、`/DOutputBaseFilename`，产出 `dist\SKYOFFICE-Setup-1.0.3.exe` → `.exe.sha256`。便携暂存目录在压缩/编译后删除。
+6. **生成源码 zip**：`dist\SKYOFFICE-1.0.3-source.zip` 包含文档、`.gitignore`、`SKYOFFICE.bat`、`tools/` 下的 `.ps1`/`.py`、`patches/`、`licenses/`、`installer/`（含 ISS 与中文语言文件）、`vendor\vc-runtime\`（官方 DLL、许可与清单）、`BUILD-MANIFEST.json` 以及 `runtime-extras/` 下的自写运行时新增；**不包含**完整上游源码树。
 7. **写校验汇总**：`dist\SHA256SUMS.txt` 列出安装程序、便携 zip、源码 zip 三项 SHA-256。
 
 ### 5.3 安装程序设计（`installer\SKYOFFICE.iss`）
 
 - **形态**：Inno Setup 6.7.4，简体中文向导；安装程序是“安装包装器”，把压缩的运行时解压安装到用户目录。它不是单文件绿色 exe。
 - **权限与位置**：`PrivilegesRequired=lowest`、`ArchitecturesAllowed=x64compatible`、`ArchitecturesInstallIn64BitMode=x64compatible`、`MinVersion=10.0`；默认 `{localappdata}\Programs\SKYOFFICE`（当前用户，无需管理员）。`AppId` 固定 GUID，后续版本必须沿用。
-- **安装内容**：`{#StageDir}\*` 全部运行时文件（含清单、许可证、文档）；安装前显示仓库根 `LICENSE`（AGPLv3，脚本内 `LicenseFile=..\LICENSE`，相对脚本目录，经 `/D` 调用同样成立）。
+- **安装内容**：`{#StageDir}\*` 全部运行时文件（含清单、许可证、文档）；安装前显示仓库根 `LICENSE`（AGPLv3，脚本内 `LicenseFile=..\LICENSE`，相对脚本目录，经 `/D` 调用同样成立）。安装包**不含**部署令牌文件。
+- **部署令牌供应**：安装结束前，`[Run]` 用随包 `extra-tools\python\python.exe` 执行 `{app}\extra-tools\provision_token.py`（`runhidden waituntilterminated`，静默安装也会执行），为本次安装生成 `extra-tools\api-token.txt` 与 `oo_extra_token.js`；脚本幂等，升级时保留仍然合法的已有令牌。
 - **快捷方式**：开始菜单 `SKYOFFICE` 文件夹含主程序、README 与卸载；额外任务 `desktopicon` 默认勾选创建桌面快捷方式；所有快捷方式 `WorkingDir={app}`，确保随包 Python 与相对路径可用。
 - **默认禁用项**：不写 HKLM、不注册文件关联/协议、不安装服务/计划任务、不捆绑其他软件、不启用自动更新、不做在线下载。
-- **升级**：相同 `AppId` 与默认目录直接覆盖安装；`AppVersion`/`VersionInfoVersion` 由 `release.ps1` 注入版本。
-- **卸载**：附带 `unins000.exe`；删除安装目录、开始菜单/桌面快捷方式、卸载登记，以及运行时自动生成的 `oo-log.txt`、`oo-boot-probe.txt`、`logs\`、`extra-tools\logs\`、`__pycache__`。**不删除** `%LOCALAPPDATA%\ONLYOFFICE\DesktopEditors` 中的用户数据/设置/恢复文件；如需清除请按 README 手动处理。用户若同时运行程序，卸载器会按 Inno 默认行为处理。
+- **升级**：相同 `AppId` 与默认目录直接覆盖安装；`AppVersion`/`VersionInfoVersion` 由 `release.ps1` 注入版本；安装末尾的令牌供应步骤会保留有效令牌。
+- **卸载**：附带 `unins000.exe`；删除安装目录（含安装时生成的令牌文件）、开始菜单/桌面快捷方式、卸载登记，以及运行时自动生成的 `oo-log.txt`、`oo-boot-probe.txt`、`logs\`、`extra-tools\logs\`、`__pycache__`。**不删除** `%LOCALAPPDATA%\ONLYOFFICE\DesktopEditors` 中的用户数据/设置/恢复文件；如需清除请按 README 手动处理。用户若同时运行程序，卸载器会按 Inno 默认行为处理。
 - **签名**：当前没有 Authenticode 代码签名；`verify_installer.ps1` 会如实记录签名状态为 NotSigned，Windows 可能显示“未知发布者”。
 - **语言文件**：`installer\ChineseSimplified.isl` 为官方简体中文翻译原样副本，固定 SHA-256 在 `bootstrap_innosetup.ps1` 中校验，请勿随意改动。
 
@@ -165,7 +167,7 @@ pwsh -File tools\verify_installer.ps1 -InstallerPath dist\SKYOFFICE-Setup-1.0.2.
 1. 比对便携 zip 的 `*.sha256`；若未传 `-SkipInstaller`，同时校验 `SKYOFFICE-Setup-<ver>.exe` 的 sidecar、`SHA256SUMS.txt` 三项文件名与哈希；
 2. 解压到隔离临时目录；
 3. 逐文件核对 `build-manifest.json` 的大小与 SHA-256；
-4. 检查必需文件、品牌/许可材料、无凭据/历史日志等禁止残留；隐私检查覆盖双方文档、自写脚本、运行期报告（若存在）与源码包文本，并用窄/宽字符扫描四个自编译二进制的绝对用户目录路径；机器名/账号名由当前环境变量动态取得，公开脚本不内置个人标识；
+4. 检查必需文件（含 `extra-tools\provision_token.py`）、品牌/许可材料、无凭据/历史日志等禁止残留；**拒绝**便携包与源码包中出现 `api-token.txt` / `oo_extra_token.js`；隐私检查覆盖双方文档、自写脚本、运行期报告（若存在）与源码包文本，并用窄/宽字符扫描四个自编译二进制的绝对用户目录路径；机器名/账号名由当前环境变量动态取得，公开脚本不内置个人标识；
 5. 用随包 Python 对依赖（Pillow、pypdf、python-docx、python-pptx、openpyxl、lxml、xlsxwriter、tkinter 等）执行 import 与语法冒烟；
 6. 若存在同名源码包，校验其哈希、清单、关键条目（含 `DEVELOPMENT.md`、`installer/`、全部工具脚本与 `tools\sanitize_binaries.py`）与 commit 一致性，对源码包内项目自写文本执行同样的隐私扫描，并拒绝任何混入源码包的 `api-token.txt` / `oo_extra_token.js` 运行时令牌文件；
 7. 最终检查与汇总。
@@ -176,7 +178,7 @@ pwsh -File tools\verify_installer.ps1 -InstallerPath dist\SKYOFFICE-Setup-1.0.2.
 1. 校验安装程序哈希 sidecar、记录 Authenticode 状态；若系统已有真实 SKYOFFICE 安装/快捷方式/默认目录则拒绝运行，避免破坏用户安装。
 2. 在隔离临时目录静默安装：`/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /SP- /CURRENTUSER /DIR=<temp> /GROUP=SKYOFFICE-Verify /TASKS=desktopicon /LOG=<log>`。
 3. 验证开始菜单/桌面快捷方式的目标、参数与 `WorkingDirectory`，以及 `HKCU\...\Uninstall\{AppId}_is1` 中的 DisplayName/DisplayVersion/UninstallString；Inno Setup 会为卸载键追加 `_is1`。安装脚本必须保留开始菜单组选项页（`DisableProgramGroupPage=no`），否则 Inno Setup 会忽略 `/GROUP`。
-4. 按安装后的 `build-manifest.json` 逐文件校验 SHA-256（允许 `unins*.exe/dat/msg` 等安装器生成物）；检查无禁止残留。
+4. 按安装后的 `build-manifest.json` 逐文件校验 SHA-256（允许 `unins*.exe/dat/msg` 等安装器生成物）；校验安装器已生成合法令牌、`api-token.txt` 与 `oo_extra_token.js` 一致，且两者不在清单/归档中；检查无禁止残留。
 5. 启动安装后的 `DesktopEditors.exe`（默认把 `LOCALAPPDATA`/`APPDATA` 指向隔离 profile，避免写真实用户目录），等待进程/日志/主窗口出现，只结束安装目录内的测试进程。
 6. 静默卸载并等待目录、快捷方式、卸载注册项清除；失败时保留日志与目录便于排查，成功后清理测试目录。
 7. `-SkipLaunch` 可跳过第 5 步。脚本不会卸载/重装真实用户安装。
@@ -281,7 +283,7 @@ pwsh -File tools\verify_installer.ps1 -InstallerPath dist\SKYOFFICE-Setup-1.0.2.
 - 对应功能在编辑器顶栏可触发，缺少 WPS/Windows OCR 时提示可读；
 - 不要把用户文档上传到外部服务；AI 工具仅使用用户自行配置的模型端点。
 - **本地服务鉴权约定**：`extra_tools_server.py` 必须在启动时读取同目录 `api-token.txt`（32–128 位十六进制），缺失或非法就 fail-closed；`/api/health`、`/api/options` 和全部操作接口都要校验 `X-OO-Tools`，使用常量时间比较，并且只接受 `null` / `file://` 页面来源（不信任任意本地网页）。不要恢复旧的无鉴权接口或旧固定请求头。同时在全部 `OPTIONS` / `GET` / `POST` 处理之前先校验唯一的 `Host` 头：只允许 `127.0.0.1`、`localhost`、`[::1]`，端口必须严格等于实际监听端口（仅默认 80 允许省略）；缺失、重复、错端口、非规范端口或外域一律返回不带 CORS / JSON 的裸 403，不读请求体、不校验令牌也不执行动作。Host 白名单是降低 DNS 重绑定风险的纵深防御，不能用它替代令牌校验。
-- 组装运行时后执行 `pwsh -File tools\set_extra_tools_token.ps1 -RuntimeDir app\DesktopEditors`；它只在被忽略的运行目录生成/保留 `extra-tools\api-token.txt` 和 `editors\web-apps\apps\api\documents\oo_extra_token.js`，不会打印令牌。`-Force` 可轮换令牌。这两个文件不得提交、不得复制进源码包；`release.ps1` 与 `verify_release.ps1` 已对此设防。
+- 发布包不携带令牌：运行时随包 `extra-tools\provision_token.py` 由安装程序（`SKYOFFICE.iss` 的 `[Run]`）与便携启动器 `SKYOFFICE.bat` 首次启动时调用，幂等生成/保留 `extra-tools\api-token.txt` 和 `editors\web-apps\apps\api\documents\oo_extra_token.js`，不会打印令牌；镜像在 `patches\extra-tools\provision_token.py`。开发时可继续用 `pwsh -File tools\set_extra_tools_token.ps1 -RuntimeDir app\DesktopEditors` 手动供应或 `-Force` 轮换。这两个文件不得提交、不得进入任何发布归档；`stage_runtime.ps1`、`release.ps1`、`verify_release.ps1`、`verify_installer.ps1` 均已对此设防。
 - 在镜像目录运行 `python patches\extra-tools\test_extra_tools_auth.py` 复核 7 项鉴权回归：健康检查需令牌、`null`/`file://` 来源放行、带有效令牌仍拒绝 HTTP 来源、CORS 预检限来源、POST 在动作前验令牌、有效令牌可达无害路由、非法令牌文件 fail-closed。再运行 `python patches\extra-tools\test_extra_tools_host.py` 复核 12 项 Host 回归：本机 IPv4 / `localhost` / `[::1]` 带正确端口放行，默认 80 可省略端口，跨域与重绑定主机即使带有效令牌也被拒绝，重复、缺失、错端口及伪装主机均被拒绝，且拒绝发生在动作前、响应为不带 CORS 的裸 403；两套合计 19 项通过。**令牌不是 OS 沙箱**：只能降低跨站与盲调风险，不能防御同用户下能读取运行时文件或直接访问本机资源的恶意进程。
 
 ### 修改安装脚本或发布脚本
@@ -294,6 +296,7 @@ pwsh -File tools\verify_installer.ps1 -InstallerPath dist\SKYOFFICE-Setup-1.0.2.
 
 - [ ] `git status` 干净，改动已在目标 commit，tag 指向该 commit。
 - [ ] `app\DesktopEditors` 无日志/临时文件/个人路径/密钥；`LICENSE`、`NOTICE`、`THIRD-PARTY-NOTICES.md`、`licenses\python\` 最新。
+- [ ] 发布归档不含 `api-token.txt` / `oo_extra_token.js`；安装程序与便携 `SKYOFFICE.bat` 首次启动能按部署生成令牌，`verify_installer.ps1` 已核对。
 - [ ] `patches/` 与运行时实际修改一致；`patches\UPSTREAM.md` 基线准确。
 - [ ] `SOURCE-OFFER.md` 的源码提供承诺已落实：同一渠道可下载完整对应源码（含上游树与构建脚本）或合规书面要约；当前 source zip 仅为修改镜像，**不能单独满足 AGPL 对完整对应源码的要求**。
 - [ ] 更新 `CHANGELOG.md` 与 `DOCS`/README 中的版本号、文件名和已知问题；中英文文档（`*.md` 与 `*.en.md`）内容同步，语言切换与跨文档链接可达。
@@ -310,4 +313,4 @@ pwsh -File tools\verify_installer.ps1 -InstallerPath dist\SKYOFFICE-Setup-1.0.2.
 
 ---
 
-最后更新：2026-12-20（SKYOFFICE 1.0.2）
+最后更新：2026-12-29（SKYOFFICE 1.0.3）

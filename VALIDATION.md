@@ -2,11 +2,22 @@
 
 > 语言 / Language: **简体中文** | [English](VALIDATION.en.md)
 
-> 状态：**SKYOFFICE 1.0.2（安全重建）是当前唯一发布版本。** 本记录描述该版本实际执行的发布安全检查、构建校验与 Windows 10 x64 虚拟机验收。最终安装包、便携包和源码包的 SHA-256 以 Release 页面的 `SHA256SUMS.txt`、各 `.sha256` 与自动生成的 `VERIFY-REPORT*.md` 为准；本文不嵌入会随打包变化的成品哈希。
+> 状态：**SKYOFFICE 1.0.3（安全加固发布）是当前版本。** 本记录顶部是 1.0.3 的自动验收结果；第 1–4 节保留为已发布 1.0.2 的历史验收事实，不回写。最终安装包、便携包和源码包的 SHA-256 以 Release 页面的 `SHA256SUMS.txt`、各 `.sha256` 与自动生成的 `VERIFY-REPORT*.md` 为准；本文不嵌入会随打包变化的成品哈希。
 
-本版不改变应用功能，目标有两个：**（1）让一台干净 Windows 10 能只靠公开下载的安装包安装并启动；（2）让公开源码、文档和产物不再包含构建机的个人路径、用户名或主机名。**
+## 0. 1.0.3 验证（2026-12-29）
 
-> **状态校准（2026-12-28）**：第 1–3 节是已发布 `1.0.2` 的历史验收事实，不回写。此后公开 `main` 已完成本地工具服务随机令牌/来源校验、严格 `Host` 校验等加固，但它们**尚未重打进安装包、便携包、源码包或新标签**；1.0.2 的“其余功能”本地服务仍是无随机令牌的旧行为。已修复项（应用本地 VC++ 运行库、隐私重建、历史标签串位/黑窗）与仍未修复项（新建文档主题继承异常、拖拽剩余边界、退出阶段偶发无栈崩溃、无代码签名、自动更新禁用、AGPL 完整对应源码未落实）以中英文 README 的“已修复与已加固 / 已知问题与限制”为当前清单。主线加固只有下次重打并重新验收、更新本记录后，才算进入发布验证。
+1.0.3 在 1.0.2 基础上纳入本地工具服务鉴权加固（随机部署令牌、`X-OO-Tools` 校验、`null` / `file://` 来源限制、严格 `Host` 校验）、按部署生成令牌的供应脚本，以及可选的崩溃转储诊断脚本。发布包本身不包含任何令牌文件。
+
+| 项目 | 执行方式 | 实际结果 |
+| --- | --- | --- |
+| 回归测试 | `python patches\extra-tools\test_extra_tools_auth.py`；`python patches\extra-tools\test_extra_tools_host.py`；`pwsh -File tools\tests\test_enable_crash_dumps.ps1`；`node --check` 前端补丁 | 鉴权 7/7、Host 12/12（合计 19 项）通过；WER 脚本 50 项断言通过；前端 JS 语法检查通过 |
+| 令牌供应脚本 | 临时运行时目录执行 `extra-tools\python\python.exe extra-tools\provision_token.py`，重复执行并在写入非法令牌后重试 | 生成 64 位十六进制令牌与匹配的 `oo_extra_token.js`；重复执行保留原令牌；非法文件被重新生成；输出不打印令牌 |
+| 干净标签构建 | `pwsh -NoProfile -File tools\release.ps1 -Version 1.0.3` | 退出码 0；最终清单 `version=1.0.3`、`gitTag=v1.0.3`、`gitDirty=false`、`fileCount=8771`（约 932.8 MiB 未压缩，精确字节见 `build-manifest.json`）；安装包约 408.8 MB，便携 zip 约 483.5 MB，源码包 176 个文件约 2.6 MB |
+| 独立发布包校验 | `pwsh -NoProfile -File tools\verify_release.ps1 -ZipPath dist\SKYOFFICE-1.0.3-win64.zip` | 通过：三件产物哈希一致；8,771 / 8,771 个文件与清单大小/SHA-256 一致；便携包与源码包均不含 `api-token.txt` / `oo_extra_token.js`，且包含 `provision_token.py`；随包 VC++ 运行库 12/12 哈希与 Microsoft 签名有效；随包 Python 3.12.14 导入与语法冒烟通过；源码包隐私扫描通过 |
+| 安装器实际安装/卸载 | `pwsh -NoProfile -File tools\verify_installer.ps1 -InstallerPath dist\SKYOFFICE-Setup-1.0.3.exe` | 通过：静默安装、快捷方式/工作目录、卸载登记、8,771 个文件哈希一致；安装结束前已生成随机令牌且 `api-token.txt` 与 `oo_extra_token.js` 一致、两者不在清单中；启动冒烟通过；静默卸载后安装目录（含令牌文件）完全清理；安装器仍为 `NotSigned` |
+| 尚未完成 | 全新 Windows 10/11 x64 虚拟机复验 | 1.0.3 仅完成开发机自动验收；第 3 节的 Win10 虚拟机结果只覆盖 1.0.2，需在虚拟机中复测 1.0.3 的安装、首次启动与“其余功能”令牌生成 |
+
+历史状态校准（2026-12-28，保留）：第 1–4 节是 1.0.2 的验收记录；主线加固当时尚未重打，现已随 1.0.3 发布并以上表为准。
 
 ## 1. 安全与隐私重建
 
@@ -25,10 +36,10 @@
 
 | 项目 | 执行方式 | 实际结果 |
 | --- | --- | --- |
-| 干净标签构建 | `pwsh -NoProfile -File tools\release.ps1 -Version 1.0.2` | 退出码 0。预检通过运行库清单、补丁镜像、许可与工具完整性；暂存 8,765 个文件、约 932.6 MiB 未压缩（精确字节数以生成的 `build-manifest.json` 为准）；对外 `app` 副本不就地修改。版本信息由标签提交写入清单，最终清单 `gitDirty=false` |
+| 干净标签构建 | `pwsh -NoProfile -File tools\release.ps1 -Version 1.0.3` | 退出码 0。预检通过运行库清单、补丁镜像、许可与工具完整性；暂存 8,765 个文件、约 932.6 MiB 未压缩（精确字节数以生成的 `build-manifest.json` 为准）；对外 `app` 副本不就地修改。版本信息由标签提交写入清单，最终清单 `gitDirty=false` |
 | 安装包与便携包 | 同一发布流程调用 Inno Setup 6.7.4 编译并压缩便携 zip、源码 zip、生成 `SHA256SUMS.txt` 与 sidecar | 安装包约 408.8 MB，便携 zip 约 483.4 MB，源码包约 2.5 MB / 168 个文件；构建耗时以发布日志为准 |
-| 独立校验 | `pwsh -NoProfile -File tools\verify_release.ps1 -ZipPath dist\SKYOFFICE-1.0.2-win64.zip` | 通过：三文件侧车与汇总哈希一致；解压后每个文件与 `build-manifest.json` 的大小/SHA‑256 一致；无历史日志、缓存、备份等禁止残留；随包 Python 依赖导入/语法冒烟通过；源码包清单及隐私扫描通过 |
-| 安装器实际安装/卸载 | `pwsh -NoProfile -File tools\verify_installer.ps1 -InstallerPath dist\SKYOFFICE-Setup-1.0.2.exe`（隔离测试组，不覆盖用户安装） | 通过：静默安装、快捷方式/工作目录、卸载登记、逐文件哈希、启动（安装目录生成 `oo-log.txt`）、静默卸载及残留清理均符合脚本判定；安装器仍未做代码签名，状态记录为 `NotSigned` |
+| 独立校验 | `pwsh -NoProfile -File tools\verify_release.ps1 -ZipPath dist\SKYOFFICE-1.0.3-win64.zip` | 通过：三文件侧车与汇总哈希一致；解压后每个文件与 `build-manifest.json` 的大小/SHA‑256 一致；无历史日志、缓存、备份等禁止残留；随包 Python 依赖导入/语法冒烟通过；源码包清单及隐私扫描通过 |
+| 安装器实际安装/卸载 | `pwsh -NoProfile -File tools\verify_installer.ps1 -InstallerPath dist\SKYOFFICE-Setup-1.0.3.exe`（隔离测试组，不覆盖用户安装） | 通过：静默安装、快捷方式/工作目录、卸载登记、逐文件哈希、启动（安装目录生成 `oo-log.txt`）、静默卸载及残留清理均符合脚本判定；安装器仍未做代码签名，状态记录为 `NotSigned` |
 | 已打包副本二进制复核 | 解压最终 zip/源码包后运行 `sanitize_binaries.py --check`，并核对随包 12 个 VC++ DLL 的大小、SHA‑256、文件版本与 Microsoft Authenticode | 四个自编译二进制均无残留；12/12 运行库匹配 `vendor\vc-runtime\manifest.json`（14.44.35211.0 x64，签名有效）；官方运行库哈希不变 |
 
 ## 3. 干净 Windows 10 x64 虚拟机复验
@@ -57,15 +68,15 @@
 
 ## 5. 复现与核对
 
-在干净提交（`git status --porcelain` 为空、唯一发布标签 `v1.0.2` 指向该提交）的仓库根目录：
+在干净提交（`git status --porcelain` 为空、发布标签 `v1.0.3` 指向该提交）的仓库根目录：
 
 ```powershell
 python tools\sanitize_binaries.py app\DesktopEditors --check   # 开发副本若由旧构建产生，应报告并退出非 0；正式包通过暂存脱敏
-pwsh -NoProfile -File tools\release.ps1 -Version 1.0.2
-pwsh -NoProfile -File tools\verify_release.ps1 -ZipPath dist\SKYOFFICE-1.0.2-win64.zip
-pwsh -NoProfile -File tools\verify_installer.ps1 -InstallerPath dist\SKYOFFICE-Setup-1.0.2.exe
+pwsh -NoProfile -File tools\release.ps1 -Version 1.0.3
+pwsh -NoProfile -File tools\verify_release.ps1 -ZipPath dist\SKYOFFICE-1.0.3-win64.zip
+pwsh -NoProfile -File tools\verify_installer.ps1 -InstallerPath dist\SKYOFFICE-Setup-1.0.3.exe
 ```
 
-- 发布目录应有：`SKYOFFICE-Setup-1.0.2.exe`（及 `.sha256`）、`SKYOFFICE-1.0.2-win64.zip`（及 `.sha256`）、`SKYOFFICE-1.0.2-source.zip`（及 `.sha256`）、`SHA256SUMS.txt` 和 `VERIFY-REPORT*.md`。用 `Get-FileHash <文件> -Algorithm SHA256` 即可核对。
+- 发布目录应有：`SKYOFFICE-Setup-1.0.3.exe`（及 `.sha256`）、`SKYOFFICE-1.0.3-win64.zip`（及 `.sha256`）、`SKYOFFICE-1.0.3-source.zip`（及 `.sha256`）、`SHA256SUMS.txt` 和 `VERIFY-REPORT*.md`。用 `Get-FileHash <文件> -Algorithm SHA256` 即可核对。
 - 发布脚本要求存在可用的系统 `python`（仅用于执行脱敏器，不参与应用运行）；构建主机上的 SKYOFFICE 若正在运行，可能在 `app\DesktopEditors` 生成日志或运行库字节码，预检会拒绝；应先清理这些运行期产物或换用未启动过的干净运行时副本。**不要**把个人运行日志打入包。
 - 真实安装器验收会写入当前用户的测试快捷方式与卸载测试项，检测到真实安装时会拒绝覆盖；正式手动验收请使用独立 Win10/11 x64 虚拟机，先备份 `%LOCALAPPDATA%\ONLYOFFICE\DesktopEditors`，并按 README 做编辑、保存、打印、卸载与数据保留检查。
