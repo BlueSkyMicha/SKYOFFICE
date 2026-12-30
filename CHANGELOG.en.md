@@ -2,6 +2,26 @@
 
 > Language / 语言: **English** | [简体中文](CHANGELOG.md)
 
+## 1.1.0 — Unreleased (CEF 138 development build)
+
+> Only the `patches/` source mirror and development-machine validation are updated; the public Release is still 1.0.3. The 1.1.0 release will follow full regression, release-script adaptation, and packaging.
+
+### Kernel upgrade
+
+- CEF `109.1.18` / Chromium `109.0.5414.120` upgraded to CEF `138.0.33` / Chromium `138.0.7204.169`: adapted string FrameId, V8 sandbox, `root_cache_path`, and related APIs; Windows hosts without a usable GPU (software rendering / compatibility self-relaunch switches), standard-handle compatibility (missing/invalid/non-inheritable stdin/stdout/stderr replaced with an inheritable `NUL` handle), and Chrome session-restore cleanup before startup.
+- Desktop shell rebuilt together with `ascdocumentscore.dll`, `qtascdocumentscore.dll`, and `editors_helper.exe`; the runtime adds `bootstrap*.exe`, `dxcompiler.dll`, `dxil.dll`, `v8_context_snapshot.bin` and removes the old `snapshot_blob.bin`.
+
+### Fixes
+
+- Clicking File after printing no longer stays on the print panel: `Print.js` in five editors (document / spreadsheet / presentation / pdf / visio) clears the `printpreview` memory in `FileMenu.active` when the print panel is hidden.
+- The bottom-left page indicator updates while scrolling: `sdkjs` emits `asc_onCurrentVisiblePage` from `OnCalculatePagesPlace` when the visible page changes; `Statusbar.js` listens and updates the label, and the Go-to-Page input defaults to the visible page.
+- Taskbar/window preview icons now distinguish file types: doc/docx blue W, xls/xlsx green X, ppt/pptx red P, pdf/PDF form red PDF; updated when switching tabs.
+- Explorer file icons: fixed portable/self-use `<ext>_auto_file` ProgIDs missing `DefaultIcon`, which fell back to the main application icon (doc 11 / docx 7 / xls 22 / xlsx 10 / ppt 1 / pptx 9 / pdf 5). `tools\fix_explorer_icons.py` locates the current install/runtime directory and fills in `DefaultIcon`; it only edits the auto_file keys under `HKCU\Software\Classes` and does not change UserChoice/default programs.
+
+### Validation and boundaries
+
+- On the development machine, the CEF 138 self-use copy has been verified for startup, printing, page indicator, window icons, and Explorer icons. Release-script adaptation for the CEF 138 file list, evaluation of `converter` and other companion binaries, full functional regression, and a clean Windows 10/11 VM acceptance are still pending. **1.1.0 installer/portable/source archives have not been generated yet.**
+
 ## 1.0.3 — 2026-12-29 (Security hardening release)
 
 ### Security and authentication

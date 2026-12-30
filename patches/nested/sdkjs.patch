@@ -1,16 +1,3 @@
-diff --git a/common/Drawings/CommonController.js b/common/Drawings/CommonController.js
-index 18899cc..77bab2a 100644
---- a/common/Drawings/CommonController.js
-+++ b/common/Drawings/CommonController.js
-@@ -10361,7 +10361,7 @@
- 
- 			Clear: function (ctx) {
- 				if (this.max_x != -0xFFFF && this.max_y != -0xFFFF) {
--					ctx.fillRect(this.min_x - 5, this.min_y - 5, this.max_x - this.min_x + 10, this.max_y - this.min_y + 10);
-+					ctx.fillRect(this.min_x - 12, this.min_y - 12, this.max_x - this.min_x + 24, this.max_y - this.min_y + 24); // OO_EYECARE_GRADIENT: 外扩到覆盖页面暗角
- 				}
- 				this.min_x = 0xFFFF;
- 				this.min_y = 0xFFFF;
 diff --git a/word/Drawing/DrawingDocument.js b/word/Drawing/DrawingDocument.js
 index 40f7f35..2706c18 100644
 --- a/word/Drawing/DrawingDocument.js
@@ -149,33 +136,25 @@ index 40f7f35..2706c18 100644
  window['AscCommon'].CPage = CPage;
 +window['AscCommon'].OO_CreateCanvasHalo = OO_CreateCanvasHalo; // OO_EYECARE_GRADIENT
  window['AscCommon'].CDrawingDocument = CDrawingDocument;
-diff --git a/word/Drawing/HtmlPage.js b/word/Drawing/HtmlPage.js
-index 5571aaf..e98d7af 100644
---- a/word/Drawing/HtmlPage.js
-+++ b/word/Drawing/HtmlPage.js
-@@ -2962,6 +2962,25 @@ function CEditorPage(api)
- 		var context       = AscCommon.AscBrowser.getContext2D(canvas);
- 		context.fillStyle = GlobalSkin.BackgroundColor;
- 
-+		// OO_EYECARE_GRADIENT: 护眼模式下画布用页面两侧的横向柔光填充。柔光位置随页面变化，
-+		// 所以每次都整屏填充（本函数随后会重画全部可见页面，不会丢内容）。
-+		if (window["ooEyecare"] && !this.m_oApi.isDocumentRenderer() && this.m_oDrawingDocument.m_lDrawingFirst >= 0 && this.m_oDrawingDocument.m_lDrawingEnd >= 0)
-+		{
-+			var _ooL = Infinity, _ooR = -Infinity, _ooRPR = AscCommon.AscBrowser.retinaPixelRatio;
-+			for (var _ooI = this.m_oDrawingDocument.m_lDrawingFirst; _ooI <= this.m_oDrawingDocument.m_lDrawingEnd; _ooI++)
-+			{
-+				var _ooDP = this.m_oDrawingDocument.m_arrPages[_ooI].drawingPage;
-+				_ooL = Math.min(_ooL, _ooDP.left * _ooRPR);
-+				_ooR = Math.max(_ooR, _ooDP.right * _ooRPR);
-+			}
-+			var _ooHalo = AscCommon.OO_CreateCanvasHalo && AscCommon.OO_CreateCanvasHalo(context, _ooL, _ooR);
-+			if (_ooHalo)
-+			{
-+				context.fillStyle = _ooHalo;
-+				canvas.fullRepaint = true;
-+			}
-+		}
-+
- 		if (AscCommon.AscBrowser.isSailfish)
- 			context.fillRect(0, 0, canvas.width, canvas.height);
- 		else if (true === canvas.fullRepaint)
+diff --git a/word/api.js b/word/api.js
+index 3cdfdc9..f18d40c 100644
+--- a/word/api.js
++++ b/word/api.js
+@@ -1,4 +1,4 @@
+-﻿/*
++/*
+  * Copyright (C) Ascensio System SIA, 2009-2026
+  *
+  * This program is a free software product. You can redistribute it and/or
+@@ -10445,6 +10445,11 @@ background-repeat: no-repeat;\
+ 		}
+ 		return oResult;
+ 	};
++	/* 官方打包的 sdk-all-min.js 在这里声明表单(addons.forms)能力；源码树没有这一行，
++	   自建 SDK 会缺「表单」页签。按官方构建产物等价补回，供 PDF 表单模式与内容控件使用。 */
++	window.Asc = window.Asc || {};
++	window.Asc.Addons = window.Asc.Addons || {};
++	window.Asc.Addons.forms = true;
+ 	asc_docs_api.prototype.asc_AddContentControlCheckBox = function(oPr, oInternalPr, oCommonPr)
+ 	{
+ 		var oLogicDocument = this.private_GetLogicDocument();

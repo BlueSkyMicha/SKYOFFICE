@@ -109,6 +109,7 @@ public:
     bool slideshowHoldUrl(const QString&, AscEditorType) const;
     int  startPanelId();
     int  tabCloseRequest(int index = -1);
+    void updateWindowIcon();
 #ifdef __linux
     void setMouseTracking(bool);
 #endif

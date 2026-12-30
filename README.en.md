@@ -23,6 +23,8 @@ This comparison uses **official ONLYOFFICE Desktop Editors 10.0.0 for Windows x6
 
 Version 1.0.2 is a **security rebuild**: it removes local machine paths/account remnants from earlier documentation, build records, and validation reports, replaces the public Git history, and bundles the app-local Visual C++ runtime so no separate VC++ installation is needed. **1.0.3** ships the main-branch hardening of the "Other tools" local service (a per-deployment random token, `X-OO-Tools` validation, and strict `Host` validation) together with the optional crash-dump diagnostic script; the release archives themselves contain no token. The upstream auto-update service is disabled, so get fork updates from this repository's Releases and follow upstream security advisories yourself. For the full list, see [Complete list of improvements over official 10.0.0](#complete-list-of-improvements-over-official-1000) below.
 
+> **In development (1.1.0 / CEF 138)**: `patches/` in this repository already carries the next version's development changes and development-machine validation notes (CEF 138 kernel upgrade, print menu, status-bar page number, per-format window/Explorer icons). The public Release and installers are still **1.0.3**; 1.1.0 artifacts will follow full regression, release-script adaptation, and packaging. See "1.1.0 — Unreleased" at the top of [CHANGELOG.en.md](CHANGELOG.en.md).
+
 ## The Multi-Window Lifecycle (Key Feature)
 
 This release turns the old "one main window owns every document" shell into real multi-window editing. **Tearing off a tab does not start another editor, and merging a window back does not copy or reopen a document.** The object being moved from window to window is the same already-loaded document tab panel, `CTabPanel`, containing the same CEF document view. The walkthrough below follows its complete lifecycle from creation through tear-off, merge, repeated moves, and closing.
@@ -190,7 +192,7 @@ The following is relative to upstream ONLYOFFICE Desktop Editors 10.0.0; for a m
 
 ## Fixed and Hardened
 
-The status below is as of **2026-12-29**. "Fixed" is used only for results already present in code or published artifacts.
+The status below is as of **2026-12-30**. "Fixed" is used only for results already present in code or published artifacts; items marked "next version" are in the `patches/` source mirror and verified on the development machine, but are not part of the 1.0.3 artifacts yet.
 
 | Former problem | Current status | Included in |
 | --- | --- | --- |
@@ -199,6 +201,9 @@ The status below is as of **2026-12-29**. "Fixed" is used only for results alrea
 | Multi-main-window drag-reordering caused swapped or overlapping tabs, or a synchronous undock re-entry produced a black page/window | **Fixed**: a tab release returns to the final slot, `undockDispatching` prevents re-entry, the index is reserved before undocking, and the host is rebound after reordering. The fixes are in the current patch and runtime. For real-mouse coverage and remaining boundaries, see above | Current patch (included in the 1.0.2 runtime) |
 | "Other tools" local HTTP service had no real authentication and could be called cross-site or blindly | **Fixed**: the installer and portable launcher provision a random token per deployment, every endpoint validates `X-OO-Tools`, only `null` / `file://` origins are accepted, and `Host` is strictly checked before any action; the old fixed request header is rejected. The archives contain no token. The token is not an OS sandbox | 1.0.3 installer and portable package |
 | Occasional stackless exit crashes lacked a local diagnostic aid | **Optional diagnostic tool provided**: `tools\enable_crash_dumps.ps1` reversibly enables WER LocalDumps and writes dumps locally only; it does not fix the crash itself | 1.0.3 source package (not shipped in the installer or portable package) |
+| Clicking File after printing stayed on the print settings panel | **Fixed (next version)**: `Print.js` in five editors clears the `printpreview` memory in `FileMenu.active` when the print panel is hidden | `patches/` (1.1.0 development, unreleased) |
+| The bottom-left status-bar page number did not follow scrolling until clicked | **Fixed (next version)**: `sdkjs` emits `asc_onCurrentVisiblePage` from the layout/scroll pass; `Statusbar.js` listens and updates the label | `patches/` (1.1.0 development, unreleased) |
+| Taskbar preview/window icons and Explorer file icons ignored the file type and all showed the main application icon | **Fixed (next version)**: window icons distinguish doc blue / sheet green / ppt and pdf red; `auto_file` ProgIDs get their matching `DefaultIcon` | `patches/` (1.1.0 development, unreleased) |
 
 ## Known Issues and Limitations
 

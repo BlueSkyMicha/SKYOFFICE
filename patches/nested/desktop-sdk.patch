@@ -31,7 +31,7 @@ index 4f12b23..a8827af 100644
  
  #endif
 diff --git a/ChromiumBasedEditors/lib/src/cefview.cpp b/ChromiumBasedEditors/lib/src/cefview.cpp
-index 555dd6a..53515e3 100644
+index 555dd6a..9e64ae1 100644
 --- a/ChromiumBasedEditors/lib/src/cefview.cpp
 +++ b/ChromiumBasedEditors/lib/src/cefview.cpp
 @@ -90,6 +90,56 @@
@@ -229,12 +229,3 @@ index 555dd6a..53515e3 100644
  void CCefView::SetParentWidgetInfo(const std::wstring& json)
  {
  	m_pInternal->m_sViewportSettings = json;
-@@ -8575,6 +8728,8 @@ void CCefViewEditor::CreateLocalFile(const AscEditorType& nFileFormatSrc, const
- 		nFileFormatType = AVS_OFFICESTUDIO_FILE_PRESENTATION_PPTX;
- 	else if (nFileFormat == AscEditorType::etSpreadsheet)
- 		nFileFormatType = AVS_OFFICESTUDIO_FILE_SPREADSHEET_XLSX;
-+	else if (nFileFormat == AscEditorType::etPdf)
-+		nFileFormatType = AVS_OFFICESTUDIO_FILE_CROSSPLATFORM_PDF;
- 	else if (nFileFormat == AscEditorType::etDocumentMasterForm ||
- 			 nFileFormat == AscEditorType::etDocumentMasterOForm)
- 		nFileFormatType = AVS_OFFICESTUDIO_FILE_DOCUMENT_OFORM_PDF;

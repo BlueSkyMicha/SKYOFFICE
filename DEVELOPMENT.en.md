@@ -42,17 +42,17 @@ This document is intended for maintainers who want to reproduce the build, modif
 
 All of the following paths are relative to `patches/`:
 
-- **Desktop shell (desktop-apps, 41 files)**
+- **Desktop shell (desktop-apps, 48 files)**
   - `desktop-apps/win-linux/src/cascapplicationmanagerwrapper.cpp/.h`: startup, single-instance handling, custom pages/ports, launch arguments, and cleanup.
   - `desktop-apps/win-linux/src/windows/ceditorwindow.cpp`, `cmainwindow.cpp/.h`, `cwindowbase.cpp/.h`, `cmainwindowimpl.cpp`: windows, title bar, themes, tab bar host, start page, and main window layout.
   - `desktop-apps/win-linux/src/components/ctabbar.cpp/.h`, `asctabwidget.cpp/.h`, `ctabundockevent.h`, `documentmanager.h`: WPS-style tab bar, single/two rows, centering, tear-off/merge.
   - `desktop-apps/win-linux/src/cthemes.cpp`, `res/styles/*.json`, `res/styles/tabbar.qss`: light/dark themes, tab styles, and eye-care theme.
-  - `desktop-apps/win-linux/src/ceditortools.cpp/.h`, `platform_win/taskdialogtheme.cpp`, `clogger.cpp/.h`, `cupdatemanager.cpp`, `main.cpp`, etc.: the top-bar "Other Tools", logging, update disabling, and so on.
-  - `desktop-apps/win-linux/res/icons/*`: SKYOFFICE icons and wordmark.
+  - `desktop-apps/win-linux/src/ceditortools.cpp/.h`, `platform_win/taskdialogtheme.cpp`, `clogger.cpp/.h`, `cupdatemanager.cpp`, `main.cpp`, etc.: the top-bar "Other Tools", logging, update disabling, and CEF 138 compatibility self-relaunch / standard-handle compatibility.
+  - `desktop-apps/win-linux/src/utils.h`, `src/prop/utils.cpp`, `resources.qrc`, `res/icons/file_*.ico`: per-format window/taskbar icons (doc blue, sheet green, ppt/pdf red); `res/icons/*` also contains the SKYOFFICE icons and wordmark.
   - Among these, `oo_ccomptr_shim.h` belongs to the compilation compatibility layer; whether it actually takes part in the current binary build is subject to the release build records.
-- **desktop-sdk (3 files)**: `ChromiumBasedEditors/lib/src/cefview.cpp`, `lib/qt_wrapper/src/qcefview.cpp`, `lib/include/cefview.h`, mainly concerning PDF/CEF views and native tabs and layout.
-- **sdkjs (4 files)**: `word/api.js`, `word/Drawing/DrawingDocument.js`, `word/Drawing/HtmlPage.js`, `common/Drawings/CommonController.js`, providing the eye-care page and temporary white background for printing/exporting in the text editor.
-- **web-apps (14 files)**: `apps/common/main/lib/controller/Themes.js`, `util/utils.js`, `resources/themes/theme-wps*.json`, `themes.json`; `documenteditor/.../ViewTab.js`, etc.; styles/entry points for `spreadsheeteditor`, `presentationeditor`, and `pdfeditor`; `apps/api/documents/index.html`, `oo_extra_ui.js`, `oo_extras.js` (local-tools top bar and start-page scripts).
+- **desktop-sdk (3 files)**: `ChromiumBasedEditors/lib/src/cefview.cpp`, `lib/qt_wrapper/src/qcefview.cpp`, `lib/include/cefview.h`, mainly concerning CEF 138 API adaptation, PDF/CEF views, native tabs, and layout.
+- **sdkjs (4 files)**: `word/api.js`, `word/Drawing/DrawingDocument.js`, `word/Drawing/HtmlPage.js`, `common/Drawings/CommonController.js`, providing the eye-care page, temporary white background for printing/exporting, and the visible-page scroll event in the text editor.
+- **web-apps (20 files)**: `apps/common/main/lib/controller/Themes.js`, `util/utils.js`, `resources/themes/theme-wps*.json`, `themes.json`; `documenteditor/.../ViewTab.js`, `Statusbar.js`, etc.; `Print.js` print-menu reset in `documenteditor`/`spreadsheeteditor`/`presentationeditor`/`pdfeditor`/`visioeditor`; styles/entry points for `spreadsheeteditor`, `presentationeditor`, and `pdfeditor`; `apps/api/documents/index.html`, `oo_extra_ui.js`, `oo_extras.js` (local-tools top bar and start-page scripts).
 - **Custom runtime additions** (not from upstream; auditable source mirrors are under `patches/extra-tools/`, the runtime is inside `app/DesktopEditors/`, and these additions are included in the source zip):
   - `SKYOFFICE.bat` and `extra-tools\launch.cmd`;
   - `extra-tools\extra_tools_server.py`, `extra_tools.py`: the local HTTP service and tool implementations for the local AI/export/OCR/PDF tools; the public mirrors are `patches/extra-tools/extra_tools_server.py` and `extra_tools.py`, with the regression tests `test_extra_tools_auth.py` and `test_extra_tools_host.py`;

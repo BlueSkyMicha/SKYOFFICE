@@ -36,6 +36,9 @@
 #include "include/cef_browser.h"
 #include "include/base/cef_bind.h"
 #include "include/base/cef_callback.h"
+#ifdef CEF_VERSION_138
+#include "include/base/cef_scoped_refptr.h"
+#endif
 #include "include/wrapper/cef_closure_task.h"
 #include "include/cef_parser.h"
 
@@ -181,7 +184,7 @@ public:
 
 	virtual void GetResponseHeaders(
 			CefRefPtr<CefResponse> response,
-			int64& response_length,
+			int64_t& response_length,
 			CefString& redirectUrl) OVERRIDE
 	{
 		CefStreamResourceHandler::GetResponseHeaders(response, response_length, redirectUrl);
@@ -217,10 +220,10 @@ protected:
 		virtual bool IsInProgress() { return false; }
 		virtual bool IsComplete() { return false; }
 		virtual bool IsCanceled() { return true; }
-		virtual int64 GetCurrentSpeed() { return 0; }
+		virtual int64_t GetCurrentSpeed() { return 0; }
 		virtual int GetPercentComplete() { return 0; }
-		virtual int64 GetTotalBytes() { return 0; }
-		virtual int64 GetReceivedBytes() { return 0; }
+		virtual int64_t GetTotalBytes() { return 0; }
+		virtual int64_t GetReceivedBytes() { return 0; }
 #if defined(CEF_VERSION_ABOVE_102) && !defined(CEF_VERSION_103)
 		virtual CefBaseTime GetStartTime() { return CefBaseTime(); }
 		virtual CefBaseTime GetEndTime() { return CefBaseTime(); }
@@ -228,8 +231,12 @@ protected:
 		virtual CefTime GetStartTime() { return CefTime(); }
 		virtual CefTime GetEndTime() { return CefTime(); }
 #endif
+#ifdef CEF_VERSION_138
+		virtual bool IsInterrupted() { return false; }
+		virtual cef_download_interrupt_reason_t GetInterruptReason() { return CEF_DOWNLOAD_INTERRUPT_REASON_NONE; }
+#endif // CEF_VERSION_138
 		virtual CefString GetFullPath() { return ""; }
-		virtual uint32 GetId() { return 0; }
+		virtual uint32_t GetId() { return 0; }
 		virtual CefString GetURL() { return m_sUrl; }
 		virtual CefString GetOriginalUrl() { return m_sUrl; }
 		virtual CefString GetSuggestedFileName() { return ""; }
@@ -1054,7 +1061,7 @@ public:
 	// файлы с ссылками для метода AscDesktopEditor.DownloadFiles
 	std::map<std::wstring, CDownloadFileItem> m_arDownloadedFiles;
 	std::map<std::wstring, std::wstring> m_arDownloadedFilesComplete;
-	int64 m_nDownloadedFilesFrameId;
+	int_64_type m_nDownloadedFilesFrameId;
 	// закачки этих файлов, выполняемые в обход CORS (см. nocors_file_downloader.h)
 	std::vector<CefRefPtr<CNoCorsFileDownloader>> m_arDownloadedFilesRequests;
 
@@ -1622,7 +1629,7 @@ public:
 
 			if (this->GetBrowser())
 			{
-				CefRefPtr<CefFrame> _frame = this->GetBrowser()->GetFrame("frameEditor");
+				CefRefPtr<CefFrame> _frame = NSSupport::GetFrameByName(this->GetBrowser(), "frameEditor");
 				if (_frame)
 				{
 					std::string sCode = "window.Asc.editor.onLocalSaveToDrawingFormat(" + std::to_string(nError) + ");";
@@ -1658,7 +1665,7 @@ public:
 				}
 				else
 				{
-					CefRefPtr<CefFrame> _frame = this->GetBrowser()->GetFrame("frameEditor");
+					CefRefPtr<CefFrame> _frame = NSSupport::GetFrameByName(this->GetBrowser(), "frameEditor");
 					if (_frame)
 					{
 						std::wstring sCode = L"(function(){ if (window.Asc && window.Asc.editor) window.Asc.editor.endExternalConvertation(); })();";
@@ -2137,6 +2144,16 @@ public:
 		return this;
 	}
 
+#ifdef CEF_VERSION_138
+	virtual bool OnFileDialog(CefRefPtr<CefBrowser> browser,
+							  CefDialogHandler::FileDialogMode mode,
+							  const CefString& title,
+							  const CefString& default_file_path,
+							  const std::vector<CefString>& accept_filters,
+							  const std::vector<CefString>& accept_extensions,
+							  const std::vector<CefString>& accept_descriptions,
+							  CefRefPtr<CefFileDialogCallback> callback)
+#else
 	virtual bool OnFileDialog(CefRefPtr<CefBrowser> browser,
 							  CefDialogHandler::FileDialogMode mode,
 							  const CefString& title,
@@ -2144,6 +2161,7 @@ public:
 							  const std::vector<CefString>& accept_filters,
 							  int selected_accept_filter,
 							  CefRefPtr<CefFileDialogCallback> callback)
+#endif // CEF_VERSION_138
 	{
 #ifndef _MAC
 
@@ -2512,6 +2530,9 @@ public:
 	virtual bool OnBeforePopup(
 			CefRefPtr<CefBrowser> browser,
 			CefRefPtr<CefFrame> frame,
+#ifdef CEF_VERSION_138
+			int popup_id,
+#endif // CEF_VERSION_138
 			const CefString& target_url,
 			const CefString& target_frame_name,
 			CefLifeSpanHandler::WindowOpenDisposition target_disposition,
@@ -2529,6 +2550,9 @@ public:
 		std::wstring sFrameUrl = L"";
 		if (frame)
 			sFrameUrl = frame->GetURL().ToWString();
+#ifndef CEF_VERSION_138
+		const auto CEF_WOD_NEW_BACKGROUND_TAB = WOD_NEW_BACKGROUND_TAB;
+#endif // CEF_VERSION_138
 
 		if (m_pParent->m_pInternal->m_pManager->m_pInternal->m_bLoggingBrowserUrls)
 		{
@@ -2539,7 +2563,7 @@ public:
 			}
 		}
 
-		CheckPopup(target_url.ToWString(), false, (WOD_NEW_BACKGROUND_TAB == target_disposition) ? true : false, false, sFrameUrl);
+		CheckPopup(target_url.ToWString(), false, (CEF_WOD_NEW_BACKGROUND_TAB == target_disposition) ? true : false, false, sFrameUrl);
 		return true;
 	}
 
@@ -2554,7 +2578,10 @@ public:
 		std::wstring sFrameUrl = L"";
 		if (frame)
 			sFrameUrl = frame->GetURL().ToWString();
-		CheckPopup(target_url.ToWString(), false, (WOD_NEW_BACKGROUND_TAB == target_disposition) ? true : false, true, sFrameUrl);
+#ifndef CEF_VERSION_138
+		const auto CEF_WOD_NEW_BACKGROUND_TAB = WOD_NEW_BACKGROUND_TAB;
+#endif // CEF_VERSION_138
+		CheckPopup(target_url.ToWString(), false, (CEF_WOD_NEW_BACKGROUND_TAB == target_disposition) ? true : false, true, sFrameUrl);
 		return true;
 	}
 
@@ -2772,9 +2799,9 @@ public:
 #if !defined(CEF_2623) && !defined(CEF_VERSION_103)
 	virtual bool OnShowPermissionPrompt(
 		CefRefPtr<CefBrowser> browser,
-		uint64 prompt_id,
+		uint64_t prompt_id,
 		const CefString& requesting_origin,
-		uint32 requested_permissions,
+		uint32_t requested_permissions,
 		CefRefPtr<CefPermissionPromptCallback> callback) OVERRIDE
 	{
 		if ((requested_permissions & CEF_PERMISSION_TYPE_CLIPBOARD) != 0)
@@ -4074,7 +4101,7 @@ public:
 
 			if (nParams == 1)
 			{
-				CefRefPtr<CefFrame> frame = browser->GetFrame(nFrameID);
+				CefRefPtr<CefFrame> frame = NSSupport::GetFrameByIdentifier(browser, nFrameID);
 				if (frame)
 					frame->ExecuteJavaScript("window.onSystemMessage && window.onSystemMessage({ type : \"operation\", block : true, opType : 0 });", frame->GetURL(), 0);
 			}
@@ -4542,7 +4569,7 @@ public:
 				}
 				else
 				{
-					CefRefPtr<CefFrame> _frame = browser->GetFrame("frameEditor");
+					CefRefPtr<CefFrame> _frame = NSSupport::GetFrameByName(browser, "frameEditor");
 					if (_frame)
 					{
 						std::wstring sCode = L"(function(){ if (window.Asc && window.Asc.editor) window.Asc.editor.startExternalConvertation('sendTo'); })();";
@@ -4992,6 +5019,13 @@ public:
 	if (pInternalMan->m_pAdditional && pInternalMan->m_pAdditional->OnProcessMessageReceived(browser, source_process, message, m_pParent))
 	return true;
 
+#ifdef CEF_VERSION_138
+	return BaseClientHandler::OnProcessMessageReceived(browser,
+											  #ifndef MESSAGE_IN_BROWSER
+												  frame,
+											  #endif
+												  source_process, message);
+#else
 	if (message_router_->OnProcessMessageReceived(browser,
 											  #ifndef MESSAGE_IN_BROWSER
 												  frame,
@@ -5002,6 +5036,7 @@ public:
 	}
 
 	return false;
+#endif // CEF_VERSION_138
 }
 
 virtual void OnAfterCreated(CefRefPtr<CefBrowser> browser) OVERRIDE
@@ -5020,8 +5055,6 @@ virtual void OnAfterCreated(CefRefPtr<CefBrowser> browser) OVERRIDE
 			m_pParent->Apply(pEventD);
 		}
 
-		// the CEF child window tree is created asynchronously - retry a few
-		// times; CCefView::SetCaptionMaskSize pokes it again as well
 		ScheduleCaptionBandSubclass();
 	}
 
@@ -5032,6 +5065,9 @@ virtual void OnAfterCreated(CefRefPtr<CefBrowser> browser) OVERRIDE
 
 virtual void OnBeforeClose(CefRefPtr<CefBrowser> browser) OVERRIDE
 {
+#ifdef CEF_VERSION_138
+	ClientHandler::OnBeforeClose(browser);
+#else
 	CEF_REQUIRE_UI_THREAD();
 
 	if (--browser_count_ == 0)
@@ -5049,6 +5085,7 @@ virtual void OnBeforeClose(CefRefPtr<CefBrowser> browser) OVERRIDE
 	}
 
 	NotifyBrowserClosed(browser);
+#endif // CEF_VERSION_138
 }
 
 virtual bool DoClose(CefRefPtr<CefBrowser> browser) OVERRIDE
@@ -5780,11 +5817,20 @@ std::string GetMimeType(const std::wstring& sFile)
 }
 
 virtual void OnRenderProcessTerminated(CefRefPtr<CefBrowser> browser,
-									   TerminationStatus status) OVERRIDE
+									   TerminationStatus status
+#ifdef CEF_VERSION_138
+									   , int error_code,
+									   const CefString& error_string
+#endif // CEF_VERSION_138
+									   ) OVERRIDE
 {
 	CEF_REQUIRE_UI_THREAD();
 
+#ifdef CEF_VERSION_138
+	BaseClientHandler::OnRenderProcessTerminated(browser, status, error_code, error_string);
+#else
 	message_router_->OnRenderProcessTerminated(browser);
+#endif // CEF_VERSION_138
 
 	// Load the startup URL if that's not the website that we terminated on.
 	CefRefPtr<CefFrame> frame = browser->GetMainFrame();
@@ -5829,7 +5875,13 @@ virtual bool CanDownload(CefRefPtr<CefBrowser> browser,
 }
 #endif
 
-virtual void OnBeforeDownload(CefRefPtr<CefBrowser> browser,
+virtual
+#ifdef CEF_VERSION_138
+bool
+#else
+void
+#endif // CEF_VERSION_138
+OnBeforeDownload(CefRefPtr<CefBrowser> browser,
 							  CefRefPtr<CefDownloadItem> download_item,
 							  const CefString& suggested_name,
 							  CefRefPtr<CefBeforeDownloadCallback> callback) OVERRIDE
@@ -5887,7 +5939,11 @@ virtual void OnBeforeDownload(CefRefPtr<CefBrowser> browser,
 		NSStringUtils::string_replace(sDestPath, L"/", L"\\");
 #endif
 		callback->Continue(sDestPath, false);
+#ifdef CEF_VERSION_138
+		return true;
+#else
 		return;
+#endif // CEF_VERSION_138
 	}
 
 	// скачивание, которое надо отправлять наверх
@@ -5905,6 +5961,9 @@ virtual void OnBeforeDownload(CefRefPtr<CefBrowser> browser,
 	pEvent->m_pData = pData;
 
 	m_pParent->GetAppManager()->Apply(pEvent);
+#ifdef CEF_VERSION_138
+	return false;
+#endif // CEF_VERSION_138
 }
 
 virtual void OnDownloadUpdated(CefRefPtr<CefBrowser> browser,
@@ -6148,6 +6207,13 @@ virtual void OnFoundCookieValue(int_64_type nFrameId, const std::string& sCallba
 
 // ClientHandlerDelegate
 virtual void OnBrowserCreated(CefRefPtr<CefBrowser> browser) OVERRIDE {}
+
+#ifdef CEF_VERSION_138
+virtual bool UseViews() const OVERRIDE { return false; }
+virtual bool UseAlloyStyle() const OVERRIDE { return false; }
+virtual void OnContentsBounds(const CefRect& new_bounds) OVERRIDE { (void)new_bounds; }
+virtual const void* GetTypeKey() const OVERRIDE { return 0; }
+#endif // CEF_VERSION_138
 
 // Called when the browser is closing.
 virtual void OnBrowserClosing(CefRefPtr<CefBrowser> browser) OVERRIDE
@@ -6631,7 +6697,7 @@ void CCefView_Private::LocalSendTo(const std::wstring& sUrlFile)
 #endif
 		if (GetBrowser())
 		{
-			CefRefPtr<CefFrame> _frame = GetBrowser()->GetFrame("frameEditor");
+			CefRefPtr<CefFrame> _frame = NSSupport::GetFrameByName(GetBrowser(), "frameEditor");
 			if (_frame)
 			{
 				std::wstring sCode = L"(function(){ \n\
@@ -7706,7 +7772,7 @@ void CCefView::Apply(NSEditorApi::CAscMenuEvent* pEvent)
 			{
 				if (this->m_pInternal->GetBrowser())
 				{
-					CefRefPtr<CefFrame> _frame = this->m_pInternal->GetBrowser()->GetFrame("frameEditor");
+					CefRefPtr<CefFrame> _frame = NSSupport::GetFrameByName(this->m_pInternal->GetBrowser(), "frameEditor");
 					if (_frame)
 					{
 						std::string sCode = "window.Asc.editor.onLocalSaveToDrawingFormat(0);";
@@ -8166,12 +8232,11 @@ void CCefView::Apply(NSEditorApi::CAscMenuEvent* pEvent)
 		{
 			std::wstring sCode = pData->get_Value();
 
-			std::vector<int64> arIds;
-			pBrowser->GetFrameIdentifiers(arIds);
+			std::vector<NSSupport::frame_id_t> arIds = NSSupport::GetFrameIdentifiers(pBrowser);
 
-			for (std::vector<int64>::iterator iter = arIds.begin(); iter != arIds.end(); iter++)
+			for (std::vector<NSSupport::frame_id_t>::iterator iter = arIds.begin(); iter != arIds.end(); iter++)
 			{
-				CefRefPtr<CefFrame> frame = pBrowser->GetFrame(*iter);
+				CefRefPtr<CefFrame> frame = NSSupport::GetFrameByIdentifier(pBrowser, *iter);
 				if (frame)
 					frame->ExecuteJavaScript(sCode, frame->GetURL(), 0);
 			}
@@ -8409,12 +8474,11 @@ void CCefView::SetParentWidgetInfo(const std::wstring& json)
 	NSStringUtils::string_replaceA(sViewportInfo, "\"", "\\\"");
 	std::string sCode = "(function(){window.AscDesktopEditor._setViewportSettings(\"" + sViewportInfo + "\");})();";
 
-	std::vector<int64> identifiers;
-	pBrowser->GetFrameIdentifiers(identifiers);
+	std::vector<NSSupport::frame_id_t> identifiers = NSSupport::GetFrameIdentifiers(pBrowser);
 
-	for (std::vector<int64>::iterator iter = identifiers.begin(); iter != identifiers.end(); iter++)
+	for (std::vector<NSSupport::frame_id_t>::iterator iter = identifiers.begin(); iter != identifiers.end(); iter++)
 	{
-		CefRefPtr<CefFrame> pFrame = pBrowser->GetFrame(*iter);
+		CefRefPtr<CefFrame> pFrame = NSSupport::GetFrameByIdentifier(pBrowser, *iter);
 		if (pFrame)
 		{
 			pFrame->ExecuteJavaScript(sCode, pFrame->GetURL(), 0);
@@ -8433,7 +8497,7 @@ CefRefPtr<CefFrame> CCefView_Private::CCloudCryptoUpload::GetFrame()
 {
 	if (!View->m_handler || !View->m_handler->GetBrowser())
 		return nullptr;
-	return View->m_handler->GetBrowser()->GetFrame(FrameID);
+	return NSSupport::GetFrameByIdentifier(View->m_handler->GetBrowser(), FrameID);
 }
 
 void CCefView::ExecuteInAllFrames(const std::string& sCode, const bool& isMain)
@@ -8442,12 +8506,11 @@ void CCefView::ExecuteInAllFrames(const std::string& sCode, const bool& isMain)
 	if (!pBrowser)
 		return;
 
-	std::vector<int64> identifiers;
-	pBrowser->GetFrameIdentifiers(identifiers);
+	std::vector<NSSupport::frame_id_t> identifiers = NSSupport::GetFrameIdentifiers(pBrowser);
 
-	for (std::vector<int64>::iterator iter = identifiers.begin(); iter != identifiers.end(); iter++)
+	for (std::vector<NSSupport::frame_id_t>::iterator iter = identifiers.begin(); iter != identifiers.end(); iter++)
 	{
-		CefRefPtr<CefFrame> pFrame = pBrowser->GetFrame(*iter);
+		CefRefPtr<CefFrame> pFrame = NSSupport::GetFrameByIdentifier(pBrowser, *iter);
 		if (!pFrame)
 			continue;
 		if (!isMain && pFrame->IsMain())
@@ -8462,7 +8525,7 @@ void CCefView::ExecuteEditorScript(const std::string& sCode)
 	CefRefPtr<CefBrowser> pBrowser = m_pInternal->GetBrowser();
 	if (!pBrowser)
 		return;
-	CefRefPtr<CefFrame> pFrame = pBrowser->GetFrame("frameEditor");
+	CefRefPtr<CefFrame> pFrame = NSSupport::GetFrameByName(pBrowser, "frameEditor");
 	if (pFrame)
 		pFrame->ExecuteJavaScript(sCode, pFrame->GetURL(), 0);
 }
@@ -9064,7 +9127,7 @@ void CCefViewEditor::UpdatePlugins()
 	if (!pBrowser)
 		return;
 
-	CefRefPtr<CefFrame> pFrame = pBrowser->GetFrame("frameEditor");
+	CefRefPtr<CefFrame> pFrame = NSSupport::GetFrameByName(pBrowser, "frameEditor");
 	if (pFrame)
 		pFrame->ExecuteJavaScript("if (window.UpdateInstallPlugins) window.UpdateInstallPlugins();", pFrame->GetURL(), 0);
 }
@@ -9181,12 +9244,11 @@ void CAscApplicationManager_Private::ChangeEditorViewsCount()
 	std::string sCodeValue = bIsEditorPresent ? "true" : "false";
 	std::string sCode = "(function(){if (window.onChangeEditorsCount) window.onChangeEditorsCount(" + sCodeValue + ");})();";
 
-	std::vector<int64> identifiers;
-	pView->m_pInternal->GetBrowser()->GetFrameIdentifiers(identifiers);
+	std::vector<NSSupport::frame_id_t> identifiers = NSSupport::GetFrameIdentifiers(pView->m_pInternal->GetBrowser());
 
-	for (std::vector<int64>::iterator iter = identifiers.begin(); iter != identifiers.end(); iter++)
+	for (std::vector<NSSupport::frame_id_t>::iterator iter = identifiers.begin(); iter != identifiers.end(); iter++)
 	{
-		CefRefPtr<CefFrame> pFrame = pView->m_pInternal->GetBrowser()->GetFrame(*iter);
+		CefRefPtr<CefFrame> pFrame = NSSupport::GetFrameByIdentifier(pView->m_pInternal->GetBrowser(), *iter);
 		if (pFrame)
 		{
 			pFrame->ExecuteJavaScript(sCode, pFrame->GetURL(), 0);
@@ -9209,7 +9271,7 @@ namespace NSRequest
 
 		if (m_view->GetBrowser())
 		{
-			CefRefPtr<CefFrame> frame = m_view->GetBrowser()->GetFrame(frameId);
+			CefRefPtr<CefFrame> frame = NSSupport::GetFrameByIdentifier(m_view->GetBrowser(), frameId);
 			if (frame)
 				frame->ExecuteJavaScript(sCode, frame->GetURL(), 0);
 		}
@@ -9222,7 +9284,7 @@ namespace NSRequest
 
 		if (m_view->GetBrowser())
 		{
-			CefRefPtr<CefFrame> frame = m_view->GetBrowser()->GetFrame(m_frameId);
+			CefRefPtr<CefFrame> frame = NSSupport::GetFrameByIdentifier(m_view->GetBrowser(), m_frameId);
 			if (frame)
 				frame->ExecuteJavaScript("console.log('[simplerequest]: attept " + std::to_string(m_nRetryCount + 1) + "');", frame->GetURL(), 0);
 		}

@@ -4,6 +4,19 @@
 
 > Status: **SKYOFFICE 1.0.3 (security hardening release) is the current version.** The top of this record contains the automated acceptance results for 1.0.3; sections 1–4 are retained as the historical acceptance facts for the published 1.0.2 and are not rewritten. Final SHA-256 values are governed by `SHA256SUMS.txt`, the individual `.sha256` sidecars, and the generated `VERIFY-REPORT*.md` on the Release page; this document does not embed hashes that change with packaging.
 
+> In development: `patches/` already contains the next version 1.1.0 (CEF 138 development build) changes; see §0.1 below for development-machine validation. The public Release is still 1.0.3, and 1.1.0 artifacts have not been packaged yet.
+
+## 0.1 1.1.0 Development Validation (unreleased, 2026-12-30)
+
+| Item | How it was run | Actual result |
+| --- | --- | --- |
+| CEF 138 self-use runtime startup | Launched the separate external copy via `启动 ONLYOFFICE.bat` / `启动 ONLYOFFICE（大字号）.bat` | Passed: main window and document tab created normally; fixed no-GPU compatibility self-relaunch and standard handles (missing/invalid/non-inheritable stdin/stdout/stderr replaced with an inheritable `NUL` handle) |
+| Printing and File menu | Printed a 26-page document; stubbed `asc_Print` and inspected `FileMenu.active` via CDP | Passed: `EndPaint ok` / `print finished ok=1`; hiding the print panel cleared `printpreview`, and clicking File again returned to the default panel |
+| Status-bar page number | Scrolled a 26-page document with the mouse wheel and read the bottom-left label | Passed: page number updated from page 4 to page 10 automatically without clicking |
+| Window/taskbar icons | Opened docx / xlsx / pptx / pdf separately and read the dominant color of the 48×48 window icon | Passed: docx blue, xlsx green, pptx red, pdf red; opening a docx tab in the same window switched the icon to blue |
+| Explorer file icons | Checked embedded icons in `DesktopEditors.exe` (indexes 5/7/9/10) and fixed `DefaultIcon` for `auto_file` ProgIDs | Passed: embedded icon colors are correct; `doc/docx/xls/xlsx/ppt/pptx/pdf` `auto_file` ProgIDs now have matching `DefaultIcon`; default opening programs (UserChoice) were not changed |
+| Still pending | Full functional regression (export/PDF/multi-window tab drag/AI tools/English mode/eye comfort), evaluation of `converter` and other companion binaries, CEF 138 file-list adaptation in `release.ps1`/`verify_release.ps1`, packaging, and clean Win10/11 VM acceptance | **1.1.0 installer/portable/source archives have not been generated; the public Release is still 1.0.3** |
+
 ## 0. 1.0.3 Validation (2026-12-29)
 
 1.0.3 adds, on top of 1.0.2, the local tools service authentication hardening (random per-deployment token, `X-OO-Tools` validation, `null` / `file://` origin restriction, strict `Host` validation), the provisioning script that generates the token per deployment, and the optional crash-dump diagnostic script. The release archives themselves contain no token file.

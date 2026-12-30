@@ -2,6 +2,26 @@
 
 > 语言 / Language: **简体中文** | [English](CHANGELOG.en.md)
 
+## 1.1.0 — 未发布（CEF 138 开发版）
+
+> 仅 `patches/` 源码镜像与开发机验证已更新；公开 Release 仍为 1.0.3，待完整回归、发布脚本适配与打包后发布。
+
+### 内核升级
+
+- CEF `109.1.18` / Chromium `109.0.5414.120` 升级到 CEF `138.0.33` / Chromium `138.0.7204.169`：适配 FrameId 字符串化、V8 sandbox、`root_cache_path` 等 API；Windows 无 GPU 主机兼容（软件渲染/兼容自重启开关）、标准句柄兼容（空/无效/不可继承的 stdin/stdout/stderr 改为可继承 `NUL`）、启动前清理 Chrome 会话恢复文件。
+- 桌面壳与 `ascdocumentscore.dll`、`qtascdocumentscore.dll`、`editors_helper.exe` 同步重建；运行时新增 `bootstrap*.exe`、`dxcompiler.dll`、`dxil.dll`、`v8_context_snapshot.bin`，移除旧 `snapshot_blob.bin`。
+
+### 修复
+
+- 打印后点击「文件」不再停留在打印设置页：5 个编辑器（document / spreadsheet / presentation / pdf / visio）的 `Print.js` 在隐藏打印面板时清除 `FileMenu.active` 中的 `printpreview` 记忆。
+- 状态栏左下角页码随滚动热更新：`sdkjs` 在 `OnCalculatePagesPlace` 中按当前可见页变化发出 `asc_onCurrentVisiblePage`，`Statusbar.js` 监听并更新页码，跳转输入框默认值改为当前可见页。
+- 任务栏/窗口预览图标按文件类型区分：doc/docx 蓝色 W、xls/xlsx 绿色 X、ppt/pptx 红色 P、pdf/PDF 表单红色 PDF；切换标签时同步更新。
+- 资源管理器文件图标：修复便携/自用版 `<ext>_auto_file` ProgID 缺少 `DefaultIcon` 导致回退显示应用主图标的问题（doc 11 / docx 7 / xls 22 / xlsx 10 / ppt 1 / pptx 9 / pdf 5）；提供 `tools\fix_explorer_icons.py` 自动定位当前安装/运行目录并补齐 `DefaultIcon`，只改 `HKCU\Software\Classes` 下的 auto_file 键，不改 UserChoice 默认打开程序。
+
+### 验证与边界
+
+- 开发机已实测 CEF 138 自用副本启动、打印、页码、窗口图标与资源管理器图标；尚未完成发布脚本 CEF 138 文件清单适配、`converter` 等配套二进制评估、完整功能回归与全新 Win10/11 虚拟机验收；**1.1.0 安装包/便携包/源码包尚未生成**。
+
 ## 1.0.3 — 2026-12-29（安全加固发布）
 
 ### 安全与鉴权

@@ -790,8 +790,18 @@ void CMainWindow::onEditorAllowedClose(int uid)
     }
 }
 
+void CMainWindow::updateWindowIcon()
+{
+    int index = m_pTabs ? m_pTabs->currentIndex() : -1;
+    if (index > -1 && index < m_pTabs->count() && m_pTabs->panel(index))
+        setWindowIcon(Utils::editorIcon((int)m_pTabs->panel(index)->data()->contentType()));
+    else
+        setWindowIcon(Utils::appIcon());
+}
+
 void CMainWindow::onTabChanged(int index)
 {
+    updateWindowIcon();
     QString title("");
 #ifdef __linux__
     if (WindowHelper::getEnvInfo() == WindowHelper::KDE)
@@ -1298,6 +1308,7 @@ void CMainWindow::doOpenLocalFiles(const QStringList& list)
 void CMainWindow::onDocumentType(int id, int type)
 {
     m_pTabs->applyDocumentChanging(id, type);
+    updateWindowIcon();
 }
 
 void CMainWindow::onDocumentName(void * data)

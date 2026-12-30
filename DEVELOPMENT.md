@@ -42,17 +42,17 @@
 
 以下路径均相对 `patches/`：
 
-- **Desktop 壳（desktop-apps，41 个文件）**
+- **Desktop 壳（desktop-apps，48 个文件）**
   - `desktop-apps/win-linux/src/cascapplicationmanagerwrapper.cpp/.h`：启动、单实例、自建页面/端口、启动参数与清理。
   - `desktop-apps/win-linux/src/windows/ceditorwindow.cpp`、`cmainwindow.cpp/.h`、`cwindowbase.cpp/.h`、`cmainwindowimpl.cpp`：窗口、标题栏、主题、标签栏宿主、起始页与主窗口布局。
   - `desktop-apps/win-linux/src/components/ctabbar.cpp/.h`、`asctabwidget.cpp/.h`、`ctabundockevent.h`、`documentmanager.h`：WPS 风格标签栏、单行/两行、居中、拖出/合并。
   - `desktop-apps/win-linux/src/cthemes.cpp`、`res/styles/*.json`、`res/styles/tabbar.qss`：浅色/深色主题、标签样式、护眼主题。
-  - `desktop-apps/win-linux/src/ceditortools.cpp/.h`、`platform_win/taskdialogtheme.cpp`、`clogger.cpp/.h`、`cupdatemanager.cpp`、`main.cpp` 等：顶栏“其余功能”、日志、更新禁用等。
-  - `desktop-apps/win-linux/res/icons/*`：SKYOFFICE 图标与字标。
+  - `desktop-apps/win-linux/src/ceditortools.cpp/.h`、`platform_win/taskdialogtheme.cpp`、`clogger.cpp/.h`、`cupdatemanager.cpp`、`main.cpp` 等：顶栏“其余功能”、日志、更新禁用，以及 CEF 138 兼容自重启/标准句柄兼容。
+  - `desktop-apps/win-linux/src/utils.h`、`src/prop/utils.cpp`、`resources.qrc`、`res/icons/file_*.ico`：按文件类型区分窗口/任务栏图标（doc 蓝、sheet 绿、ppt/pdf 红）；`res/icons/*` 另含 SKYOFFICE 图标与字标。
   - 其中 `oo_ccomptr_shim.h` 属于编译兼容层；实际是否参与当前二进制编译以发布构建记录为准。
-- **desktop-sdk（3 个文件）**：`ChromiumBasedEditors/lib/src/cefview.cpp`、`lib/qt_wrapper/src/qcefview.cpp`、`lib/include/cefview.h`，主要涉及 PDF/CEF 视图与原生标签、布局。
-- **sdkjs（4 个文件）**：`word/api.js`、`word/Drawing/DrawingDocument.js`、`word/Drawing/HtmlPage.js`、`common/Drawings/CommonController.js`，提供文字编辑器的护眼页面与打印/导出临时白底。
-- **web-apps（14 个文件）**：`apps/common/main/lib/controller/Themes.js`、`util/utils.js`、`resources/themes/theme-wps*.json`、`themes.json`；`documenteditor/.../ViewTab.js` 等；`spreadsheeteditor`、`presentationeditor`、`pdfeditor` 的样式/入口；`apps/api/documents/index.html`、`oo_extra_ui.js`、`oo_extras.js`（本地工具顶栏与起始页脚本）。
+- **desktop-sdk（3 个文件）**：`ChromiumBasedEditors/lib/src/cefview.cpp`、`lib/qt_wrapper/src/qcefview.cpp`、`lib/include/cefview.h`，主要涉及 CEF 138 API 适配、PDF/CEF 视图与原生标签、布局。
+- **sdkjs（4 个文件）**：`word/api.js`、`word/Drawing/DrawingDocument.js`、`word/Drawing/HtmlPage.js`、`common/Drawings/CommonController.js`，提供文字编辑器的护眼页面、打印/导出临时白底与滚动可见页事件。
+- **web-apps（20 个文件）**：`apps/common/main/lib/controller/Themes.js`、`util/utils.js`、`resources/themes/theme-wps*.json`、`themes.json`；`documenteditor/.../ViewTab.js`、`Statusbar.js` 等；`documenteditor`/`spreadsheeteditor`/`presentationeditor`/`pdfeditor`/`visioeditor` 的 `Print.js` 打印菜单复位；`spreadsheeteditor`、`presentationeditor`、`pdfeditor` 的样式/入口；`apps/api/documents/index.html`、`oo_extra_ui.js`、`oo_extras.js`（本地工具顶栏与起始页脚本）。
 - **自写运行时新增**（不来自上游；可审计源码镜像位于 `patches/extra-tools/`，运行时位于 `app/DesktopEditors/`，并纳入 source zip）：
   - `SKYOFFICE.bat` 与 `extra-tools\launch.cmd`；
   - `extra-tools\extra_tools_server.py`、`extra_tools.py`：本地 AI/导出/OCR/PDF 工具的本地 HTTP 服务与工具实现；公开镜像为 `patches/extra-tools/extra_tools_server.py`、`extra_tools.py`，回归测试为 `test_extra_tools_auth.py` 与 `test_extra_tools_host.py`；

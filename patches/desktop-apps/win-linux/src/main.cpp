@@ -68,6 +68,8 @@ namespace { struct OoBootProbe { OoBootProbe() { FILE * f = nullptr; if ( fopen_
 #include "common/File.h"
 #include <QStyleFactory>
 #include <QTimer>
+#include <string>
+#include <vector>
 
 
 int main( int argc, char *argv[] )
@@ -80,6 +82,32 @@ int main( int argc, char *argv[] )
     if ( InputArgs::contains(L"--assoc") ) {
         return 0;
     }
+#if defined(SKYOFFICE_CEF138_COMPAT)
+    // CEF 138: Chromium's child-process launcher fails when the editor is
+    // started without valid standard handles (Explorer double-click, cmd
+    // `start ""`, or the compat self-relaunch below with bInheritHandles=FALSE),
+    // which makes the GPU process unusable and aborts the app. Attach NUL to
+    // any missing standard handle before CEF initializes.
+    {
+        const DWORD stdIds[3] = { STD_INPUT_HANDLE, STD_OUTPUT_HANDLE, STD_ERROR_HANDLE };
+        for ( int i = 0; i < 3; i++ ) {
+            HANDLE h = GetStdHandle(stdIds[i]);
+            DWORD flags = 0;
+            bool usable = (h != NULL && h != INVALID_HANDLE_VALUE
+                    && GetHandleInformation(h, &flags) && (flags & HANDLE_FLAG_INHERIT));
+            if ( !usable ) {
+                SECURITY_ATTRIBUTES sa = {};
+                sa.nLength = sizeof(sa);
+                sa.bInheritHandle = TRUE;
+                HANDLE nul = CreateFileW(L"NUL",
+                        (stdIds[i] == STD_INPUT_HANDLE) ? GENERIC_READ : GENERIC_WRITE,
+                        FILE_SHARE_READ | FILE_SHARE_WRITE, &sa, OPEN_EXISTING, 0, NULL);
+                if ( nul != INVALID_HANDLE_VALUE )
+                    SetStdHandle(stdIds[i], nul);
+            }
+        }
+    }
+#endif
 #else
     qunsetenv("QT_FONT_DPI");
     qputenv("QT_SCALE_FACTOR", "1");
@@ -132,6 +160,35 @@ int main( int argc, char *argv[] )
         GET_REGISTRY_USER(reg_user)
         reg_user.remove("lockPortals");
     }
+
+#if defined(SKYOFFICE_CEF138_COMPAT) && defined(_WIN32)
+    // CEF 138's GPU process aborts on hosts without usable hardware GPU and
+    // its WebGL fallback must be opted into explicitly. Windows child
+    // processes inherit the OS command line, so relaunch this executable once
+    // with the compatibility switches BEFORE SingleApplication takes its
+    // single-instance lock (the parent returns without acquiring it).
+    {
+        std::wstring cmd = ::GetCommandLineW();
+        if (cmd.find(L"--skyoffice-cef138-compat") == std::wstring::npos)
+        {
+            std::wstring newCmd = cmd +
+                L" --skyoffice-cef138-compat --disable-gpu --disable-gpu-compositing --disable-features=Vulkan --enable-unsafe-swiftshader --no-startup-window";
+            wchar_t exePath[MAX_PATH + 1] = {};
+            ::GetModuleFileNameW(NULL, exePath, MAX_PATH);
+            std::vector<wchar_t> buf(newCmd.begin(), newCmd.end());
+            buf.push_back(L'\0');
+            STARTUPINFOW si = {};
+            PROCESS_INFORMATION pi = {};
+            si.cb = sizeof(si);
+            if (::CreateProcessW(exePath, buf.data(), NULL, NULL, FALSE, 0, NULL, NULL, &si, &pi))
+            {
+                ::CloseHandle(pi.hThread);
+                ::CloseHandle(pi.hProcess);
+                return 0;
+            }
+        }
+    }
+#endif
 
     SingleApplication app(argc, argv);
     CLogger::installHandlers();

@@ -176,6 +176,7 @@ function CEditorPage(api)
 	this.m_bIsIE = (AscBrowser.isIE || window.opera) ? true : false;
 
 	this.m_bDocumentPlaceChangedEnabled = false;
+	this.m_lLastVisiblePage = -1;
 	this.m_nTabsType = tab_Left;
 
 	this.NoneRepaintPages = false;
@@ -3390,6 +3391,18 @@ function CEditorPage(api)
 		{
 			this.m_oDrawingDocument.m_lCurrentPage = 0;
 			this.SetCurrentPage();
+		}
+
+		// 2026-12-30: 桌面端滚动/翻页时也让状态栏页码跟随当前可见页更新。
+		// 原来只有 asc_onCurrentPage（光标页）在鼠标点击/输入时触发，纯滚动时状态栏不会变。
+		var lVisiblePage = -1;
+		if (this.m_oDrawingDocument.m_lDrawingFirst >= 0 && this.m_oDrawingDocument.m_lPagesCount > 0)
+			lVisiblePage = this.m_oApi.GetCurrentVisiblePage();
+		if (lVisiblePage >= 0 && lVisiblePage < this.m_oDrawingDocument.m_lPagesCount
+				&& lVisiblePage !== this.m_lLastVisiblePage)
+		{
+			this.m_lLastVisiblePage = lVisiblePage;
+			this.m_oApi.sendEvent("asc_onCurrentVisiblePage", lVisiblePage);
 		}
 
 		// отправляем евент о текущей странице. только в мобильной версии
